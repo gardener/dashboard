@@ -18,7 +18,6 @@ import { useApi } from '@/composables/useApi'
 import { useLogger } from '@/composables/useLogger'
 
 import { isValidMaintenanceHours } from '@/utils'
-import { hash } from '@/utils/crypto'
 import knownInfraVendors from '@/data/vendors/infra'
 import knownDNSVendors from '@/data/vendors/dns'
 import knownMachineImageVendors from '@/data/vendors/machineImage'
@@ -26,7 +25,6 @@ import knownMachineImageVendors from '@/data/vendors/machineImage'
 import map from 'lodash/map'
 import get from 'lodash/get'
 import isEmpty from 'lodash/isEmpty'
-import camelCase from 'lodash/camelCase'
 import find from 'lodash/find'
 import uniq from 'lodash/uniq'
 import pick from 'lodash/pick'
@@ -164,13 +162,13 @@ export const useConfigStore = defineStore('config', () => {
   const browserLocation = useBrowserLocation()
 
   const state = ref(null)
+  const announcement = ref(null)
+  let announcementRevision = 0
+  let pendingAnnouncementRead
+  let pendingAnnouncementSave
 
   const isInitial = computed(() => {
     return state.value === null
-  })
-
-  const alert = computed(() => {
-    return state.value?.alert
   })
 
   const avatarSource = computed(() => {
@@ -407,26 +405,27 @@ export const useConfigStore = defineStore('config', () => {
     return experimental.value?.throttleDelayPerCluster ?? 10
   })
 
+  const announcements = computed(() => {
+    if (!announcement.value) {
+      return []
+    }
+    return [{ ...announcement.value, id: 'dashboard' }]
+  })
+
   const alertBannerMessage = computed(() => {
-    return alert.value?.message
+    return announcement.value?.messageHtml
   })
 
   const alertBannerType = computed(() => {
-    return alert.value?.type ?? 'error'
+    return announcement.value?.type ?? 'info'
   })
 
   const alertBannerIdentifier = computed(() => {
-    if (!alertBannerMessage.value) {
-      return
-    }
-    let identifier = alert.value?.identifier
+    const identifier = announcement.value?.identifier
     if (identifier) {
-      identifier = camelCase(identifier)
-    } else {
-      identifier = hash(alertBannerMessage.value)
+      return `announcement.${identifier}`
     }
-    // we prefix the identifier coming from the configuration so that they do not clash with our internal identifiers (e.g. for the shoot editor warning)
-    return `cfg.${identifier}`
+    return undefined
   })
 
   const costObjectsSettings = computed(() => {
@@ -480,8 +479,53 @@ export const useConfigStore = defineStore('config', () => {
     state.value = value
   }
 
+  function fetchAnnouncement (refresh = false) {
+    // Notifications arriving during a request must trigger a fresh read afterward.
+    const pending = pendingAnnouncementSave || (refresh && pendingAnnouncementRead)
+    if (pending) {
+      return pending.then(() => fetchAnnouncement(), () => fetchAnnouncement())
+    }
+    if (pendingAnnouncementRead) {
+      return pendingAnnouncementRead
+    }
+    const revision = announcementRevision
+    const request = api.getAnnouncement().then(({ data }) => {
+      if (revision === announcementRevision) {
+        announcement.value = data
+      }
+      return data
+    }).finally(() => {
+      if (pendingAnnouncementRead === request) {
+        pendingAnnouncementRead = undefined
+      }
+    })
+    pendingAnnouncementRead = request
+    return request
+  }
+
+  function saveAnnouncement (body) {
+    const revision = ++announcementRevision
+    pendingAnnouncementRead = undefined
+    const request = api.patchAnnouncement(body).then(({ data }) => {
+      if (revision === announcementRevision) {
+        announcement.value = data
+      }
+      return data
+    }).finally(() => {
+      if (pendingAnnouncementSave === request) {
+        pendingAnnouncementSave = undefined
+      }
+    })
+    pendingAnnouncementSave = request
+    return request
+  }
+
   async function $reset () {
     state.value = null
+    announcement.value = null
+    ++announcementRevision
+    pendingAnnouncementRead = undefined
+    pendingAnnouncementSave = undefined
   }
 
   function purposeRequiresHibernationSchedule (purpose) {
@@ -596,7 +640,6 @@ export const useConfigStore = defineStore('config', () => {
   return {
     isInitial,
     appVersion,
-    alert,
     avatarSource,
     accessRestriction,
     sla,
@@ -652,6 +695,9 @@ export const useConfigStore = defineStore('config', () => {
     purposeRequiresHibernationSchedule,
     isShootHasNoHibernationScheduleWarning,
     fetchConfig,
+    fetchAnnouncement,
+    saveAnnouncement,
+    announcements,
     setConfiguration,
     conditionForType,
     vendorDetails,

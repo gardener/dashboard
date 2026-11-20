@@ -20,6 +20,8 @@ import { useLocalStorageStore } from '@/store/localStorage'
 
 import GSettings from '@/views/GSettings.vue'
 
+import GAnnouncementDialog from '@/components/dialogs/GAnnouncementDialog.vue'
+
 const {
   replaceRoute,
   route,
@@ -174,6 +176,39 @@ describe('views', () => {
       expect(wrapper.text()).toContain('Default Cluster View')
       expect(wrapper.text()).toContain('Choose whether the All Projects cluster list opens with all clusters or Operations View')
       expect(wrapper.text()).not.toContain('determines which unhealthy Shoots are counted for each Seed')
+    })
+
+    it('hides announcement management from users without patch permission', () => {
+      mountComponent()
+      expect(wrapper.findComponent(GAnnouncementDialog).exists()).toBe(false)
+      expect(wrapper.text()).not.toContain('Manage dashboard announcement')
+    })
+
+    it('opens the standalone announcement dialog for authorized users', async () => {
+      vi.spyOn(authzStore, 'canManageAnnouncement', 'get').mockReturnValue(true)
+      mountComponent()
+      const button = wrapper.findComponent('[data-test="manage-dashboard-announcement"]')
+      expect(button.exists()).toBe(true)
+      expect(button.props('icon')).toBe('mdi-cog-outline')
+      expect(button.attributes('aria-label')).toBe('Manage dashboard announcement')
+      expect(button.text()).toBe('')
+      expect(wrapper.text()).toContain('Dashboard Announcement Configuration')
+      expect(wrapper.find('[data-test="global-settings"]').find('[data-test="manage-dashboard-announcement"]').exists()).toBe(true)
+      expect(wrapper.text()).toContain('to all users')
+      button.vm.$emit('click')
+      await nextTick()
+      expect(wrapper.findComponent(GAnnouncementDialog).props('modelValue')).toBe(true)
+    })
+
+    it.each([
+      [true, 'Announcement published'],
+      [false, 'Announcement removed'],
+    ])('reports the result of publishing an announcement: %s', async (enabled, message) => {
+      vi.spyOn(authzStore, 'canManageAnnouncement', 'get').mockReturnValue(true)
+      mountComponent()
+      wrapper.findComponent(GAnnouncementDialog).vm.$emit('published', enabled)
+      await nextTick()
+      expect(wrapper.vm.announcementFeedback).toBe(message)
     })
 
     it('ignores exclusion-criteria deep links for regular users', async () => {

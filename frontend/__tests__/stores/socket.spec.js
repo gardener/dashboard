@@ -15,6 +15,7 @@ import {
 
 import { useSocketStore } from '@/store/socket'
 import { useAuthnStore } from '@/store/authn'
+import { useConfigStore } from '@/store/config'
 
 vi.mock('socket.io-client', async () => {
   const { EventEmitter } = await vi.importActual('eventemitter3')
@@ -64,6 +65,7 @@ describe('store', () => {
       mockEnsureValidToken = vi.spyOn(authnStore, 'ensureValidToken').mockImplementation(noop)
       mockSignout = vi.spyOn(authnStore, 'signout').mockImplementation(noop)
       mockIsExpired = vi.spyOn(authnStore, 'isExpired').mockResolvedValue(false)
+      vi.spyOn(useConfigStore(), 'fetchAnnouncement').mockResolvedValue({ message: '' })
       socketStore = useSocketStore()
     })
 
@@ -92,6 +94,14 @@ describe('store', () => {
       expect(mockSocket.connect).toBeCalledTimes(1)
       expect(socketStore.connected).toBe(true)
       expect(socketStore.active).toBe(true)
+    })
+
+    it('reloads the announcement on connect and change notification', () => {
+      const store = useConfigStore()
+      socketStore.connect()
+      expect(store.fetchAnnouncement).toHaveBeenCalledTimes(1)
+      mockSocket.emit('announcement')
+      expect(store.fetchAnnouncement).toHaveBeenCalledTimes(2)
     })
 
     it('should close the connection by "transport close"', async () => {

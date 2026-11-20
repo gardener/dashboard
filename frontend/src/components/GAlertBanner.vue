@@ -29,6 +29,8 @@ import {
   useSlots,
   toRef,
   toRefs,
+  ref,
+  watch,
 } from 'vue'
 
 import { useLocalStorageStore } from '@/store/localStorage'
@@ -60,6 +62,11 @@ const props = defineProps({
 const { type, color } = toRefs(props)
 const localStorageStore = useLocalStorageStore()
 const hiddenMessages = toRef(localStorageStore, 'hiddenMessages')
+const dismissed = ref(false)
+
+watch(() => [props.message, props.type, props.identifier], () => {
+  dismissed.value = false
+})
 
 // computed
 const hasMessage = computed(() => {
@@ -80,9 +87,10 @@ const permanentlyHidden = computed({
 })
 const alertVisible = computed({
   get () {
-    return hasMessage.value && !permanentlyHidden.value
+    return hasMessage.value && !dismissed.value && !permanentlyHidden.value
   },
   set (value) {
+    dismissed.value = !value
     if (!value) {
       permanentlyHidden.value = true
     }

@@ -52,6 +52,25 @@ describe('stores', () => {
       expect(authzStore.namespace).toBe('garden-target')
     })
 
+    it('allows announcement management with name-scoped patch rights in garden', async () => {
+      mockGetSubjectRules.mockResolvedValueOnce(createRulesResponse([{
+        apiGroups: [''], resources: ['configmaps'], verbs: ['patch'], resourceNames: ['dashboard-announcements'],
+      }]))
+      await authzStore.fetchGardenRules()
+      expect(authzStore.canManageAnnouncement).toBe(true)
+    })
+
+    it.each([
+      { verbs: ['get'], resourceNames: ['dashboard-announcements'] },
+      { verbs: ['patch'], resourceNames: ['another-configmap'] },
+    ])('does not grant announcement management for unrelated rights %j', async rule => {
+      mockGetSubjectRules.mockResolvedValueOnce(createRulesResponse([{
+        apiGroups: [''], resources: ['configmaps'], ...rule,
+      }]))
+      await authzStore.fetchGardenRules()
+      expect(authzStore.canManageAnnouncement).toBe(false)
+    })
+
     it('retains prepared Project rules when activating global rules', async () => {
       mockGetSubjectRules
         .mockResolvedValueOnce(createRulesResponse([]))

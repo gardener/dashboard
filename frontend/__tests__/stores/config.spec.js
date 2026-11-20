@@ -11,9 +11,134 @@ import {
 
 import { useConfigStore } from '@/store/config'
 
+import { useApi } from '@/composables/useApi'
+
 import netlifyDns from '@/data/vendors/dns/netlify'
 
 describe('stores', () => {
+  describe('runtime announcements', () => {
+    let store
+    let get
+    let post
+
+    beforeEach(() => {
+      setActivePinia(createPinia())
+      store = useConfigStore()
+      get = vi.spyOn(useApi(), 'getAnnouncement')
+      post = vi.spyOn(useApi(), 'patchAnnouncement')
+    })
+
+    it('ignores the legacy alert and has no generated identifier', async () => {
+      store.setConfiguration({ alert: { message: 'Legacy alert', identifier: 'legacy' } })
+      expect(store.alertBannerMessage).toBeUndefined()
+      get.mockResolvedValue({ data: { messageHtml: '<p>Notice</p>', type: 'info', identifier: '' } })
+      await store.fetchAnnouncement()
+      expect(store.alertBannerMessage).toBe('<p>Notice</p>')
+      expect(store.alertBannerIdentifier).toBeUndefined()
+    })
+
+    it('prefixes dismissal identifiers without changing persisted content', async () => {
+      get.mockResolvedValue({ data: { messageHtml: '<p>Notice</p>', identifier: 'notice-v1' } })
+      await store.fetchAnnouncement()
+      expect(store.alertBannerIdentifier).toBe('announcement.notice-v1')
+    })
+
+    it('adapts the singleton API to a collection with an identity independent of dismissal identifiers', async () => {
+      expect(store.announcements).toEqual([])
+      get.mockResolvedValue({ data: { message: 'Notice', messageHtml: '<p>Notice</p>', type: 'info', identifier: 'v1' } })
+      await store.fetchAnnouncement()
+      expect(store.announcements).toEqual([{
+        id: 'dashboard', message: 'Notice', messageHtml: '<p>Notice</p>', type: 'info', identifier: 'v1',
+      }])
+      post.mockResolvedValue({ data: { message: 'Changed', messageHtml: '<p>Changed</p>', identifier: 'v2' } })
+      await store.saveAnnouncement({ message: 'Changed', identifier: 'v2' })
+      expect(store.announcements[0].id).toBe('dashboard')
+      expect(store.announcements[0].identifier).toBe('v2')
+      await store.$reset()
+      expect(store.announcements).toEqual([])
+    })
+
+    it('deduplicates simultaneous initial reads', async () => {
+      get.mockResolvedValue({ data: { messageHtml: '<p>Notice</p>' } })
+      await Promise.all([store.fetchAnnouncement(), store.fetchAnnouncement()])
+      expect(get).toHaveBeenCalledTimes(1)
+    })
+
+    it('updates the published banner from a successful save', async () => {
+      post.mockResolvedValue({ data: { messageHtml: '<p>Saved</p>', type: 'warning', identifier: 'v1' } })
+      await store.saveAnnouncement({ message: 'Saved' })
+      expect(post).toHaveBeenCalledWith({ message: 'Saved' })
+      expect(store.alertBannerMessage).toBe('<p>Saved</p>')
+      expect(store.alertBannerType).toBe('warning')
+    })
+
+    it('ignores an older pending read after a save', async () => {
+      let resolveRead
+      get.mockReturnValue(new Promise(resolve => {
+        resolveRead = resolve
+      }))
+      const pending = store.fetchAnnouncement()
+      post.mockResolvedValue({ data: { messageHtml: '<p>Saved</p>' } })
+      await store.saveAnnouncement({ message: 'Saved' })
+      resolveRead({ data: { messageHtml: '<p>Old</p>' } })
+      await pending
+      expect(store.alertBannerMessage).toBe('<p>Saved</p>')
+    })
+
+    it('refreshes socket updates after a pending save instead of overwriting newer content', async () => {
+      let resolveSave
+      post.mockReturnValue(new Promise(resolve => {
+        resolveSave = resolve
+      }))
+      get.mockResolvedValue({ data: { messageHtml: '<p>Newer update</p>' } })
+      const saving = store.saveAnnouncement({ message: 'Saved' })
+      const refresh = store.fetchAnnouncement()
+      expect(get).not.toHaveBeenCalled()
+      resolveSave({ data: { messageHtml: '<p>Saved</p>' } })
+      await Promise.all([saving, refresh])
+      expect(store.alertBannerMessage).toBe('<p>Newer update</p>')
+    })
+
+    it('does not lose a notification arriving during an older read', async () => {
+      let resolveRead
+      get.mockReturnValueOnce(new Promise(resolve => {
+        resolveRead = resolve
+      })).mockResolvedValueOnce({ data: { messageHtml: '<p>Latest</p>' } })
+      const reading = store.fetchAnnouncement()
+      const notification = store.fetchAnnouncement(true)
+      resolveRead({ data: { messageHtml: '<p>Older</p>' } })
+      await Promise.all([reading, notification])
+      expect(get).toHaveBeenCalledTimes(2)
+      expect(store.alertBannerMessage).toBe('<p>Latest</p>')
+    })
+
+    it('refreshes after a failed save when a notification was queued', async () => {
+      let rejectSave
+      post.mockReturnValue(new Promise((resolve, reject) => {
+        rejectSave = reject
+      }))
+      get.mockResolvedValue({ data: { messageHtml: '<p>Concurrent update</p>' } })
+      const saving = store.saveAnnouncement({ message: 'Draft' })
+      const refresh = store.fetchAnnouncement(true)
+      rejectSave(new Error('Conflict'))
+      await expect(saving).rejects.toThrow('Conflict')
+      await refresh
+      expect(store.alertBannerMessage).toBe('<p>Concurrent update</p>')
+    })
+
+    it('resets published state and invalidates pending requests', async () => {
+      let resolveRead
+      get.mockReturnValue(new Promise(resolve => {
+        resolveRead = resolve
+      }))
+      const pending = store.fetchAnnouncement()
+      await store.$reset()
+      resolveRead({ data: { messageHtml: '<p>Old</p>' } })
+      await pending
+      expect(store.alertBannerMessage).toBeUndefined()
+    })
+  })
+
   describe('config', () => {
     let configStore
 
