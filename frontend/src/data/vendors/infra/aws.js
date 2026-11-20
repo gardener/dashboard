@@ -48,6 +48,42 @@ export const secretAccessKeyField = {
   },
 }
 
+export const workloadIdentityRoleArnField = {
+  key: 'roleARN',
+  path: ['roleARN'],
+  label: 'IAM Role ARN',
+  hint: 'arn:aws:iam::123456789012:role/gardener-workload-identity',
+  type: 'text',
+  validators: {
+    required: { type: 'required' },
+    roleARN: {
+      type: 'regex',
+      // The AWS extension accepts printable ASCII in the path and restricts the role name.
+      pattern: /^arn:aws[a-z0-9-]*:iam::\d{12}:role(?:\/[!-~]+\/|\/)[\w+=,.@-]+$/,
+      message: 'Enter a valid IAM role ARN',
+    },
+  },
+}
+
+export const awsWorkloadIdentity = {
+  targetSystemType: 'aws',
+  providerConfigDefaults: {
+    apiVersion: 'aws.provider.extensions.gardener.cloud/v1alpha1',
+    kind: 'WorkloadIdentityConfig',
+  },
+  fields: [workloadIdentityRoleArnField],
+  details: [{
+    label: 'Role ARN',
+    valueFrom: { key: ['spec', 'targetSystem', 'providerConfig', 'roleARN'] },
+  }],
+  help: `
+    <p>Register Gardener's issuer as an IAM OIDC identity provider. Find the issuer URL in the <code>gardener-info</code> ConfigMap in the Garden cluster.</p>
+    <p>Enter the ARN of an IAM role with the permissions in the provider guide. Use an audience unique to this trust relationship and match it in the OIDC provider and the role's trust policy.</p>
+    <p>After creation, use the full subject from <code>status.sub</code>, including its UID, to restrict which identity can assume the role.</p>
+    <p><a href="https://github.com/gardener/gardener-extension-provider-aws/blob/master/docs/usage/usage.md#aws-workload-identity-federation">AWS Workload Identity Federation</a></p>
+  `,
+}
+
 export default {
   name: 'aws',
   displayName: 'AWS',
@@ -62,4 +98,5 @@ export default {
       secretAccessKeyField,
     ],
   },
+  workloadIdentity: awsWorkloadIdentity,
 }
