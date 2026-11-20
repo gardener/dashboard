@@ -13,9 +13,11 @@ import {
 } from 'vitest'
 import { createDashboardClient } from '@gardener-dashboard/kube-client'
 import monitorModule from '@gardener-dashboard/monitor'
+import { EventEmitter } from 'node:events'
 
 import cache from '../lib/cache/index.js'
 import config from '../lib/config/index.js'
+import watchAnnouncements from '../lib/watches/announcements.js'
 
 vi.mock('../lib/io/index.js')
 vi.mock('../lib/watches/index.js')
@@ -26,6 +28,18 @@ const watches = await import('../lib/watches/index.js')
 const { default: hookModule, LifecycleHooks } = await import('../lib/hooks.js')
 
 describe('hooks', () => {
+  it('broadcasts announcement add, update, and delete notifications without resource data', () => {
+    const informer = new EventEmitter()
+    const emit = vi.fn()
+    const io = { of: vi.fn(() => ({ emit })) }
+    watchAnnouncements(io, informer)
+    for (const event of ['add', 'update', 'delete']) {
+      informer.emit(event, { data: { message: 'Notice' } })
+    }
+    expect(io.of).toHaveBeenCalledWith('/')
+    expect(emit.mock.calls).toEqual([['announcement'], ['announcement'], ['announcement']])
+  })
+
   describe('LifecycleHooks', () => {
     const createHooks = hookModule
     let hooks
@@ -42,6 +56,13 @@ describe('hooks', () => {
     it('should create the default instance', function () {
       expect(hooks.client).toBe(dashboardClient)
       expect(hooks.io).toBeUndefined()
+    })
+
+    it('creates the announcement informer with the real ConfigMap client capabilities', () => {
+      const informers = LifecycleHooks.createInformers(dashboardClient)
+      expect(informers.announcements.store).toBeDefined()
+      expect(typeof informers.announcements.run).toBe('function')
+      expect(typeof dashboardClient.core.configmaps.mergePatch).toBe('function')
     })
 
     it('should configure the watch client id', function () {
@@ -64,6 +85,7 @@ describe('hooks', () => {
         { clientGroup: 'core.gardener.cloud', name: 'seeds', method: 'informer', args: [undefined, undefined] },
         { clientGroup: 'core.gardener.cloud', name: 'shoots', method: 'informerAllNamespaces', args: [undefined, undefined] },
         { clientGroup: 'seedmanagement.gardener.cloud', name: 'managedseeds', method: 'informer', args: ['garden', undefined, undefined] },
+        { clientGroup: 'core', name: 'configmaps', key: 'announcements', method: 'informer', args: ['garden', { fieldSelector: 'metadata.name=dashboard-announcements' }, undefined] },
         { clientGroup: 'core', name: 'resourcequotas', method: 'informerAllNamespaces', args: [undefined, undefined] },
         { clientGroup: 'coordination.k8s.io', name: 'leases', method: 'informer', args: () => [process.env.POD_NAMESPACE, leaseQuery, undefined] },
       ]
@@ -96,7 +118,7 @@ describe('hooks', () => {
 
         const informers = LifecycleHooks.createInformers(dashboardClient)
 
-        expect(Object.keys(informers)).toEqual(resources.map(({ name }) => name))
+        expect(Object.keys(informers)).toEqual(resources.map(({ name, key }) => key ?? name))
         expectInformerArgs(factories)
       })
 
@@ -200,7 +222,7 @@ describe('hooks', () => {
       const server = {}
       const ticketCache = {}
       const ioInstance = {}
-      const keys = ['leases', 'shoots', 'projects', 'seeds', 'managedseeds', 'resourcequotas']
+      const keys = ['leases', 'shoots', 'projects', 'seeds', 'managedseeds', 'announcements', 'resourcequotas']
       let informers
       let mockCreateInformers
 
