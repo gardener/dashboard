@@ -96,6 +96,8 @@ provide('mainContainer', wrapRef)
 
 .g-main__content > .g-main__alert {
     flex: 0 0 auto;
+    max-height: 220px;
+    overflow-y: auto;
 }
 
 .g-main__wrap {
