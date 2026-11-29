@@ -5,7 +5,6 @@
 //
 
 import { useAppStore } from '@/store/app'
-import { useAuthnStore } from '@/store/authn'
 import { useAuthzStore } from '@/store/authz'
 import { useProjectStore } from '@/store/project'
 
@@ -16,7 +15,6 @@ import GDefault from '@/layouts/GDefault.vue'
 /* Views */
 import GError from '@/views/GError.vue'
 import GNotFound from '@/views/GNotFound.vue'
-import GProjectList from '@/views/GProjectList.vue'
 import GProjectPlaceholder from '@/views/GProjectPlaceholder.vue'
 import GNewShootPlaceholder from '@/views/GNewShootPlaceholder.vue'
 import GNewShootEditor from '@/views/GNewShootEditor.vue'
@@ -27,11 +25,11 @@ import GAccount from '@/views/GAccount.vue'
 import GSettings from '@/views/GSettings.vue'
 
 import { useIsInIframe } from '@/composables/useIsInIframe'
+import { isProjectPending } from '@/composables/useProjectItem'
 
 import {
-  homeBreadcrumbs,
+  projectListBreadcrumbs,
   newProjectBreadcrumbs,
-  projectsBreadcrumbs,
   accountBreadcrumbs,
   settingsBreadcrumbs,
   shootListBreadcrumbs,
@@ -54,7 +52,7 @@ import {
 } from './tabs'
 
 const GMembers = () => import('@/views/GMembers.vue')
-const GHome = () => import('@/views/GHome.vue')
+const GProjectList = () => import('@/views/GProjectList.vue')
 const GCredentials = () => import('@/views/GCredentials.vue')
 const GAdministration = () => import('@/views/GAdministration.vue')
 
@@ -68,7 +66,6 @@ const GShootItemTerminal = () => import('@/views/GShootItemTerminal.vue')
 
 export function createRoutes () {
   const appStore = useAppStore()
-  const authnStore = useAuthnStore()
   const authzStore = useAuthzStore()
   const projectStore = useProjectStore()
 
@@ -86,15 +83,30 @@ export function createRoutes () {
       settingsRoute('settings'),
       seedListRoute('seeds'),
       seedItemHierarchy('seeds/:name'),
-      projectsRoute('namespace'),
-      newProjectRoute('namespace/+'),
-      projectHierarchy('namespace/:namespace'),
+      projectsRoute('projects'),
+      newProjectRoute('projects/+'),
+      projectHierarchy('projects/:projectName'),
+      redirectRoute('projects/:projectName/shoots', 'ShootList'),
+      redirectRoute('projects/:projectName/shoots/+', 'NewShoot'),
+      redirectRoute('projects/:projectName/shoots/+/yaml', 'NewShootEditor'),
+      redirectRoute('projects/:projectName/shoots/:name', 'ShootItem'),
+      redirectRoute('projects/:projectName/shoots/:name/yaml', 'ShootItemEditor'),
+      redirectRoute('projects/:projectName/shoots/:name/hibernation', 'ShootItemHibernationSettings'),
+      redirectRoute('projects/:projectName/shoots/:name/term', 'ShootItemTerminal'),
+      redirectRoute('projects/:projectName/credentials', 'Credentials'),
+      redirectRoute('projects/:projectName/term/garden', 'GardenTerminal'),
+      { path: 'shoots', redirect: { name: 'AllClusters', params: {} } },
+      { path: 'namespace', redirect: { name: 'Home' } },
+      { path: 'namespace/+', redirect: { name: 'NewProject' } },
+      shootListRoute('namespace/_all/shoots', 'AllClusters'),
+      { path: 'namespace/_all/:pathMatch(.*)*', redirect: { name: 'AllClusters', params: {} } },
+      namespaceHierarchy('namespace/:namespace'),
+      redirectRoute('namespace/:namespace/administration', 'Administration'),
+      redirectRoute('namespace/:namespace/members', 'Members'),
       {
         path: ':pathMatch(.*)*',
         component: GNotFound,
         meta: {
-          namespaced: false,
-          projectScope: false,
           breadcrumbs: notFoundBreadcrumbs,
         },
       },
@@ -106,20 +118,43 @@ export function createRoutes () {
     }
   }
 
-  /* Project Hierachy "/namespace/:namespace" */
+  /* Project Hierachy "/projects/:projectName" */
   function projectHierarchy (path) {
     return {
       path,
       component: GProjectPlaceholder,
+      meta: {
+        projectScoped: true,
+      },
       children: [
-        { path: '', redirect: 'shoots' },
-        shootListRoute('shoots'),
+        administrationRoute(''),
+        membersRoute('members'),
+        {
+          path: ':pathMatch(.*)*',
+          component: GNotFound,
+          meta: {
+            breadcrumbs: notFoundBreadcrumbs,
+          },
+        },
+      ],
+    }
+  }
+
+  /* Namespace Hierachy "/namespace/:namespace" */
+  function namespaceHierarchy (path) {
+    return {
+      path,
+      component: GProjectPlaceholder,
+      meta: {
+        projectScoped: true,
+      },
+      children: [
+        { path: '', redirect: { name: 'ShootList' } },
+        shootListRoute('shoots', 'ShootList'),
         newShootHierarchy('shoots/+'),
         shootItemHierarchy('shoots/:name'),
         credentialListRoute('credentials'),
-        membersRoute('members'),
-        administrationRoute('administration'),
-        { path: 'term', redirect: 'term/garden' },
+        { path: 'term', redirect: { name: 'GardenTerminal' } },
         gardenTerminalRoute('term/garden'),
         {
           path: ':pathMatch(.*)*',
@@ -195,11 +230,9 @@ export function createRoutes () {
      * Route Meta fields type definition
      * @typedef {Object} RouteMeta
      * @prop {boolean} [public]                   - Determines whether route needs authorization
-     * @prop {boolean} [namespaced]               - Determines whether route is namespace specific and has namespace in path
-     * @prop {boolean} [projectScope]             - Determines whether route can be accessed in store of mutiple projects (_all)
+     * @prop {boolean} [projectScoped]            - Determines whether route belongs to a Project and has namespace or projectName in path
      * @prop {string}  [toRouteName]              - It is possible to set a default child route for a top level item (like the PlaceholderComponent)
-     * @prop {string}  [title]                    - Main menu title
-     * @prop {string}  [icon]                     - Main menu icon
+     * @prop {string}  [title]                    - Document title
      * @prop {RouteFn} [breadcrumbText]           - Property or function that returns the breadcrumb title
      * @prop {Tab[]}   [tabs]                     - Determines the tabs to displayed in the main toolbar extenstion slot
      */
@@ -230,20 +263,13 @@ export function createRoutes () {
     return {
       path,
       name: 'Home',
-      component: GHome,
-      meta: {
-        namespaced: false,
-        projectScope: false,
-        breadcrumbs: homeBreadcrumbs,
-      },
-      beforeEnter () {
+      beforeEnter (to) {
         const isInIframe = useIsInIframe()
 
         return isInIframe.value
-          ? { name: 'ProjectList' }
-          : redirectToShootList()
+          ? { name: 'ProjectList', query: to.query, hash: to.hash }
+          : redirectToShootList(to)
       },
-
     }
   }
 
@@ -251,12 +277,15 @@ export function createRoutes () {
     return {
       path,
       name: 'NewProject',
-      component: GHome,
+      component: GProjectList,
       meta: {
         title: 'New Project',
-        namespaced: false,
-        projectScope: false,
         breadcrumbs: newProjectBreadcrumbs,
+      },
+      beforeEnter () {
+        if (!authzStore.canCreateProjectForNamespace(null)) {
+          return { name: 'ProjectList', replace: true }
+        }
       },
     }
   }
@@ -266,11 +295,42 @@ export function createRoutes () {
       path,
       name: 'ProjectList',
       component: GProjectList,
-      alias: 'projects',
       meta: {
-        namespaced: false,
-        projectScope: false,
-        breadcrumbs: projectsBreadcrumbs,
+        title: 'Projects',
+        breadcrumbs: projectListBreadcrumbs,
+      },
+    }
+  }
+
+  function redirectRoute (path, name) {
+    return {
+      path,
+      name: `Redirect${name}`,
+      beforeEnter (to) {
+        const { namespace, projectName, ...params } = to.params
+        const project = projectStore.projectByRouteParams(to.params)
+        if (!project) {
+          const message = namespace
+            ? `The namespace ${namespace} is not associated with an accessible Project`
+            : `The Project ${projectName} is not accessible`
+          appStore.setRouterError(Object.assign(new Error(message), {
+            status: 403,
+            reason: 'Forbidden',
+          }))
+          return
+        }
+        if (isProjectPending(project)) {
+          return { name: 'ProjectList', replace: true }
+        }
+        return {
+          name,
+          params: namespace
+            ? { ...params, projectName: project.metadata.name }
+            : { ...params, namespace: project.spec.namespace },
+          query: to.query,
+          hash: to.hash,
+          replace: true,
+        }
       },
     }
   }
@@ -281,11 +341,8 @@ export function createRoutes () {
       name: 'Account',
       component: GAccount,
       meta: {
-        namespaced: false,
-        projectScope: false,
         breadcrumbs: accountBreadcrumbs,
       },
-      beforeEnter: addNamespaceToUrl,
     }
   }
 
@@ -295,26 +352,18 @@ export function createRoutes () {
       name: 'Settings',
       component: GSettings,
       meta: {
-        namespaced: false,
-        projectScope: false,
         breadcrumbs: settingsBreadcrumbs,
       },
-      beforeEnter: addNamespaceToUrl,
     }
   }
 
-  function shootListRoute (path) {
+  function shootListRoute (path, name) {
     return {
       path,
-      name: 'ShootList',
+      name,
       component: GShootList,
       meta: {
-        menu: {
-          title: 'Clusters',
-          icon: 'mdi-hexagon-multiple',
-        },
         title: 'Clusters',
-        projectScope: false,
         breadcrumbs: shootListBreadcrumbs,
       },
     }
@@ -326,16 +375,7 @@ export function createRoutes () {
       name: 'SeedList',
       component: GSeedList,
       meta: {
-        namespaced: false,
-        menu: {
-          title: 'Seeds',
-          icon: 'mdi-sprout',
-          get hidden () {
-            return !authzStore.canViewLandscape
-          },
-        },
         title: 'Seeds',
-        projectScope: false,
         breadcrumbs: seedListBreadcrumbs,
       },
       beforeEnter (to, from) {
@@ -343,7 +383,6 @@ export function createRoutes () {
         if (fallbackRedirect) {
           return fallbackRedirect
         }
-        return addNamespaceToUrl(to)
       },
     }
   }
@@ -368,9 +407,7 @@ export function createRoutes () {
       name: 'SeedItem',
       component: GSeedItem,
       meta: {
-        namespaced: false,
         title: 'Seed Details',
-        projectScope: false,
         breadcrumbs: seedItemBreadcrumbs,
         tabKey: 'seedOverview',
         tabs: seedItemTabs,
@@ -380,7 +417,6 @@ export function createRoutes () {
         if (fallbackRedirect) {
           return fallbackRedirect
         }
-        return addNamespaceToUrl(to)
       },
     }
   }
@@ -391,9 +427,7 @@ export function createRoutes () {
       name: 'SeedItemEditor',
       component: GSeedItemEditor,
       meta: {
-        namespaced: false,
         title: 'Seed YAML',
-        projectScope: false,
         breadcrumbs: seedItemBreadcrumbs,
         tabKey: 'seedYaml',
         tabs: seedItemTabs,
@@ -403,7 +437,6 @@ export function createRoutes () {
         if (fallbackRedirect) {
           return fallbackRedirect
         }
-        return addNamespaceToUrl(to)
       },
     }
   }
@@ -474,7 +507,7 @@ export function createRoutes () {
         breadcrumbs: shootItemTerminalBreadcrumbs,
       },
       beforeEnter (to, from) {
-        if (!authzStore.hasShootTerminalAccess) {
+        if (!authzStore.hasShootTerminalAccessForNamespace(to.meta.namespace)) {
           appStore.setError({
             text: 'Access to cluster terminal is not allowed',
           })
@@ -490,13 +523,6 @@ export function createRoutes () {
       name: 'Credentials',
       component: GCredentials,
       meta: {
-        menu: {
-          title: 'Credentials',
-          icon: 'mdi-key',
-          get hidden () {
-            return !authzStore.canGetCloudProviderCredentials
-          },
-        },
         breadcrumbs: credentialsBreadcrumbs,
       },
     }
@@ -508,10 +534,6 @@ export function createRoutes () {
       name: 'Members',
       component: GMembers,
       meta: {
-        menu: {
-          title: 'Members',
-          icon: 'mdi-account-multiple-outline',
-        },
         breadcrumbs: membersBreadcrumbs,
       },
     }
@@ -523,10 +545,6 @@ export function createRoutes () {
       name: 'Administration',
       component: GAdministration,
       meta: {
-        menu: {
-          title: 'Administration',
-          icon: 'mdi-cog',
-        },
         breadcrumbs: administrationBreadcrumbs,
       },
     }
@@ -538,18 +556,11 @@ export function createRoutes () {
       name: 'GardenTerminal',
       component: GShootItemTerminal,
       meta: {
-        menu: {
-          title: 'Garden Cluster',
-          icon: 'mdi-console',
-          get hidden () {
-            return !(authzStore.hasGardenTerminalAccess && authnStore.isAdmin)
-          },
-        },
         title: 'Garden Cluster Terminal',
         breadcrumbs: terminalBreadcrumbs,
       },
       beforeEnter (to, from) {
-        if (!authzStore.hasGardenTerminalAccess) {
+        if (!authzStore.hasGardenTerminalAccessForNamespace(to.meta.namespace)) {
           appStore.setError({
             text: 'Access to garden terminal is not allowed.',
           })
@@ -562,7 +573,7 @@ export function createRoutes () {
 
   /* Helper functions */
   function getFallbackRedirectIfNoSeedAccess (to, from) {
-    if (authzStore.canViewLandscapeForNamespace(to.params.namespace ?? to.query.namespace)) {
+    if (authzStore.canViewLandscapeForNamespace(null)) {
       return
     }
 
@@ -576,27 +587,16 @@ export function createRoutes () {
   }
 
   function redirectToShootList (to) {
-    const namespace = authzStore.namespace || projectStore.defaultNamespace
-    if (namespace) {
+    const project = projectStore.lastProject ??
+      projectStore.projectByNamespace(authzStore.namespace) ??
+      projectStore.projectByNamespace(projectStore.defaultNamespace)
+    if (project) {
       return {
         name: 'ShootList',
-        params: { namespace },
+        params: { namespace: project.spec.namespace },
+        replace: true,
       }
     }
-  }
-
-  function addNamespaceToUrl (to) {
-    const namespace = authzStore.namespace || projectStore.defaultNamespace
-    if (!to.query.namespace && namespace) {
-      return {
-        name: to.name,
-        params: to.params,
-        hash: to.hash,
-        query: {
-          namespace,
-          ...to.query,
-        },
-      }
-    }
+    return { name: 'ProjectList', replace: true }
   }
 }

@@ -10,7 +10,7 @@ import httpErrors from 'http-errors'
 import * as shoots from './shoots.js'
 import * as authorization from './authorization.js'
 import {
-  projectFilter,
+  projectVisibilityFilter,
   simplifyProject,
 } from '../utils/index.js'
 import cache from '../cache/index.js'
@@ -46,14 +46,14 @@ export async function list ({ user, canListProjects }) {
     }
   }
   if (!canListProjects) {
-    // Without cluster-wide project access, projectFilter evaluates user and group membership.
+    // Without cluster-wide project access, project visibility evaluates user and group membership.
     await authentication.ensureUserGroups(user)
   }
   return _
     .chain(cache.getProjects())
-    .filter(projectFilter(user, canListProjects, projectAllowList))
-    .forEach(project => setComputedProjectAnnotations(project))
+    .filter(projectVisibilityFilter(user, canListProjects, projectAllowList))
     .map(_.cloneDeep)
+    .forEach(project => setComputedProjectAnnotations(project))
     .map(simplifyProject)
     .value()
 }
@@ -107,8 +107,9 @@ function setComputedProjectAnnotations (project) {
   if (process.env.NODE_ENV === 'test') {
     return
   }
-  const projectShoots = cache.getShoots(project.spec.namespace) ?? []
-  _.set(project, ['metadata', 'annotations', 'computed.gardener.cloud/number-of-shoots'], projectShoots.length)
+  const namespace = project.spec?.namespace
+  const projectShoots = namespace ? cache.getShoots(namespace) : []
+  _.set(project, ['metadata', 'annotations', 'computed.gardener.cloud/number-of-shoots'], projectShoots?.length ?? 0)
 }
 
 export async function remove ({ user, name }) {

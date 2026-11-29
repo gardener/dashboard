@@ -12,8 +12,10 @@ import {
   beforeEach,
 } from 'vitest'
 import { createDashboardClient } from '@gardener-dashboard/kube-client'
+import monitorModule from '@gardener-dashboard/monitor'
 
 import cache from '../lib/cache/index.js'
+import config from '../lib/config/index.js'
 
 vi.mock('../lib/io/index.js')
 vi.mock('../lib/watches/index.js')
@@ -30,6 +32,7 @@ describe('hooks', () => {
     let dashboardClient
 
     beforeEach(() => {
+      delete config.kubeClient
       createDashboardClient.mockClear()
       hooks = createHooks()
       dashboardClient = createDashboardClient.mock.results[0].value
@@ -41,36 +44,140 @@ describe('hooks', () => {
       expect(hooks.io).toBeUndefined()
     })
 
-    it('#createInformers', async function () {
+    it('should configure the watch client id', function () {
+      createDashboardClient.mockClear()
+
+      createHooks()
+
+      expect(createDashboardClient).toHaveBeenCalledWith({
+        id: 'watch',
+      })
+    })
+
+    describe('#createInformers', function () {
+      const leaseQuery = { fieldSelector: 'metadata.name=gardener-dashboard-github-webhook' }
       const resources = [
-        ['core.gardener.cloud', 'cloudprofiles'],
-        ['core.gardener.cloud', 'seeds'],
-        ['core.gardener.cloud', 'controllerregistrations'],
-        ['core.gardener.cloud', 'quotas'],
-        ['core.gardener.cloud', 'shoots'],
-        ['core', 'resourcequotas'],
-        ['coordination.k8s.io', 'leases'],
+        { clientGroup: 'core.gardener.cloud', name: 'cloudprofiles', method: 'informer', args: [undefined, undefined] },
+        { clientGroup: 'core.gardener.cloud', name: 'controllerregistrations', method: 'informer', args: [undefined, undefined] },
+        { clientGroup: 'core.gardener.cloud', name: 'projects', method: 'informer', args: [undefined, undefined] },
+        { clientGroup: 'core.gardener.cloud', name: 'quotas', method: 'informerAllNamespaces', args: [undefined, undefined] },
+        { clientGroup: 'core.gardener.cloud', name: 'seeds', method: 'informer', args: [undefined, undefined] },
+        { clientGroup: 'core.gardener.cloud', name: 'shoots', method: 'informerAllNamespaces', args: [undefined, undefined] },
+        { clientGroup: 'seedmanagement.gardener.cloud', name: 'managedseeds', method: 'informer', args: ['garden', undefined, undefined] },
+        { clientGroup: 'core', name: 'resourcequotas', method: 'informerAllNamespaces', args: [undefined, undefined] },
+        { clientGroup: 'coordination.k8s.io', name: 'leases', method: 'informer', args: () => [process.env.POD_NAMESPACE, leaseQuery, undefined] },
       ]
+      const reflectorOptions = {
+        strategy: 'mostRecentPaginated',
+        pageSize: 500,
+      }
 
-      for (const [apiGroup, name] of resources) {
-        const observable = dashboardClient[apiGroup][name]
-
-        const informer = {
-          names: {
-            plural: name,
-          },
-          mockFn: vi.fn(() => informer),
+      function mockInformerFactories () {
+        const factories = {}
+        for (const { clientGroup, name, method } of resources) {
+          const informer = {
+            names: { plural: name },
+          }
+          const factory = vi.fn(() => informer)
+          dashboardClient[clientGroup][name][method] = factory
+          factories[name] = factory
         }
+        return factories
+      }
 
-        observable.informerAllNamespaces = informer.mockFn
-        observable.informer = informer.mockFn
+      function expectInformerArgs (factories, overrides = {}) {
+        for (const { name, args } of resources) {
+          expect(factories[name].mock.calls).toEqual([overrides[name] ?? (typeof args === 'function' ? args() : args)])
+        }
       }
-      const informers = LifecycleHooks.createInformers(dashboardClient)
-      for (const [, name] of resources) {
-        const { mockFn, names } = informers[name]
-        expect(names.plural).toBe(name)
-        expect(mockFn).toHaveBeenCalledTimes(1)
-      }
+
+      it('creates all informers without reflector configuration', function () {
+        const factories = mockInformerFactories()
+
+        const informers = LifecycleHooks.createInformers(dashboardClient)
+
+        expect(Object.keys(informers)).toEqual(resources.map(({ name }) => name))
+        expectInformerArgs(factories)
+      })
+
+      it('passes reflector options only to the configured Shoot informer', function () {
+        expect.hasAssertions()
+        config.kubeClient = {
+          reflector: {
+            resources: [{
+              apiGroup: 'core.gardener.cloud',
+              resource: 'shoots',
+              ...reflectorOptions,
+            }],
+          },
+        }
+        const factories = mockInformerFactories()
+
+        LifecycleHooks.createInformers(dashboardClient)
+
+        expectInformerArgs(factories, {
+          shoots: [undefined, reflectorOptions],
+        })
+      })
+
+      it('passes reflector options to another existing namespaced resource', function () {
+        expect.hasAssertions()
+        config.kubeClient = {
+          reflector: {
+            resources: [{
+              apiGroup: 'seedmanagement.gardener.cloud',
+              resource: 'managedseeds',
+              ...reflectorOptions,
+            }],
+          },
+        }
+        const factories = mockInformerFactories()
+
+        LifecycleHooks.createInformers(dashboardClient)
+
+        expectInformerArgs(factories, {
+          managedseeds: ['garden', undefined, reflectorOptions],
+        })
+      })
+
+      it('matches a core resource when apiGroup is omitted', function () {
+        expect.hasAssertions()
+        config.kubeClient = {
+          reflector: {
+            resources: [{
+              resource: 'resourcequotas',
+              ...reflectorOptions,
+            }],
+          },
+        }
+        const factories = mockInformerFactories()
+
+        LifecycleHooks.createInformers(dashboardClient)
+
+        expectInformerArgs(factories, {
+          resourcequotas: [undefined, reflectorOptions],
+        })
+      })
+
+      it('keeps the Lease field selector when passing reflector options', function () {
+        expect.hasAssertions()
+        config.kubeClient = {
+          reflector: {
+            resources: [{
+              apiGroup: 'coordination.k8s.io',
+              resource: 'leases',
+              ...reflectorOptions,
+            }],
+          },
+        }
+        const factories = mockInformerFactories()
+
+        LifecycleHooks.createInformers(dashboardClient)
+
+        expectInformerArgs(factories, {
+          leases: [process.env.POD_NAMESPACE, leaseQuery, reflectorOptions],
+        })
+      })
     })
 
     it('#cleanup', async function () {
@@ -93,7 +200,7 @@ describe('hooks', () => {
       const server = {}
       const ticketCache = {}
       const ioInstance = {}
-      const keys = ['leases', 'shoots', 'projects', 'seeds', 'managedseeds']
+      const keys = ['leases', 'shoots', 'projects', 'seeds', 'managedseeds', 'resourcequotas']
       let informers
       let mockCreateInformers
 
@@ -113,6 +220,8 @@ describe('hooks', () => {
         cache.initialize = vi.fn()
         cache.indexProjectsByNamespace = vi.fn()
         cache.indexShootsBySeedName = vi.fn()
+        cache.indexShootsByNamespace = vi.fn()
+        cache.indexResourceQuotasByNamespace = vi.fn()
         cache.getTicketCache = vi.fn(() => ticketCache)
         io.mockReturnValue(ioInstance)
       })
@@ -134,11 +243,29 @@ describe('hooks', () => {
         expect(cache.initialize.mock.calls[0]).toHaveLength(1)
         expect(cache.initialize.mock.calls[0][0]).toBe(informers)
 
+        expect(monitorModule.monitorCache).toHaveBeenCalledTimes(keys.length + 2)
+        for (const key of keys) {
+          expect(monitorModule.monitorCache).toHaveBeenCalledWith(key, expect.any(Function))
+        }
+        expect(monitorModule.monitorCache).toHaveBeenCalledWith('github_issues', expect.any(Function))
+        expect(monitorModule.monitorCache).toHaveBeenCalledWith('github_comments', expect.any(Function))
+
+        expect(monitorModule.monitorInformer).toHaveBeenCalledTimes(keys.length)
+        for (const key of keys) {
+          expect(monitorModule.monitorInformer).toHaveBeenCalledWith(key, informers[key])
+        }
+
         expect(cache.indexProjectsByNamespace).toHaveBeenCalledTimes(1)
         expect(cache.indexProjectsByNamespace.mock.calls[0]).toEqual([informers.projects])
 
         expect(cache.indexShootsBySeedName).toHaveBeenCalledTimes(1)
         expect(cache.indexShootsBySeedName.mock.calls[0]).toEqual([informers.shoots])
+
+        expect(cache.indexShootsByNamespace).toHaveBeenCalledTimes(1)
+        expect(cache.indexShootsByNamespace.mock.calls[0]).toEqual([informers.shoots])
+
+        expect(cache.indexResourceQuotasByNamespace).toHaveBeenCalledTimes(1)
+        expect(cache.indexResourceQuotasByNamespace.mock.calls[0]).toEqual([informers.resourcequotas])
 
         expect(io).toHaveBeenCalledTimes(1)
         expect(io.mock.calls[0]).toEqual([server, expect.anything()])

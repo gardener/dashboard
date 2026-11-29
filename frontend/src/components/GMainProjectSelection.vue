@@ -61,6 +61,7 @@ SPDX-License-Identifier: Apache-2.0
               <g-not-ready-project-warning
                 :project="selectedProject"
                 size="small"
+                class="ml-1"
               />
             </template>
           </div>
@@ -88,6 +89,8 @@ SPDX-License-Identifier: Apache-2.0
             hide-details
             class="project-filter"
             spellcheck="false"
+            name="project-filter"
+            autocomplete="suppress"
             @keyup.esc="projectFilter = ''"
             @keyup.enter="selectHighlightedProject"
             @update:model-value="onInputProjectFilter"
@@ -109,6 +112,7 @@ SPDX-License-Identifier: Apache-2.0
         <v-virtual-scroll
           ref="refProjectVirtualScroll"
           class="project-list"
+          :max-height="projectListMaxHeight"
           :items="sortedAndFilteredProjectItems"
           :item-key="item => item.metadata.uid"
           item-height="62"
@@ -151,13 +155,23 @@ SPDX-License-Identifier: Apache-2.0
                 <g-not-ready-project-warning
                   :project="item"
                   size="small"
+                  class="ml-1"
                 />
               </template>
             </v-list-item>
           </template>
         </v-virtual-scroll>
       </v-list>
-      <v-card-actions>
+      <v-card-actions class="flex-column align-stretch">
+        <v-btn
+          variant="text"
+          block
+          class="project-add text-left text-primary"
+          prepend-icon="mdi-view-grid-outline"
+          @click.stop="navigate('ProjectList')"
+        >
+          View all Projects
+        </v-btn>
         <div
           v-tooltip:top="{
             text: 'You are not authorized to create projects',
@@ -170,7 +184,7 @@ SPDX-License-Identifier: Apache-2.0
             block
             class="project-add text-left text-primary"
             :disabled="!canCreateProject"
-            @click.stop="openProjectDialog"
+            @click.stop="navigate('NewProject')"
           >
             <v-icon>mdi-plus</v-icon>
             <span class="ml-2">Create Project</span>
@@ -191,12 +205,14 @@ import {
 } from 'vue'
 
 import { useAuthzStore } from '@/store/authz'
+import { useConfigStore } from '@/store/config'
 import { useProjectStore } from '@/store/project'
 
 import GStaleProjectWarning from '@/components/GStaleProjectWarning.vue'
 import GNotReadyProjectWarning from '@/components/GNotReadyProjectWarning.vue'
 import GProjectTooltip from '@/components/GProjectTooltip.vue'
 
+import { isProjectPending } from '@/composables/useProjectItem'
 import { getProjectTitle } from '@/composables/useProjectMetadata/helper.js'
 
 import {
@@ -217,7 +233,7 @@ import map from 'lodash/map'
 
 const emit = defineEmits([
   'projectSelect',
-  'openProjectDialog',
+  'navigate',
 ])
 const componentProps = defineProps({
   selectedProject: {
@@ -240,6 +256,7 @@ const allProjectsItem = {
 
 const projectStore = useProjectStore()
 const authzStore = useAuthzStore()
+const configStore = useConfigStore()
 
 const projectFilter = ref('')
 const projectMenu = ref(false)
@@ -262,13 +279,21 @@ const selectedProjectName = computed(() => {
   return project ? project.metadata.name : ''
 })
 
+// The menu must fit below the selector, otherwise Vuetify shifts it up over the selector.
+// 280px covers the selector above the menu, its search field and actions, and the viewport margin.
+const projectListMaxHeight = computed(() => {
+  const teaserHeight = configStore.branding.teaserHeight ?? 200
+  return `calc(100vh - ${teaserHeight + 280}px)`
+})
+
 const selectedProjectTitle = computed(() => {
   const project = selectedProject.value
   return project ? getProjectTitle(project) : ''
 })
 
 const sortedAndFilteredProjectItems = computed(() => {
-  const projectItems = map([allProjectsItem, ...projectList.value], project => {
+  const navigableProjects = filter(projectList.value, project => !isProjectPending(project))
+  const projectItems = map([allProjectsItem, ...navigableProjects], project => {
     const projectOwner = getProjectOwner(project)
     const projectTitle = getProjectTitle(project)
     const projectName = project.metadata.name
@@ -311,11 +336,8 @@ const sortedAndFilteredProjectItems = computed(() => {
 
 const projectNameThatMatchesFilter = computed(() => {
   const item = head(sortedAndFilteredProjectItems.value)
-  const singleMatch = sortedAndFilteredProjectItems.value?.length === 1
 
-  return singleMatch
-    ? item.projectName
-    : undefined
+  return item?.projectName
 })
 
 function getProjectOwner (project) {
@@ -351,6 +373,9 @@ function onProjectClick (event, project) {
 }
 
 function selectProject (project) {
+  if (isProjectPending(project)) {
+    return
+  }
   projectMenu.value = false
 
   if (project?.spec.namespace !== selectedProject.value?.spec.namespace) {
@@ -358,19 +383,23 @@ function selectProject (project) {
   }
 }
 
-function openProjectDialog () {
+function navigate (name) {
   projectMenu.value = false
-  emit('openProjectDialog')
+  emit('navigate', name)
 }
 
 function onInputProjectFilter () {
   highlightedProjectName.value = undefined
 
-  if (!projectNameThatMatchesFilter.value) {
+  if (!projectFilter.value) {
     return
   }
 
-  highlightedProjectName.value = projectNameThatMatchesFilter.value
+  refProjectVirtualScroll.value.scrollToIndex(0)
+
+  if (projectNameThatMatchesFilter.value) {
+    highlightedProjectName.value = projectNameThatMatchesFilter.value
+  }
 }
 
 function highlightProjectWithKeys (keyDirection) {
@@ -500,7 +529,7 @@ async function scrollToActiveProject () {
     }
 
     .project-list {
-      max-height: calc(100vh - 420px);
+      min-height: 62px;
       max-width: 255px;
 
       .project-name {

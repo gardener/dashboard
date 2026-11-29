@@ -63,7 +63,10 @@ export function createTerminalSplitpanesComposable () {
   const newTerminalPrompt = ref(false)
 
   const terminalCoordinates = computed(() => {
-    return pick(route.params, ['name', 'namespace', 'target'])
+    return {
+      ...pick(route.params, ['name', 'target']),
+      namespace: route.meta.namespace,
+    }
   })
 
   const shootItem = computed(() => {

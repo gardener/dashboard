@@ -11,17 +11,17 @@ SPDX-License-Identifier: Apache-2.0
   >
     <template #activator="{ props: activatorProps }">
       <v-icon
-        v-bind="activatorProps"
+        v-bind="mergeProps(activatorProps, $attrs)"
         :size="size"
         :color="color"
         :icon="icon"
-        class="ml-1"
       />
     </template>
     <template v-if="projectPhase !== 'Ready'">
       <div>
         The project phase is <v-chip
-          color="tonal-primary"
+          :color="color"
+          variant="flat"
           label
           size="x-small"
           class="px-1"
@@ -50,11 +50,16 @@ SPDX-License-Identifier: Apache-2.0
 <script setup>
 import {
   computed,
+  mergeProps,
   toRef,
 } from 'vue'
 
 import { useProjectPhase } from '@/composables/useProjectItem'
 import { useProjectMetadata } from '@/composables/useProjectMetadata'
+
+defineOptions({
+  inheritAttrs: false,
+})
 
 const props = defineProps({
   project: {
@@ -77,9 +82,15 @@ const color = computed(() => {
     return 'primary'
   }
 
-  return ['Terminating', 'Pending'].includes(projectPhase.value)
-    ? 'primary'
-    : 'warning'
+  switch (projectPhase.value) {
+    case 'Terminating':
+    case 'Pending':
+      return 'primary'
+    case 'Failed':
+      return 'error'
+    default:
+      return 'warning'
+  }
 })
 
 const inDeletion = computed(() => {

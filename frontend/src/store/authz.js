@@ -143,6 +143,10 @@ export const useAuthzStore = defineStore('authz', () => {
     return canI(status.value, 'create', 'core.gardener.cloud', 'projects')
   })
 
+  function canCreateProjectForNamespace (namespace) {
+    return canI(statusForNamespace(namespace), 'create', 'core.gardener.cloud', 'projects')
+  }
+
   const canPatchProject = computed(() => {
     return canI(status.value, 'patch', 'core.gardener.cloud', 'projects', projectStore.projectName)
   })
@@ -168,11 +172,16 @@ export const useAuthzStore = defineStore('authz', () => {
   })
 
   const hasGardenTerminalAccess = computed(() => {
-    return configStore.isTerminalEnabled &&
-    canCreateTerminals.value &&
-    canPatchServiceAccounts.value &&
-    canCreateServiceAccounts.value
+    return hasGardenTerminalAccessForNamespace(currentNamespace.value)
   })
+
+  function hasGardenTerminalAccessForNamespace (namespace) {
+    const status = statusForNamespace(namespace)
+    return configStore.isTerminalEnabled &&
+      canCreateTerminalsForNamespace(namespace) &&
+      canI(status, 'patch', '', 'serviceaccounts') &&
+      canI(status, 'create', '', 'serviceaccounts')
+  }
 
   // Landscape-wide operator read views currently use the seed stats access
   // contract: list access to seeds plus cluster-wide list access to shoots.
@@ -216,14 +225,17 @@ export const useAuthzStore = defineStore('authz', () => {
   })
 
   const hasShootTerminalAccess = computed(() => {
-    return configStore.isTerminalEnabled &&
-      canCreateTerminals.value
+    return hasShootTerminalAccessForNamespace(currentNamespace.value)
   })
 
+  function hasShootTerminalAccessForNamespace (namespace) {
+    return configStore.isTerminalEnabled && canCreateTerminalsForNamespace(namespace)
+  }
+
   async function getRules (namespace, accountId) {
-    const body = {
-      namespace,
-      accountId,
+    const body = { namespace }
+    if (accountId !== undefined) {
+      body.accountId = accountId
     }
     const response = await api.getSubjectRules(body)
     return response.data
@@ -248,13 +260,13 @@ export const useAuthzStore = defineStore('authz', () => {
     }
   }
 
-  function activateRules (namespace) {
+  function activateRules (namespace, retainedNamespace) {
     namespace = normalizeNamespace(namespace)
     if (!rulesMap.value.has(namespace)) {
       return false
     }
     for (const key of rulesMap.value.keys()) {
-      if (key !== GARDEN_NAMESPACE && key !== namespace) {
+      if (key !== GARDEN_NAMESPACE && key !== namespace && key !== retainedNamespace) {
         rulesMap.value.delete(key)
         rulesAccountIds.delete(key)
       }
@@ -321,6 +333,7 @@ export const useAuthzStore = defineStore('authz', () => {
     canPatchServiceAccounts,
     canDeleteServiceAccounts,
     canCreateProject,
+    canCreateProjectForNamespace,
     canPatchProject,
     canDeleteProject,
     canManageMembers,
@@ -328,8 +341,10 @@ export const useAuthzStore = defineStore('authz', () => {
     canGetProjectTerminalShortcuts,
     canUseProjectTerminalShortcuts,
     hasGardenTerminalAccess,
+    hasGardenTerminalAccessForNamespace,
     hasControlPlaneTerminalAccess,
     hasShootTerminalAccess,
+    hasShootTerminalAccessForNamespace,
     // Garden-namespace selectors
     canGetManagedSeedAndShootInGarden,
     canViewLandscape,

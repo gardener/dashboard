@@ -75,18 +75,18 @@ function isMemberOf (project, user, projectAllowList = []) {
     .value()
 }
 
-// user.groups must be hydrated when canListProjects is false.
-function projectFilter (user, canListProjects = false, projectAllowList = []) {
-  const isPending = project => {
-    return _.get(project, ['status', 'phase'], 'Pending') === 'Pending'
-  }
+function isProjectPending (project) {
+  return _.get(project, ['status', 'phase'], 'Pending') === 'Pending'
+}
 
-  return project => {
-    if (isPending(project)) {
-      return false
-    }
-    return canListProjects || isMemberOf(project, user, projectAllowList)
-  }
+// user.groups must be hydrated when canListProjects is false.
+function projectVisibilityFilter (user, canListProjects = false, projectAllowList = []) {
+  return project => canListProjects || !!isMemberOf(project, user, projectAllowList)
+}
+
+function nonPendingProjectFilter (user, canListProjects = false) {
+  const isVisible = projectVisibilityFilter(user, canListProjects)
+  return project => !isProjectPending(project) && isVisible(project)
 }
 
 function parseRooms (rooms) {
@@ -264,6 +264,19 @@ function filterBySelectors (selectors) {
   }
 }
 
+// A derived resource is computed by the dashboard and mirrors the identity of its parent resource.
+function toDerivedResource (kind, parent, content) {
+  const { name, namespace, uid } = parent.metadata
+  return {
+    apiVersion: 'dashboard.gardener.cloud/v1alpha1',
+    kind,
+    metadata: namespace
+      ? { name, namespace, uid }
+      : { name, uid },
+    ...content,
+  }
+}
+
 function getConfigValue (path, defaultValue) {
   const value = _.get(config, path, defaultValue)
   if (arguments.length === 1 && typeof value === 'undefined') {
@@ -304,7 +317,9 @@ export {
   encodeBase64,
   guardUserGroups,
   isMemberOf,
-  projectFilter,
+  isProjectPending,
+  projectVisibilityFilter,
+  nonPendingProjectFilter,
   parseRooms,
   simplifyObjectMetadata,
   simplifyProject,
@@ -314,6 +329,7 @@ export {
   parseSelector,
   parseSelectors,
   filterBySelectors,
+  toDerivedResource,
   getConfigValue,
   getSeedNameFromShoot,
   shootHasIssue,

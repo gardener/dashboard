@@ -220,7 +220,8 @@ export function cloudProfileDisplayName (cloudProfile) {
     return ''
   }
   const name = get(cloudProfile, ['metadata', 'name'])
-  return get(cloudProfile, ['metadata', 'annotations', 'garden.sapcloud.io/displayName'], name)
+  const displayNameFallback = get(cloudProfile, ['metadata', 'annotations', 'garden.sapcloud.io/displayName'], name)
+  return get(cloudProfile, ['metadata', 'annotations', 'dashboard.gardener.cloud/displayName'], displayNameFallback)
 }
 
 export function convertToGibibyte (value) {
@@ -365,27 +366,6 @@ export async function gravatarUrl (value, image, size) {
   return `https://www.gravatar.com/avatar/${hash}?d=${image}&s=${size}`
 }
 
-export function routes (router, includeRoutesWithProjectScope) {
-  const hasChildren = ({ children }) => {
-    return children && children.length
-  }
-  const hasMenu = ({ meta: { menu, projectScope } = {} }) => {
-    return menu && (includeRoutesWithProjectScope || projectScope === false)
-  }
-  const traverseRoutes = routes => {
-    for (const route of routes) {
-      if (hasMenu(route)) {
-        menuRoutes.push(route)
-      } else if (hasChildren(route)) {
-        traverseRoutes(route.children)
-      }
-    }
-  }
-  const menuRoutes = []
-  traverseRoutes(router.options.routes)
-  return menuRoutes
-}
-
 export function routeName (route) {
   if (route.name) {
     return route.name
@@ -446,10 +426,23 @@ export function getIssueSince (shootStatus) {
   return head(issueTimestamps.sort())
 }
 
-export function getSeedPlutonoUrl (ingressDomain) {
-  return ingressDomain
-    ? `https://plutono-garden.${ingressDomain}`
-    : ''
+export function getSeedPlutonoUrl (ingressDomain, oidcObservabilityUrlsEnabled) {
+  if (!ingressDomain) {
+    return ''
+  }
+  // gardenlet exposes the seed Plutono as `g-seed`; the oidc-apps-controller names its host `<deployment>-<namespace>`
+  const prefix = oidcObservabilityUrlsEnabled
+    ? 'plutono-garden'
+    : 'g-seed'
+  return `https://${prefix}.${ingressDomain}`
+}
+
+export function getSeedVictoriaLogsUrl (ingressDomain, oidcObservabilityUrlsEnabled) {
+  // gardenlet does not expose the seed VictoriaLogs, only the oidc-apps-controller does
+  if (!ingressDomain || !oidcObservabilityUrlsEnabled) {
+    return ''
+  }
+  return `https://vlsingle-victoria-logs-garden.${ingressDomain}`
 }
 
 export function isStatusHibernated (status) {
@@ -840,4 +833,10 @@ export function normalizeVersion (version) {
   }
   const [major, minor = '0', patch = '0'] = parts
   return [major, minor, patch].map(Number).join('.') + suffix
+}
+
+export function isIpv4Cidr (cidr) {
+  // eslint-disable-next-line security/detect-unsafe-regex
+  const ipv4CidrRegex = /^([0-9]{1,3}\.){3}[0-9]{1,3}\/[0-9]{1,2}$/
+  return !!cidr?.match(ipv4CidrRegex)
 }

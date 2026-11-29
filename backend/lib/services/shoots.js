@@ -24,6 +24,7 @@ const {
   decodeBase64,
   encodeBase64,
   getSeedNameFromShoot,
+  isProjectPending,
 } = utils
 export async function list ({ user, namespace, labelSelector }) {
   const query = {}
@@ -41,7 +42,11 @@ export async function list ({ user, namespace, labelSelector }) {
     } else {
       // Fall back to namespaces of projects the user belongs to, including OpenFGA grants.
       const projects = await projectsService.list({ user, canListProjects: false })
-      const namespaces = _.map(projects, 'spec.namespace')
+      const namespaces = _
+        .chain(projects)
+        .reject(isProjectPending)
+        .map('spec.namespace')
+        .value()
 
       const results = await Promise.allSettled(namespaces.map(async namespace => {
         const allowed = await authorization.canListShoots(user, namespace)
@@ -121,6 +126,29 @@ export async function replaceVersion ({ user, namespace, name, body }) {
     path: '/spec/kubernetes/version',
     value: version,
   }]
+
+  if (semver.satisfies(version, '1.35.x')) {
+    const shoot = await client['core.gardener.cloud'].shoots.get(namespace, name)
+    const currentVersion = _.get(shoot, ['spec', 'kubernetes', 'version'])
+    const providers = _.get(shoot, ['spec', 'dns', 'providers'], [])
+    const secretNamePaths = []
+
+    for (const [index, provider] of providers.entries()) {
+      if (_.has(provider, ['secretName'])) {
+        secretNamePaths.push(`/spec/dns/providers/${index}/secretName`)
+      }
+    }
+
+    if (semver.valid(currentVersion) &&
+        semver.gt(version, currentVersion) &&
+        secretNamePaths.length) {
+      patchOperations.push(...secretNamePaths.map(path => ({
+        op: 'remove',
+        path,
+      })))
+    }
+  }
+
   return client['core.gardener.cloud'].shoots.jsonPatch(namespace, name, patchOperations)
 }
 

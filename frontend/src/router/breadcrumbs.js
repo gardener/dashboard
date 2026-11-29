@@ -7,10 +7,10 @@
 import get from 'lodash/get'
 import pick from 'lodash/pick'
 
-export function homeBreadcrumbs () {
+export function projectListBreadcrumbs () {
   return [
     {
-      title: 'Home',
+      title: 'Projects',
     },
   ]
 }
@@ -27,14 +27,6 @@ export function accountBreadcrumbs () {
   return [
     {
       title: 'Account',
-    },
-  ]
-}
-
-export function projectsBreadcrumbs () {
-  return [
-    {
-      title: 'Projects',
     },
   ]
 }
@@ -103,13 +95,12 @@ export function seedListBreadcrumbs () {
   ]
 }
 
-export function seedItemBreadcrumbs ({ params, query }) {
+export function seedItemBreadcrumbs ({ params }) {
   return [
     {
       title: 'Seeds',
       to: {
         name: 'SeedList',
-        query: pick(query, ['namespace']),
       },
     },
     {

@@ -22,11 +22,13 @@ import { useTerminalStore } from '@/store/terminal'
 
 import { useOpenMFP } from '@/composables/useOpenMFP'
 import { useLogger } from '@/composables/useLogger'
+import { isProjectPending } from '@/composables/useProjectItem'
 import { useShootListFilters } from '@/composables/useShootListFilters'
 import { useApi } from '@/composables/useApi'
 
 import {
   getShootListContext,
+  isShootListRoute,
   normalizeShootListRoute,
 } from './shootList'
 
@@ -162,9 +164,41 @@ export function createGlobalResolveGuards () {
 
       try {
         const { accountId } = useOpenMFP()
-
-        const namespace = to.params.namespace ?? to.query.namespace
-        await authzStore.prepareRules(namespace, accountId.value ?? to.query.accountId)
+        const effectiveAccountId = accountId.value ?? to.query?.accountId
+        const prepareRules = effectiveAccountId === undefined
+          ? authzStore.prepareRules
+          : namespace => authzStore.prepareRules(namespace, effectiveAccountId)
+        let namespace = null
+        if (to.name === 'AllClusters') {
+          namespace = '_all'
+        } else if (to.meta.projectScoped) {
+          const project = projectStore.projectByRouteParams(to.params)
+          if (isProjectPending(project)) {
+            return { name: 'ProjectList', replace: true }
+          }
+          namespace = project?.spec.namespace
+          if (!namespace) {
+            const resource = to.params.namespace
+              ? `namespace ${to.params.namespace}`
+              : `Project ${to.params.projectName}`
+            const message = `User ${authnStore.username} has no authorization for ${resource}`
+            logger.error(message)
+            throw Object.assign(new Error(message), {
+              status: 403,
+              reason: 'Forbidden',
+            })
+          }
+        }
+        to.meta.namespace = namespace
+        const projectNavigationNamespace = to.meta.projectScoped
+          ? undefined
+          : projectStore.lastProject?.spec.namespace
+        await Promise.all([
+          prepareRules(namespace),
+          projectNavigationNamespace && projectNavigationNamespace !== namespace
+            ? prepareRules(projectNavigationNamespace)
+            : undefined,
+        ])
 
         if (namespace && namespace !== '_all' && !projectStore.namespaces.includes(namespace)) {
           authzStore.$reset()
@@ -179,6 +213,7 @@ export function createGlobalResolveGuards () {
         switch (to.name) {
           case 'Home':
           case 'ProjectList': {
+            shootStore.unsubscribeShoots()
             await projectStore.fetchProjects()
             break
           }
@@ -196,7 +231,8 @@ export function createGlobalResolveGuards () {
             }
             break
           }
-          case 'ShootList': {
+          case 'ShootList':
+          case 'AllClusters': {
             const promises = []
             if (authzStore.canUseProjectTerminalShortcutsForNamespace(namespace)) {
               promises.push(terminalStore.ensureProjectTerminalShortcutsLoaded(namespace))
@@ -240,6 +276,7 @@ export function createGlobalResolveGuards () {
 export function createGlobalAfterHooks () {
   const appStore = useAppStore()
   const authzStore = useAuthzStore()
+  const projectStore = useProjectStore()
   const shootStore = useShootStore()
 
   return [
@@ -248,10 +285,16 @@ export function createGlobalAfterHooks () {
         if (to.meta?.public) {
           shootStore.deactivateShootList()
         } else {
-          const namespace = to.params.namespace ?? to.query.namespace
-          authzStore.activateRules(namespace)
+          const namespace = to.meta.namespace
+          const retainedNamespace = to.meta.projectScoped
+            ? undefined
+            : projectStore.lastProject?.spec.namespace
+          authzStore.activateRules(namespace, retainedNamespace)
+          if (to.meta.projectScoped) {
+            projectStore.rememberProject(projectStore.projectNameByNamespace(namespace))
+          }
 
-          if (to.name === 'ShootList') {
+          if (isShootListRoute(to)) {
             shootStore.activateShootList(getShootListContext(to))
           } else {
             shootStore.deactivateShootList()

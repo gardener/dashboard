@@ -24,9 +24,11 @@ import { useMachineImages } from '@/composables/useCloudProfile/useMachineImages
 import { useMachineTypes } from '@/composables/useCloudProfile/useMachineTypes.js'
 import { useDefaultNodesCIDR } from '@/composables/useCloudProfile/useDefaultNodesCIDR.js'
 import { useRegions } from '@/composables/useCloudProfile/useRegions.js'
-import { useOpenStackConstraints } from '@/composables/useCloudProfile/useOpenStackConstraints'
-import { useMetalConstraints } from '@/composables/useCloudProfile/useMetalConstraints.js'
 import { useVolumeTypes } from '@/composables/useCloudProfile/useVolumeTypes'
+
+import { useMetalConstraints } from '@/providers/infra/metal/cloudProfile.js'
+import { useOpenStackConstraints } from '@/providers/infra/openstack/cloudProfile'
+import { cloudProfileDisplayName } from '@/utils'
 
 import { useShootAccessRestrictions } from './useShootAccessRestrictions'
 
@@ -36,6 +38,7 @@ import mapValues from 'lodash/mapValues'
 import head from 'lodash/head'
 import map from 'lodash/map'
 import get from 'lodash/get'
+import sortBy from 'lodash/sortBy'
 
 const shootPropertyMappings = Object.freeze({
   cloudProfileRef: ['spec', 'cloudProfile'],
@@ -93,7 +96,7 @@ export function createShootHelperComposable (shootItem, options = {}) {
   })
 
   const cloudProfiles = computed(() => {
-    return cloudProfileStore.cloudProfilesByProviderType(providerType.value)
+    return sortBy(cloudProfileStore.cloudProfilesByProviderType(providerType.value), [cloudProfileDisplayName])
   })
 
   const defaultCloudProfileRef = computed(() => {
@@ -131,16 +134,15 @@ export function createShootHelperComposable (shootItem, options = {}) {
   } = useMachineTypes(cloudProfile, useZones)
 
   const {
-    useFloatingPoolNames,
-    useLoadBalancerProviderNames,
-    loadBalancerClassNames,
+    useOpenStackFloatingPoolNames,
+    useOpenStackLoadBalancerProviderNames,
   } = useOpenStackConstraints(cloudProfile)
 
   const {
-    usePartitionIDs,
-    firewallImages,
-    useFirewallSizes,
-  } = useMetalConstraints(cloudProfile, useZones)
+    useMetalPartitionIDs,
+    metalFirewallImages,
+    useMetalFirewallSizes,
+  } = useMetalConstraints(cloudProfile)
 
   const {
     volumeTypes: allVolumeTypes,
@@ -182,10 +184,11 @@ export function createShootHelperComposable (shootItem, options = {}) {
 
   const kubernetesVersionIsNotLatestPatch = useKubernetesVersionIsNotLatestPatch(kubernetesVersion)
 
+  const infrastructureBindingContext = useCloudProviderBinding(infrastructureBinding)
   const {
     selfTerminationDays,
-    openStackDomainName,
-  } = useCloudProviderBinding(infrastructureBinding)
+    credential,
+  } = infrastructureBindingContext
 
   const allPurposes = computed(() => {
     if (some(addons.value, 'enabled')) {
@@ -196,16 +199,16 @@ export function createShootHelperComposable (shootItem, options = {}) {
       : configStore.defaultPurposes
   })
 
-  const allLoadBalancerProviderNames = useLoadBalancerProviderNames(region)
+  const openStackLoadBalancerProviderNames = useOpenStackLoadBalancerProviderNames(region)
 
-  const partitionIDs = usePartitionIDs(region)
+  const metalPartitionIDs = useMetalPartitionIDs(region)
 
-  const sizes = useFirewallSizes(region)
-  const firewallSizes = computed(() => {
-    return map(sizes.value, 'name')
+  const metalFirewallSizeConstraints = useMetalFirewallSizes(region)
+  const metalFirewallSizes = computed(() => {
+    return map(metalFirewallSizeConstraints.value, 'name')
   })
 
-  const allFloatingPoolNames = useFloatingPoolNames(region, openStackDomainName)
+  const openStackFloatingPoolNames = useOpenStackFloatingPoolNames(region, credential)
 
   const machineArchitectures = useMachineArchitectures(region)
 
@@ -245,12 +248,11 @@ export function createShootHelperComposable (shootItem, options = {}) {
     allPurposes,
     regionsWithSeed,
     regionsWithoutSeed,
-    allLoadBalancerProviderNames,
-    allLoadBalancerClassNames: loadBalancerClassNames,
-    partitionIDs,
-    firewallImages,
-    firewallSizes,
-    allFloatingPoolNames,
+    openStackLoadBalancerProviderNames,
+    metalPartitionIDs,
+    metalFirewallImages,
+    metalFirewallSizes,
+    openStackFloatingPoolNames,
     accessRestrictionDefinitionList,
     accessRestrictionDefinitions,
     accessRestrictionOptionDefinitions,

@@ -109,8 +109,12 @@ export function useShootSpec (shootItem, options = {}) {
     return !!shootWorkerGroups.value.length
   })
 
+  const isSelfHostedShoot = computed(() => {
+    return shootWorkerGroups.value.some(w => w.controlPlane != null)
+  })
+
   const sshAccessEnabled = computed(() => {
-    return get(shootSpec.value, ['provider', 'workersSettings', 'sshAccess', 'enabled'], false)
+    return get(shootSpec.value, ['provider', 'workersSettings', 'sshAccess', 'enabled'], true)
   })
 
   const shootAddons = computed(() => {
@@ -125,15 +129,30 @@ export function useShootSpec (shootItem, options = {}) {
     return compact(uniq(flatMap(get(shootSpec.value, ['provider', 'workers']), 'zones')))
   })
 
-  const podsCidr = computed(() => {
+  const podsCidrSpec = computed(() => {
     return get(shootSpec.value, ['networking', 'pods'])
   })
 
-  const nodesCidr = computed(() => {
+  const nodesCidrSpec = computed(() => {
     return get(shootSpec.value, ['networking', 'nodes'])
   })
 
-  const servicesCidr = computed(() => {
+  const ipFamilies = computed(() => {
+    return get(shootSpec.value, ['networking', 'ipFamilies'])
+  })
+
+  const hasIpv4 = computed(() => {
+    return ipFamilies?.value?.includes('IPv4')
+  })
+
+  const nodeCIDRMaskSize = computed(() => {
+    return get(shootSpec.value, ['kubernetes', 'kubeControllerManager', 'nodeCIDRMaskSize'])
+  })
+  const nodeCIDRMaskSizeIPv6 = computed(() => {
+    return get(shootSpec.value, ['kubernetes', 'kubeControllerManager', 'nodeCIDRMaskSizeIPv6'])
+  })
+
+  const servicesCidrSpec = computed(() => {
     return get(shootSpec.value, ['networking', 'services'])
   })
 
@@ -192,13 +211,18 @@ export function useShootSpec (shootItem, options = {}) {
     shootProviderType,
     shootWorkerGroups,
     hasShootWorkerGroups,
+    isSelfHostedShoot,
     sshAccessEnabled,
     shootAddons,
     shootRegion,
     shootZones,
-    podsCidr,
-    nodesCidr,
-    servicesCidr,
+    podsCidrSpec,
+    nodesCidrSpec,
+    ipFamilies,
+    hasIpv4,
+    nodeCIDRMaskSize,
+    nodeCIDRMaskSizeIPv6,
+    servicesCidrSpec,
     shootDomain,
     isCustomShootDomain,
     shootDnsPrimaryProvider,

@@ -14,6 +14,42 @@ import {
 } from '../utils/index.js'
 const { NotFound } = httpErrors
 
+function indexByNamespace (informer, index) {
+  const add = obj => {
+    const namespace = obj?.metadata?.namespace
+    const name = obj?.metadata?.name
+    if (!namespace || !name) {
+      return
+    }
+    let objects = index.get(namespace)
+    if (!objects) {
+      objects = new Map()
+      index.set(namespace, objects)
+    }
+    objects.set(name, obj)
+  }
+  const del = obj => {
+    const namespace = obj?.metadata?.namespace
+    const name = obj?.metadata?.name
+    if (!namespace || !name) {
+      return
+    }
+    const objects = index.get(namespace)
+    if (objects) {
+      objects.delete(name)
+      if (objects.size === 0) {
+        index.delete(namespace)
+      }
+    }
+  }
+  informer.on('add', add)
+  informer.on('update', (obj, old) => {
+    del(old)
+    add(obj)
+  })
+  informer.on('delete', del)
+}
+
 /*
   In file `lib/api.js` the synchronization is started with the privileged dashboardClient.
   Be careful when reading information from the cache that an authorization check is done
@@ -22,6 +58,8 @@ const { NotFound } = httpErrors
 
 class Cache extends Map {
   #namespaceToProject = new Map()
+  #namespaceToResourceQuotas = new Map()
+  #namespaceToShoots = new Map()
   #seedNameToShoots = new Map()
 
   constructor () {
@@ -98,6 +136,22 @@ class Cache extends Map {
     return this.#seedNameToShoots.get(seedName)?.values() ?? []
   }
 
+  indexShootsByNamespace (informer) {
+    indexByNamespace(informer, this.#namespaceToShoots)
+  }
+
+  getShoot (namespace, name) {
+    return this.#namespaceToShoots.get(namespace)?.get(name)
+  }
+
+  indexResourceQuotasByNamespace (informer) {
+    indexByNamespace(informer, this.#namespaceToResourceQuotas)
+  }
+
+  getResourceQuotasByNamespace (namespace) {
+    return this.#namespaceToResourceQuotas.get(namespace)?.values() ?? []
+  }
+
   getCloudProfiles () {
     return this.get('cloudprofiles').list()
   }
@@ -112,6 +166,10 @@ class Cache extends Map {
 
   getProjects () {
     return this.get('projects').list()
+  }
+
+  getShootsByNamespace (namespace) {
+    return this.#namespaceToShoots.get(namespace)?.values() ?? []
   }
 
   getShoots () {
@@ -165,14 +223,10 @@ export default {
     return cache.getSeeds()
   },
   getSeed (name) {
-    return _
-      .chain(cache.getSeeds())
-      .find(['metadata.name', name])
-      .cloneDeep()
-      .value()
+    return cache.get('seeds').find(['metadata.name', name])
   },
   getSeedByUid (uid) {
-    return cache.get('seeds').find(['metadata.uid', uid])
+    return cache.get('seeds').getByKey(uid)
   },
   getProject (name) {
     const project = cache.get('projects').find(['metadata.name', name])
@@ -182,7 +236,7 @@ export default {
     return project
   },
   getProjectByUid (uid) {
-    return cache.get('projects').find(['metadata.uid', uid])
+    return cache.get('projects').getByKey(uid)
   },
   getProjects () {
     return cache.getProjects()
@@ -198,10 +252,9 @@ export default {
     if (!namespace) {
       throw new TypeError('Namespace is required')
     }
-    let items = cache.getShoots()
-    if (namespace !== '_all') {
-      items = items.filter(item => item.metadata.namespace === namespace)
-    }
+    let items = namespace === '_all'
+      ? cache.getShoots()
+      : Array.from(cache.getShootsByNamespace(namespace))
     const selectors = parseSelectors(query.labelSelector?.split(',') ?? [])
     if (selectors.length) {
       items = items.filter(filterBySelectors(selectors))
@@ -209,16 +262,19 @@ export default {
     return items
   },
   getShoot (namespace, name) {
-    return cache.get('shoots').find({ metadata: { namespace, name } })
+    return cache.getShoot(namespace, name)
   },
   getShootByUid (uid) {
-    return cache.get('shoots').find(['metadata.uid', uid])
+    return cache.get('shoots').getByKey(uid)
   },
   getControllerRegistrations () {
     return cache.getControllerRegistrations()
   },
   getResourceQuotas () {
     return cache.getResourceQuotas()
+  },
+  getResourceQuotasByNamespace (namespace) {
+    return cache.getResourceQuotasByNamespace(namespace)
   },
   findProjectByNamespace (namespace) {
     return cache.findProjectByNamespace(namespace)
@@ -230,7 +286,7 @@ export default {
     return cache.get('managedseeds').find({ metadata: { namespace: 'garden', name } })
   },
   getManagedSeedByUid (uid) {
-    return cache.get('managedseeds').find(['metadata.uid', uid])
+    return cache.get('managedseeds').getByKey(uid)
   },
   getManagedSeedForShootInGardenNamespace (shootName) {
     return cache.get('managedseeds').find({
@@ -263,5 +319,11 @@ export default {
   },
   indexShootsBySeedName (informer) {
     cache.indexShootsBySeedName(informer)
+  },
+  indexShootsByNamespace (informer) {
+    cache.indexShootsByNamespace(informer)
+  },
+  indexResourceQuotasByNamespace (informer) {
+    cache.indexResourceQuotasByNamespace(informer)
   },
 }

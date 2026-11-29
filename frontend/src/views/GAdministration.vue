@@ -176,9 +176,16 @@ SPDX-License-Identifier: Apache-2.0
                   <div class="text-body-large">
                     <g-account-avatar
                       :account-name="createdBy"
-                      mail-to
+                      :copyable="false"
                     />
                   </div>
+                  <template #append>
+                    <g-copy-btn
+                      v-if="isEmail(createdBy)"
+                      :clipboard-text="createdBy"
+                      tooltip-text="Copy email address to clipboard"
+                    />
+                  </template>
                 </g-list-item>
                 <g-list-item>
                   <template #prepend>
@@ -229,12 +236,10 @@ SPDX-License-Identifier: Apache-2.0
                     <div class="text-body-medium text-medium-emphasis">
                       {{ slaTitle }}
                     </div>
-                    <!-- eslint-disable vue/no-v-html -->
                     <div
+                      v-safe-html="slaDescriptionHtml"
                       class="text-body-large markdown wrap-text"
-                      v-html="slaDescriptionHtml"
                     />
-                    <!-- eslint-enable vue/no-v-html -->
                   </g-list-item>
                 </template>
                 <v-divider inset />
@@ -390,7 +395,7 @@ SPDX-License-Identifier: Apache-2.0
                   <div class="text-body-medium text-medium-emphasis">
                     Go to
                     <g-text-router-link
-                      :to="{ name: 'Account', query: { namespace } }"
+                      :to="{ name: 'Account' }"
                       text="My Account"
                     />
                     to download the <span class="font-family-monospace">kubeconfig</span> for this project.
@@ -538,7 +543,10 @@ import GResourceQuotaHelp from '@/components/GResourceQuotaHelp.vue'
 import GTextRouterLink from '@/components/GTextRouterLink.vue'
 
 import { useOpenMFP } from '@/composables/useOpenMFP'
-import { useProvideProjectItem } from '@/composables/useProjectItem'
+import {
+  useProvideProjectItem,
+  isProjectPending,
+} from '@/composables/useProjectItem'
 import { useProvideProjectContext } from '@/composables/useProjectContext'
 import { useLogger } from '@/composables/useLogger'
 
@@ -546,11 +554,13 @@ import { withMessage } from '@/utils/validators'
 import {
   transformHtml,
   isServiceAccountUsername,
+  isEmail,
   getDateFormatted,
 } from '@/utils'
 import { errorDetailsFromError } from '@/utils/error'
 import { annotations } from '@/utils/annotations.js'
 
+import find from 'lodash/find'
 import includes from 'lodash/includes'
 import set from 'lodash/set'
 
@@ -697,11 +707,11 @@ async function showDialog () {
   if (confirmed) {
     try {
       await projectStore.deleteProject(projectStore.project)
-      if (projectsNotMarkedForDeletion.value.length > 0) {
-        const p1 = projectsNotMarkedForDeletion.value[0]
+      const p1 = find(projectsNotMarkedForDeletion.value, item => !isProjectPending(item))
+      if (p1) {
         router.push({ name: 'ShootList', params: { namespace: p1.spec.namespace } })
       } else {
-        router.push({ name: 'Home', params: {} })
+        router.push({ name: 'ProjectList' })
       }
     } catch (err) {
       const errorDetails = errorDetailsFromError(err)

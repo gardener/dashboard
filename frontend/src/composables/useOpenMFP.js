@@ -9,7 +9,11 @@ import {
   until,
   createGlobalState,
 } from '@vueuse/core'
-import LuigiClient from '@luigi-project/client'
+import {
+  addContextUpdateListener,
+  addInitListener,
+  linkManager,
+} from '@luigi-project/client'
 import {
   computed,
   ref,
@@ -31,13 +35,13 @@ export const useOpenMFP = createGlobalState((options = {}) => {
 
   if (isInIframe.value) {
     logger.debug('Registering listener for Luigi context initialization and context updates')
-    LuigiClient.addInitListener(context => setLuigiContext(context))
-    LuigiClient.addContextUpdateListener(context => setLuigiContext(context))
+    addInitListener(context => setLuigiContext(context))
+    addContextUpdateListener(context => setLuigiContext(context))
     const pathname = toRef(route, 'path')
     watch(pathname, value => {
       if (value) {
         logger.debug('Navigating Luigi Client to path:', value)
-        LuigiClient.linkManager().fromVirtualTreeRoot().withoutSync().navigate(value)
+        linkManager().fromVirtualTreeRoot().withoutSync().navigate(value)
       }
     }, {
       immediate: true,

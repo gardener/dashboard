@@ -11,6 +11,7 @@ import {
   getComments,
 } from '../github/index.js'
 import { createConverter } from '../markdown.js'
+import { defaultBuildUrl } from 'remark-github'
 import cache from '../cache/index.js'
 
 function fromLabel (item) {
@@ -21,15 +22,23 @@ function fromLabel (item) {
   ])
 }
 
-const apiUrl = _.get(config, ['gitHub', 'apiUrl'])
-const options = {}
-
-if (apiUrl) {
-  options.ghMentions = true
-  options.ghMentionsLink = new URL(apiUrl).origin + '/{u}'
+export function buildConverterOptions ({ apiUrl, org, repository } = {}) {
+  const options = { github: {} }
+  if (org && repository) {
+    options.github.repository = `${org}/${repository}`
+  }
+  if (apiUrl) {
+    const parsedUrl = new URL(apiUrl)
+    parsedUrl.hostname = parsedUrl.hostname.replace(/^api\./, '')
+    const webOrigin = parsedUrl.origin
+    options.github.ghMentions = true
+    options.github.ghMentionsLink = `${webOrigin}/{u}`
+    options.github.buildUrl = values => defaultBuildUrl(values).replace('https://github.com', webOrigin)
+  }
+  return options
 }
 
-export const converter = createConverter(options)
+export const converter = createConverter(buildConverterOptions(config.gitHub ?? {}))
 
 export async function fromIssue (issue) {
   const labels = _.map(issue.labels, fromLabel)
@@ -107,22 +116,26 @@ export async function getOpenIssues ({ name, projectName } = {}) {
     title = `[${projectName}/${name}]`
   }
   const githubIssues = await searchIssues({ state: 'open', title })
-  return Promise.all(_.map(githubIssues || [], fromIssue))
+  return Promise.all(githubIssues || [])
 }
 
 export async function loadOpenIssues (...args) {
   const issues = await getOpenIssues(...args)
   const ticketCache = cache.getTicketCache()
+  const updatedTickets = []
   for (const issue of issues) {
-    ticketCache.addOrUpdateIssue({ issue })
+    const updated = await ticketCache.addOrUpdateIssue({ issue, mapFn: fromIssue })
+    if (updated) {
+      updatedTickets.push(ticketCache.getIssue(issue.number))
+    }
   }
 
-  const deletedIssues = _.differenceBy(ticketCache.getIssues(), issues, 'metadata.number')
+  const deletedIssues = _.differenceBy(ticketCache.getIssues(), issues, (issue) => issue.metadata ? issue.metadata.number : issue.number)
   for (const issue of deletedIssues) {
     ticketCache.removeIssue({ issue })
   }
 
-  return issues
+  return updatedTickets
 }
 
 export const list = loadOpenIssues
@@ -140,7 +153,7 @@ export async function loadIssueComments ({ number }) {
   const comments = await getIssueComments({ number })
   const ticketCache = cache.getTicketCache()
   for (const comment of comments) {
-    ticketCache.addOrUpdateComment({ issueNumber: number, comment })
+    await ticketCache.addOrUpdateComment({ issueNumber: number, comment })
   }
 
   const deletedComments = _.differenceBy(ticketCache.getCommentsForIssue({ issueNumber: number }), comments, 'metadata.id')

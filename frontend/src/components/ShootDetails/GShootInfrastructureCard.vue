@@ -65,7 +65,7 @@ SPDX-License-Identifier: Apache-2.0
       </g-list-item>
       <v-divider inset />
       <template v-if="showSeedInfo">
-        <g-list-item>
+        <g-list-item v-if="!isSelfHostedShoot">
           <template #prepend>
             <v-icon color="primary">
               mdi-sprout
@@ -84,15 +84,23 @@ SPDX-License-Identifier: Apache-2.0
             />
           </template>
         </g-list-item>
-        <g-list-item>
-          <g-list-item-content label="Technical Id">
-            {{ shootTechnicalId }}
-          </g-list-item-content>
-          <template #append>
-            <g-copy-btn :clipboard-text="shootTechnicalId" />
-          </template>
-        </g-list-item>
       </template>
+      <g-list-item v-if="shootTechnicalId">
+        <template #prepend>
+          <v-icon
+            v-if="isSelfHostedShoot"
+            color="primary"
+          >
+            mdi-sprout
+          </v-icon>
+        </template>
+        <g-list-item-content label="Technical Id">
+          {{ shootTechnicalId }}
+        </g-list-item-content>
+        <template #append>
+          <g-copy-btn :clipboard-text="shootTechnicalId" />
+        </template>
+      </g-list-item>
       <g-list-item>
         <template #prepend>
           <v-icon
@@ -129,26 +137,44 @@ SPDX-License-Identifier: Apache-2.0
             </v-icon>
           </template>
           <g-list-item-content label="Pods CIDR">
-            {{ podsCidr }}
+            <v-chip
+              v-for="cidr in getPodsCidr || []"
+              :key="cidr"
+              size="small"
+            >
+              {{ cidr }}
+            </v-chip>
           </g-list-item-content>
         </g-list-item>
         <g-list-item content-class="py-0">
           <g-list-item-content label="Nodes CIDR">
-            {{ nodesCidr }}
+            <v-chip
+              v-for="cidr in getNodesCidr || []"
+              :key="cidr"
+              size="small"
+            >
+              {{ cidr }}
+            </v-chip>
           </g-list-item-content>
         </g-list-item>
       </template>
       <g-list-item>
         <template #prepend>
           <v-icon
-            v-if="hasShootWorkerGroups"
+            v-if="!hasShootWorkerGroups"
             color="primary"
           >
             mdi-ip-network
           </v-icon>
         </template>
         <g-list-item-content label="Services CIDR">
-          {{ servicesCidr }}
+          <v-chip
+            v-for="cidr in getServicesCidr || []"
+            :key="cidr"
+            size="small"
+          >
+            {{ cidr }}
+          </v-chip>
         </g-list-item-content>
       </g-list-item>
       <v-divider inset />
@@ -174,7 +200,7 @@ SPDX-License-Identifier: Apache-2.0
           <div class="d-flex">
             {{ shootDomain }}
             <g-dns-provider
-              v-if="shootDnsPrimaryProvider?.type"
+              v-if="shootDnsPrimaryProvider?.type && shootDnsPrimaryProviderCredential"
               class="ml-2"
               primary
               :credential="shootDnsPrimaryProviderCredential"
@@ -183,7 +209,7 @@ SPDX-License-Identifier: Apache-2.0
           </div>
         </g-list-item-content>
       </g-list-item>
-      <g-list-item v-if="hasDnsServiceExtension || isCustomShootDomain">
+      <g-list-item v-if="(hasDnsServiceExtension || isCustomShootDomain) && (canPatchShoots || shootDnsServiceExtensionProvidersWithCredentials?.length)">
         <template #prepend />
         <g-list-item-content label="DNS Providers">
           <div
@@ -191,7 +217,7 @@ SPDX-License-Identifier: Apache-2.0
             class="d-flex"
           >
             <g-dns-provider
-              v-for="provider in shootDnsServiceExtensionProviders"
+              v-for="provider in shootDnsServiceExtensionProvidersWithCredentials"
               :key="dnsExtensionProviderResourceName(provider)"
               class="mr-2"
               :credential="dnsProviderCredential(provider)"
@@ -283,12 +309,12 @@ import GCredentialConfiguration from '@/components/Credentials/GShootCredentialC
 import { useShootResources } from '@/composables/useShootResources'
 import { useShootItem } from '@/composables/useShootItem'
 import { useCloudProviderBinding } from '@/composables/credential/useCloudProviderBinding'
-import { useOpenStackConstraints } from '@/composables/useCloudProfile/useOpenStackConstraints'
 import {
   getDnsPrimaryProviderCredentialsRef,
   dnsExtensionProviderResourceName,
 } from '@/composables/credential/helper'
 
+import { useOpenStackConstraints } from '@/providers/infra/openstack/cloudProfile'
 import {
   wildcardObjectsFromStrings,
   bestMatchForString,
@@ -334,24 +360,28 @@ export default {
       servicesCidr,
       nodesCidr,
       podsCidr,
+      servicesCidrSpec,
+      nodesCidrSpec,
+      podsCidrSpec,
       shootTechnicalId,
       shootDnsServiceExtensionProviders,
       shootDnsPrimaryProvider,
       shootSecretBindingName,
+      isSelfHostedShoot,
     } = useShootItem()
 
     const { getResourceRef } = useShootResources(shootItem)
 
+    const cloudProviderBindingContext = useCloudProviderBinding(shootCloudProviderBinding)
     const {
       credential,
       isSharedBinding,
-      openStackDomainName,
-    } = useCloudProviderBinding(shootCloudProviderBinding)
+    } = cloudProviderBindingContext
 
     const cloudProfile = computed(() => cloudProfileStore.cloudProfileByRef(shootCloudProfileRef.value))
-    const { useFloatingPools } = useOpenStackConstraints(cloudProfile)
+    const { useOpenStackFloatingPools } = useOpenStackConstraints(cloudProfile)
 
-    const availableFloatingPools = useFloatingPools(shootRegion, openStackDomainName)
+    const openStackFloatingPools = useOpenStackFloatingPools(shootRegion, credential)
 
     return {
       shootItem,
@@ -370,6 +400,9 @@ export default {
       servicesCidr,
       nodesCidr,
       podsCidr,
+      servicesCidrSpec,
+      nodesCidrSpec,
+      podsCidrSpec,
       shootTechnicalId,
       shootDnsServiceExtensionProviders,
       shootDnsPrimaryProvider,
@@ -377,9 +410,10 @@ export default {
       dnsExtensionProviderResourceName,
       credential,
       isSharedBinding,
-      availableFloatingPools,
+      openStackFloatingPools,
       shootSecretBindingName,
       credentialStore,
+      isSelfHostedShoot,
     }
   },
   computed: {
@@ -388,6 +422,7 @@ export default {
     ]),
     ...mapState(useAuthzStore, [
       'canPatchShootsBinding',
+      'canPatchShoots',
     ]),
     showSeedInfo () {
       return !!this.shootSeedName
@@ -406,7 +441,7 @@ export default {
         return shootLBClasses
       }
 
-      const floatingPoolWildCardObjects = wildcardObjectsFromStrings(map(this.availableFloatingPools, 'name'))
+      const floatingPoolWildCardObjects = wildcardObjectsFromStrings(map(this.openStackFloatingPools, 'name'))
 
       const shootFloatingPoolName = get(this.shootItem, ['spec', 'provider', 'infrastructureConfig', 'floatingPoolName'])
       const floatingPoolWildcardName = bestMatchForString(floatingPoolWildCardObjects, shootFloatingPoolName)
@@ -415,7 +450,7 @@ export default {
         return
       }
 
-      const shootFloatingPool = find(this.availableFloatingPools, ['name', floatingPoolWildcardName.originalValue])
+      const shootFloatingPool = find(this.openStackFloatingPools, ['name', floatingPoolWildcardName.originalValue])
       return get(shootFloatingPool, ['loadBalancerClasses'])
     },
     defaultLoadbalancerClass () {
@@ -433,6 +468,15 @@ export default {
 
       return get(head(shootLBClasses), ['name'])
     },
+    getPodsCidr () {
+      return this.podsCidr ? this.podsCidr : [this.podsCidrSpec]
+    },
+    getNodesCidr () {
+      return this.nodesCidr ? this.nodesCidr : [this.nodesCidrSpec]
+    },
+    getServicesCidr () {
+      return this.servicesCidr ? this.servicesCidr : [this.servicesCidrSpec]
+    },
     customDomainChipText () {
       if (this.isCustomShootDomain) {
         return 'custom'
@@ -446,6 +490,9 @@ export default {
         kind: credentialsRef?.kind,
         namespace: this.shootNamespace,
       })
+    },
+    shootDnsServiceExtensionProvidersWithCredentials () {
+      return this.shootDnsServiceExtensionProviders?.filter(provider => !!this.dnsProviderCredential(provider))
     },
   },
   methods: {
@@ -473,3 +520,9 @@ export default {
   },
 }
 </script>
+<style scoped>
+  .v-chip {
+    margin-left: 1px;
+    margin-right: 1px;
+  }
+</style>

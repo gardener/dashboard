@@ -35,6 +35,15 @@ data:
     clusterIdentity: {{ .Values.global.dashboard.clusterIdentity }}
     {{- end }}
     maxRequestBodySize: {{ .Values.global.dashboard.maxRequestBodySize | default "100kb" }}
+    {{- $kubeClient := .Values.global.dashboard.kubeClient }}
+    {{- if $kubeClient.reflector.resources }}
+    kubeClient:
+      {{- with $kubeClient.reflector.resources }}
+      reflector:
+        resources:
+{{ toYaml . | trim | nindent 10 }}
+      {{- end }}
+    {{- end }}
     readinessProbe:
       periodSeconds: {{ .Values.global.dashboard.readinessProbe.periodSeconds }}
     {{- $allowedOrigins := .Values.global.dashboard.websocketAllowedOrigins | default (list "*") }}

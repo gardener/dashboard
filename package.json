@@ -39,28 +39,29 @@
   },
   "devDependencies": {
     "@microsoft/eslint-formatter-sarif": "^3.1.0",
-    "@vitest/coverage-v8": "^4.0.0",
+    "@vitest/coverage-v8": "^5.0.5",
     "@vitest/eslint-plugin": "^1.6.15",
-    "eslint": "^9.11.0",
-    "eslint-plugin-import": "^2.31.0",
-    "eslint-plugin-import-newlines": "^1.4.0",
-    "eslint-plugin-security": "^3.0.1",
+    "eslint": "^10.0.0",
+    "eslint-plugin-import-newlines": "^2.0.0",
+    "eslint-plugin-import-x": "^4.17.1",
+    "eslint-plugin-security": "^4.0.0",
     "husky": "^9.1.7",
-    "jsdom": "^26.0.0",
-    "neostandard": "^0.13.0",
-    "vitest": "^4.0.0"
+    "jsdom": "^30.0.0",
+    "neostandard": "0.14.1",
+    "vite": "^7.0.0",
+    "vitest": "^5.0.5"
   },
   "bin": {
     "update-prod-install": "./scripts/update-prod-install.cjs"
   },
   "packageManager": "yarn@4.17.1",
   "engines": {
-    "node": "24.19.0"
+    "node": "24.22.3"
   },
   "dependencies": {
     "lodash-es": "^4.17.21"
   },
   "resolutions": {
-    "@vue/server-renderer": "3.5.42"
+    "@vue/server-renderer": "3.5.45"
   }
 }

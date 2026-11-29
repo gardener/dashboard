@@ -234,8 +234,7 @@ async function submit () {
     loading.value = true
     const project = await projectStore.createProject(projectManifest.value)
     loading.value = false
-    hide()
-    router.push({
+    await router.push({
       name: 'Credentials',
       params: {
         namespace: project.spec.namespace,
