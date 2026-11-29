@@ -20,11 +20,9 @@ import { useSocketStore } from '@/store/socket'
 import { useApi } from '@/composables/useApi'
 import { useLogger } from '@/composables/useLogger'
 import { useShootListFilters } from '@/composables/useShootListFilters'
-import {
-  createMapOperator,
-  useSocketEventHandler,
-} from '@/composables/useSocketEventHandler'
+import { useSocketEventHandler } from '@/composables/useSocketEventHandler'
 
+import find from 'lodash/find'
 import isEqual from 'lodash/isEqual'
 
 export const useSeedStatStore = defineStore('seedstat', () => {
@@ -62,7 +60,7 @@ export const useSeedStatStore = defineStore('seedstat', () => {
     const data = options.name
       ? [response.data]
       : response.data
-    return new Map(data.map(item => [item.metadata.name, item]))
+    return data
   }
 
   async function openSubscription (options) {
@@ -134,7 +132,7 @@ export const useSeedStatStore = defineStore('seedstat', () => {
   }
 
   function statByName (name) {
-    return list.value?.get(name)
+    return find(list.value, ['metadata.name', name])
   }
 
   function shootCountForSeed (name) {
@@ -149,9 +147,6 @@ export const useSeedStatStore = defineStore('seedstat', () => {
 
   const socketEventHandler = useSocketEventHandler(useSeedStatStore, {
     logger,
-    createOperator (state) {
-      return createMapOperator(state.list)
-    },
     getSynchronizeOptions (store) {
       return store.synchronizeOptions
     },

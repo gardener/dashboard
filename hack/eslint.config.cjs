@@ -7,7 +7,7 @@
 const neostandard = require('neostandard')
 const pluginVitest = require('@vitest/eslint-plugin')
 const pluginSecurity = require('eslint-plugin-security')
-const pluginImport = require('eslint-plugin-import-x')
+const pluginImport = require('eslint-plugin-import')
 const importNewlines = require('eslint-plugin-import-newlines')
 
 const importNewlinesConfig = {
@@ -15,6 +15,7 @@ const importNewlinesConfig = {
     'import-newlines': {
       meta: {
         name: 'eslint-plugin-import-newlines',
+        version: '1.4.0',
       },
       rules: importNewlines.rules,
     },
@@ -53,14 +54,14 @@ module.exports = [
   },
   {
     plugins: {
-      'import-x': pluginImport,
+      import: pluginImport,
     },
     rules: pluginImport.flatConfigs.recommended.rules,
   },
   {
     files: ['hack/local-dashboard/vitest.config.mjs'],
     rules: {
-      'import-x/no-unresolved': 'off',
+      'import/no-unresolved': 'off',
     },
   },
   {

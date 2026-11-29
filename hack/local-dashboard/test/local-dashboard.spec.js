@@ -15,7 +15,6 @@ import {
   renameSync,
   rmSync,
   symlinkSync,
-  unlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -303,15 +302,15 @@ describe('managed configuration and environments', () => {
     mkdirSync(external)
     symlinkSync(external, config.checkoutDir)
     expect(() => assertSetupTargetsAvailable(config)).toThrow('gardenerless checkout')
-    unlinkSync(config.checkoutDir)
+    rmSync(config.checkoutDir)
     symlinkSync(external, config.runtimeDir)
     expect(() => assertSetupTargetsAvailable(config)).toThrow('KCP runtime')
     expect(() => assertSetupTargetsAvailable(config, { reset: true })).not.toThrow()
-    unlinkSync(config.runtimeDir)
+    rmSync(config.runtimeDir)
     symlinkSync(external, config.goModCacheDir)
     expect(() => assertSetupTargetsAvailable(config)).toThrow('Go module cache')
     expect(() => assertSetupTargetsAvailable(config, { reset: true })).not.toThrow()
-    unlinkSync(config.goModCacheDir)
+    rmSync(config.goModCacheDir)
     rmSync(config.managedRoot, { recursive: true })
     symlinkSync('/missing/local-dashboard-root', config.managedRoot)
     expect(() => assertSetupTargetsAvailable(config)).toThrow('non-symlink directory')
@@ -509,7 +508,7 @@ describe('Gardenerless prerequisite contract', () => {
       expect(() => inspectPrerequisites(config, { inspect, verify })).toThrow('non-symlink directory')
       expect(inspect).not.toHaveBeenCalled()
       expect(verify).not.toHaveBeenCalled()
-      unlinkSync(config[key])
+      rmSync(config[key])
       mkdirSync(config[key])
     }
   })

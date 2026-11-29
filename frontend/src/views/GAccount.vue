@@ -30,17 +30,10 @@ SPDX-License-Identifier: Apache-2.0
               <div class="content">
                 <g-account-avatar
                   :account-name="username"
-                  :copyable="false"
+                  mail-to
                   :size="32"
                 />
               </div>
-              <template #append>
-                <g-copy-btn
-                  v-if="isUsernameEmail"
-                  :clipboard-text="username"
-                  tooltip-text="Copy email address to clipboard"
-                />
-              </template>
             </g-list-item>
             <g-list-item v-if="!!fullDisplayName">
               <div class="label text-medium-emphasis">
@@ -266,8 +259,7 @@ import GAccountAvatar from '@/components/GAccountAvatar.vue'
 import GTimeString from '@/components/GTimeString.vue'
 
 import { useProjectMetadata } from '@/composables/useProjectMetadata'
-
-import { isEmail } from '@/utils'
+import { useProjectNamespace } from '@/composables/useProjectItem'
 
 import head from 'lodash/head'
 
@@ -284,13 +276,14 @@ export default {
     const configStore = useConfigStore()
 
     const {
-      lastProject,
+      project,
       projectNames,
     } = storeToRefs(projectStore)
 
+    const projectNamespace = useProjectNamespace(project)
     const {
       projectName,
-    } = useProjectMetadata(lastProject)
+    } = useProjectMetadata(project)
 
     const grantTypes = toRef(configStore, 'grantTypes')
     const grantType = ref(head(grantTypes.value))
@@ -298,6 +291,7 @@ export default {
     return {
       projectName,
       projectNames,
+      projectNamespace,
       grantTypes,
       grantType,
     }
@@ -337,9 +331,6 @@ export default {
     icon () {
       return this.isAdmin ? 'mdi-account-supervisor' : 'mdi-account'
     },
-    isUsernameEmail () {
-      return isEmail(this.username)
-    },
     id () {
       return this.user.id
     },
@@ -360,7 +351,7 @@ export default {
     kubeconfig () {
       const projectName = this.internalProjectName || 'none'
       const name = 'garden-' + projectName
-      const namespace = this.namespaceByProjectName(this.internalProjectName)
+      const namespace = this.projectNamespace
       const {
         server,
         certificateAuthorityData,
@@ -449,9 +440,6 @@ export default {
   methods: {
     ...mapActions(useAppStore, [
       'setError',
-    ]),
-    ...mapActions(useProjectStore, [
-      'namespaceByProjectName',
     ]),
     async fetchGroups () {
       try {

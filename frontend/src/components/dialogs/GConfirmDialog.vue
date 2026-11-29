@@ -17,7 +17,8 @@ SPDX-License-Identifier: Apache-2.0
     </template>
     <template #content>
       <v-card-text>
-        <div v-safe-html="messageHtml" />
+        <!-- eslint-disable-next-line vue/no-v-html -->
+        <div v-html="messageHtml" />
       </v-card-text>
     </template>
   </g-dialog>

@@ -8,12 +8,9 @@ SPDX-License-Identifier: Apache-2.0
   <div
     v-if="shootSeedName"
     v-tooltip:top="{
-      text: isShootLastOperationTypeControlPlaneMigrating
-        ? shootLastOperationTypeControlPlaneMigrationMessage
-        : shootSeedName,
-      disabled: !isShootLastOperationTypeControlPlaneMigrating && !truncate,
+      text: shootLastOperationTypeControlPlaneMigrationMessage,
+      disabled: !isShootLastOperationTypeControlPlaneMigrating
     }"
-    :class="{ 'seed-name--truncate': truncate }"
   >
     <v-progress-circular
       v-if="isShootLastOperationTypeControlPlaneMigrating"
@@ -42,17 +39,11 @@ import GTextRouterLink from '@/components/GTextRouterLink.vue'
 import { useShootItem } from '@/composables/useShootItem'
 
 const {
+  shootNamespace,
   shootSeedName,
   isShootLastOperationTypeControlPlaneMigrating,
   shootLastOperationTypeControlPlaneMigrationMessage,
 } = useShootItem()
-
-defineProps({
-  truncate: {
-    type: Boolean,
-    default: false,
-  },
-})
 
 const authzStore = useAuthzStore()
 const { canViewLandscape } = storeToRefs(authzStore)
@@ -62,15 +53,8 @@ const seedItemLink = computed(() => ({
   params: {
     name: shootSeedName.value,
   },
+  query: {
+    namespace: shootNamespace.value,
+  },
 }))
 </script>
-
-<style scoped>
-.seed-name--truncate {
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-</style>

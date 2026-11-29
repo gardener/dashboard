@@ -62,8 +62,9 @@ SPDX-License-Identifier: Apache-2.0
         </v-btn>
       </template>
     </v-select>
-    <g-credential-dialog-wrapper
-      :dialog-state="credentialDialogState"
+    <g-secret-dialog-wrapper
+      :visible-dialog="visibleSecretDialog"
+      :visible-dialog-vendor-type="vendorType"
       @dialog-closed="onSecretDialogClosed"
     />
   </div>
@@ -80,7 +81,7 @@ import { required } from '@vuelidate/validators'
 import { useProjectStore } from '@/store/project'
 import { useCredentialStore } from '@/store/credential'
 
-import GCredentialDialogWrapper from '@/components/Credentials/GCredentialDialogWrapper'
+import GSecretDialogWrapper from '@/components/Credentials/GSecretDialogWrapper'
 import GCredentialName from '@/components/Credentials/GCredentialName'
 import GBindingName from '@/components/Credentials/GBindingName'
 
@@ -103,7 +104,7 @@ import cloneDeep from 'lodash/cloneDeep'
 
 export default {
   components: {
-    GCredentialDialogWrapper,
+    GSecretDialogWrapper,
     GCredentialName,
     GBindingName,
   },
@@ -183,7 +184,7 @@ export default {
   data () {
     return {
       secretItemsBeforeAdd: undefined,
-      credentialDialogState: undefined,
+      visibleSecretDialog: undefined,
     }
   },
   validations () {
@@ -233,18 +234,11 @@ export default {
   },
   methods: {
     openSecretDialog () {
-      this.credentialDialogState = {
-        operation: 'create',
-        credentialKind: 'Secret',
-        vendorType: this.vendorType,
-        providerType: this.providerType,
-        credential: undefined,
-        binding: undefined,
-      }
+      this.visibleSecretDialog = this.providerType
       this.secretItemsBeforeAdd = cloneDeep(this.allowedCredentials)
     },
     onSecretDialogClosed () {
-      this.credentialDialogState = undefined
+      this.visibleSecretDialog = undefined
       const value = head(differenceWith(this.allowedCredentials, this.secretItemsBeforeAdd, isEqual))
       if (value) {
         this.internalValue = value

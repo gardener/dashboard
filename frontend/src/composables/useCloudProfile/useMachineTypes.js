@@ -10,10 +10,6 @@ import {
 } from 'vue'
 
 import { getZones } from '@/composables/helper.js'
-import {
-  useMachineCapabilities,
-  resolveArchitectures,
-} from '@/composables/useCloudProfile/useMachineCapabilities.js'
 
 import filter from 'lodash/filter'
 import map from 'lodash/map'
@@ -43,7 +39,6 @@ export function useMachineTypes (cloudProfile) {
   }
 
   const machineTypes = computed(() => get(cloudProfile.value, ['spec', 'machineTypes'], []))
-  const machineCapabilities = useMachineCapabilities(cloudProfile)
 
   function filterMachineTypes (region, zones) {
     const machineAndVolumeTypePredicate = unavailableItems => {
@@ -60,6 +55,12 @@ export function useMachineTypes (cloudProfile) {
 
     const items = machineTypes.value
 
+    items.forEach(item => {
+      if (!item.architecture) {
+        item.architecture = 'amd64' // default if not maintained
+      }
+    })
+
     if (!region) {
       return items
     }
@@ -75,10 +76,11 @@ export function useMachineTypes (cloudProfile) {
 
   /**
    * Returns machine types filtered by region and architecture.
+   * Adds default 'amd64' architecture if not specified in the machine type.
    *
    * @param {Ref<string>} region - A Vue ref containing the region name
    * @param {Ref<string>} [architecture] - Optional Vue ref containing the architecture (e.g., 'amd64', 'arm64')
-   * @returns {ComputedRef<Array>} Computed ref with filtered machine types
+   * @returns {ComputedRef<Array>} Computed ref with filtered and decorated machine types
    * @throws {Error} If region is not a ref or if architecture is provided but not a ref
    */
   function useFilteredMachineTypes (region, architecture) {
@@ -94,9 +96,7 @@ export function useMachineTypes (cloudProfile) {
       const types = filterMachineTypes(region.value, zones)
 
       if (architecture?.value) {
-        return filter(types, type => {
-          return includes(resolveArchitectures(type, machineCapabilities.value), architecture.value)
-        })
+        return filter(types, { architecture: architecture.value })
       }
 
       return types
@@ -120,10 +120,7 @@ export function useMachineTypes (cloudProfile) {
       const zones = getZones(cloudProfile.value, region.value)
       const types = filterMachineTypes(region.value, zones)
 
-      const architectures = uniq(types.flatMap(type => {
-        return resolveArchitectures(type, machineCapabilities.value)
-      }))
-
+      const architectures = uniq(map(types, 'architecture'))
       return architectures.sort()
     })
   }

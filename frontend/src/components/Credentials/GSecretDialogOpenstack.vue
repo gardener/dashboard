@@ -9,7 +9,6 @@ SPDX-License-Identifier: Apache-2.0
     v-model="visible"
     :secret-validations="v$"
     :binding="binding"
-    :credential="credential"
     :provider-type="providerType"
     :vendor-type="vendorType"
   >
@@ -111,22 +110,6 @@ import GGenericInputField from '@/components/GGenericInputField'
 
 import { useProvideSecretContext } from '@/composables/credential/useSecretContext'
 
-import get from 'lodash/get'
-
-function createSecretFieldValue (key) {
-  return {
-    get () {
-      return get(this.secretFieldValues, [key], '')
-    },
-    set (value) {
-      this.setSecretFieldValues(this.providerFields, {
-        ...this.secretFieldValues,
-        [key]: value,
-      })
-    },
-  }
-}
-
 export default {
   components: {
     GSecretDialog,
@@ -141,9 +124,6 @@ export default {
     binding: {
       type: Object,
     },
-    credential: {
-      type: Object,
-    },
     providerType: {
       type: String,
     },
@@ -156,14 +136,37 @@ export default {
     'update:modelValue',
   ],
   setup () {
+    const { secretStringDataRefs } = useProvideSecretContext()
+
     const {
-      getSecretFieldValues,
-      setSecretFieldValues,
-    } = useProvideSecretContext()
+      domainName,
+      tenantName,
+      applicationCredentialID,
+      applicationCredentialName,
+      applicationCredentialSecret,
+      username,
+      password,
+      authURL,
+    } = secretStringDataRefs({
+      domainName: 'domainName',
+      tenantName: 'tenantName',
+      applicationCredentialID: 'applicationCredentialID',
+      applicationCredentialName: 'applicationCredentialName',
+      applicationCredentialSecret: 'applicationCredentialSecret',
+      username: 'username',
+      password: 'password',
+      authURL: 'authURL',
+    })
 
     return {
-      getSecretFieldValues,
-      setSecretFieldValues,
+      domainName,
+      tenantName,
+      applicationCredentialID,
+      applicationCredentialName,
+      applicationCredentialSecret,
+      username,
+      password,
+      authURL,
       v$: useVuelidate(),
     }
   },
@@ -173,17 +176,6 @@ export default {
     }
   },
   computed: {
-    secretFieldValues () {
-      return this.getSecretFieldValues(this.providerFields)
-    },
-    authURL: createSecretFieldValue('authURL'),
-    domainName: createSecretFieldValue('domainName'),
-    tenantName: createSecretFieldValue('tenantName'),
-    applicationCredentialID: createSecretFieldValue('applicationCredentialID'),
-    applicationCredentialName: createSecretFieldValue('applicationCredentialName'),
-    applicationCredentialSecret: createSecretFieldValue('applicationCredentialSecret'),
-    username: createSecretFieldValue('username'),
-    password: createSecretFieldValue('password'),
     authenticationMethod: {
       get () {
         return this.authenticationMethodInternal

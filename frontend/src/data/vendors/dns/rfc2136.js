@@ -8,19 +8,28 @@ export default {
       {
         label: 'Server',
         valueFrom: {
-          key: ['Server'],
+          keys: [
+            ['Server'],
+            ['server'],
+          ],
         },
       },
       {
         label: 'TSIG Key Name',
         valueFrom: {
-          key: ['TSIGKeyName'],
+          keys: [
+            ['TSIGKeyName'],
+            ['tsigKeyName'],
+          ],
         },
       },
       {
         label: 'Zone',
         valueFrom: {
-          key: ['Zone'],
+          keys: [
+            ['Zone'],
+            ['zone'],
+          ],
         },
       },
     ],
@@ -111,6 +120,10 @@ export default {
           {
             title: 'HMAC-SHA1',
             value: 'hmac-sha1',
+          },
+          {
+            title: 'HMAC-MD5',
+            value: 'hmac-md5',
           },
         ],
       },

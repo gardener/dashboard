@@ -59,7 +59,6 @@ function isExpired (user) {
 export function useUserManager (options) {
   const {
     logger = useLogger(),
-    location = window.location,
   } = options ?? {}
 
   let refreshTokenPromise
@@ -69,7 +68,7 @@ export function useUserManager (options) {
     signoutInProgress = true
   })
 
-  const origin = location.origin
+  const origin = window.location.origin
 
   async function decodeCookie () {
     try {
@@ -127,7 +126,7 @@ export function useUserManager (options) {
   }
 
   function redirect (url) {
-    location.href = url
+    window.location.href = url
   }
 
   async function signout (err, redirectPath) {
@@ -141,7 +140,7 @@ export function useUserManager (options) {
       logger.error(deleteError.message)
     }
     const url = new URL('/auth/logout', origin)
-    redirectPath ??= location.pathname + location.search
+    redirectPath ??= window.location.pathname + window.location.search
     if (redirectPath) {
       url.searchParams.set('redirectPath', redirectPath)
     }
@@ -160,7 +159,7 @@ export function useUserManager (options) {
 
   function signin (redirectPath) {
     const url = new URL('/login', origin)
-    redirectPath ??= location.pathname + location.search
+    redirectPath ??= window.location.pathname + window.location.search
     if (redirectPath) {
       url.searchParams.set('redirectPath', redirectPath)
     }

@@ -35,28 +35,31 @@ export default {
     const projectStore = useProjectStore()
 
     const project = toRef(projectStore, 'project')
+    const namespace = toRef(projectStore, 'namespace')
+
     const fallbackRoute = ref(null)
 
-    const projectItem = computed(() => project.value)
+    const projectItem = computed(() => namespace.value === '_all' || project.value)
 
     function load (route, { setError }) {
       fallbackRoute.value = null
       const routeName = route.name
-      const namespace = projectStore.projectByRouteParams(route.params)?.spec.namespace
+      const routeParams = route.params
+      const namespace = routeParams.namespace
       if (!authzStore.hasRulesForNamespace(namespace)) {
         setError(new Error('An unexpected error occurred'))
         fallbackRoute.value = {
-          name: 'ProjectList',
+          name: 'Home',
         }
-      } else if (!projectStore.namespaces.includes(namespace)) {
+      } else if (!projectStore.namespaces.includes(namespace) && namespace !== '_all') {
         setError(Object.assign(new Error('The project you are looking for doesn\'t exist or you are not authorized to view this project!'), {
           code: 404,
           reason: 'Project not found',
         }))
         fallbackRoute.value = {
-          name: 'ProjectList',
+          name: 'Home',
         }
-      } else if (routeName === 'Credentials' && !authzStore.canGetCloudProviderCredentialsForNamespace(namespace)) {
+      } else if (['Secrets', 'Secret'].includes(routeName) && !authzStore.canGetCloudProviderCredentialsForNamespace(namespace)) {
         setError(Object.assign(new Error('You do not have the necessary permissions to list secrets!'), {
           code: 403,
           reason: 'Forbidden',
@@ -82,7 +85,7 @@ export default {
       loadingComponent: 'div',
       getGoneError: () => {
         fallbackRoute.value = {
-          name: 'ProjectList',
+          name: 'Home',
         }
         return Object.assign(new Error('The project you are looking for is no longer available'), {
           code: 410,

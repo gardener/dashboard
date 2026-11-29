@@ -33,8 +33,7 @@ export default {
 
 <style lang="scss" scoped>
   .auto-hide-wrapper {
-    &:hover,
-    &:focus-within {
+    &:hover {
       .auto-hide-slot {
         opacity: 1;
         &:after {

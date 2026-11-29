@@ -7,17 +7,14 @@ SPDX-License-Identifier: Apache-2.0
 <template>
   <div class="d-flex flex-nowrap align-center ga-4">
     <div class="d-flex flex-wrap">
-      <div class="regular-input name-input">
+      <div class="regular-input">
         <v-text-field
           v-model="worker.name"
-          v-messages-color="{ color: 'warning' }"
           color="primary"
           :error-messages="getErrorMessages(v$.worker.name)"
           counter="15"
           label="Group Name"
           variant="underlined"
-          :hint="worker.controlPlane != null ? 'Control Plane Worker Pool' : undefined"
-          :persistent-hint="worker.controlPlane != null"
           @input="v$.worker.name.$touch()"
           @blur="v$.worker.name.$touch()"
         />
@@ -185,6 +182,7 @@ import {
 } from '@/utils'
 
 import isEmpty from 'lodash/isEmpty'
+import filter from 'lodash/filter'
 import map from 'lodash/map'
 import includes from 'lodash/includes'
 import sortBy from 'lodash/sortBy'
@@ -227,22 +225,16 @@ export default {
       maintenanceAutoUpdateMachineImageVersion,
       machineArchitectures,
       providerWorkers,
-      volumeTypes,
     } = useShootContext()
 
-    const { useDefaultMachineImage, useFilteredMachineImages } = useMachineImages(cloudProfile)
+    const { machineImages, useDefaultMachineImage } = useMachineImages(cloudProfile)
     const { useZones } = useRegions(cloudProfile)
     const { useFilteredMachineTypes } = useMachineTypes(cloudProfile, useZones)
-    const { useMinimumVolumeSize, volumeTypes: allVolumeTypes } = useVolumeTypes(cloudProfile)
+    const { useMinimumVolumeSize, volumeTypes } = useVolumeTypes(cloudProfile)
 
-    function resetMachineImageIfInvalid (machineType, defaultImage) {
-      const filteredImages = useFilteredMachineImages(machineType, props.worker.machine.architecture)
-      const currentImageStillValid = props.worker.machine.image && find(filteredImages, props.worker.machine.image)
-      if (!currentImageStillValid) {
-        props.worker.machine.image = defaultImage
-          ? pick(defaultImage, ['name', 'version'])
-          : null
-      }
+    function resetWorkerMachine () {
+      props.worker.machine.type = get(defaultMachineType.value, ['name'])
+      props.worker.machine.image = pick(defaultMachineImage.value, ['name', 'version'])
     }
 
     const machineArchitecture = computed({
@@ -252,13 +244,8 @@ export default {
       set (architecture) {
         props.worker.machine.architecture = architecture
 
-        const typeStillValid = props.worker.machine.type && find(machineTypes.value, ['name', props.worker.machine.type])
-        if (!typeStillValid) {
-          props.worker.machine.type = get(defaultMachineType.value, ['name'])
-        }
-
-        const effectiveType = find(machineTypes.value, ['name', props.worker.machine.type])
-        resetMachineImageIfInvalid(effectiveType, selectedDefaultMachineImage.value)
+        // Reset machine type and image to default as they won't be supported by new architecture
+        resetWorkerMachine()
       },
     })
 
@@ -269,9 +256,12 @@ export default {
 
     const defaultMachineType = computed(() => head(machineTypes.value))
 
+    const defaultMachineTypeArchitecture = computed(() => get(defaultMachineType.value, ['architecture']))
+
+    const defaultMachineImage = useDefaultMachineImage(defaultMachineTypeArchitecture)
+
     const selectedMachineType = computed(() => find(machineTypes.value, ['name', props.worker.machine.type]))
-    const selectedDefaultMachineImage = useDefaultMachineImage(selectedMachineType, machineArchitecture)
-    const selectedVolumeType = computed(() => find(allVolumeTypes.value, ['name', props.worker.volume?.type]))
+    const selectedVolumeType = computed(() => find(volumeTypes.value, ['name', props.worker.volume?.type]))
 
     const minimumVolumeSize = useMinimumVolumeSize(
       selectedMachineType,
@@ -293,15 +283,13 @@ export default {
       machineArchitectures,
       volumeTypes,
       providerWorkers,
-      useFilteredMachineImages,
+      machineImages,
       machineArchitecture,
       machineTypes,
       selectedMachineType,
-      selectedDefaultMachineImage,
       selectedVolumeType,
       minimumVolumeSize,
       useFilteredMachineTypes,
-      resetMachineImageIfInvalid,
     }
   },
   data () {
@@ -384,7 +372,7 @@ export default {
       return !isEmpty(this.volumeTypes)
     },
     filteredMachineImages () {
-      return this.useFilteredMachineImages(this.selectedMachineType, this.machineArchitecture)
+      return filter(this.machineImages, ({ isExpired, architectures }) => !isExpired && includes(architectures, this.machineArchitecture))
     },
     minVolumeSizeGi () {
       const minimumVolumeSizeInGi = convertToGi(this.minimumVolumeSize)
@@ -493,8 +481,6 @@ export default {
       },
       set (value) {
         this.worker.machine.type = value
-        const newMachineType = find(this.machineTypes, ['name', value])
-        this.resetMachineImageIfInvalid(newMachineType, this.selectedDefaultMachineImage)
         this.onInputVolumeSize()
       },
     },
@@ -554,10 +540,5 @@ export default {
 <style lang="scss" scoped>
   :deep(.v-chip--disabled) {
     opacity: 1;
-  }
-
-  // Pin the name field to its min-width so the control plane hint wraps instead of widening the input.
-  .name-input {
-    max-width: 180px;
   }
 </style>

@@ -2,7 +2,6 @@
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
     'config:recommended',
-    'helpers:pinGitHubActionDigests',
     ':semanticCommitsDisabled',
     'customManagers:githubActionsVersions',
     'group:monorepos',
@@ -31,8 +30,8 @@
     },
     {
       customType: 'regex',
-      managerFilePatterns: [
-        '/^hack/local-dashboard/internal/configuration\\.mjs$/',
+      fileMatch: [
+        '^hack/local-dashboard/internal/configuration\\.mjs$',
       ],
       matchStrings: [
         "export const GARDENERLESS_COMMIT = '(?<currentDigest>[0-9a-f]{40})'",

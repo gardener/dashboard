@@ -19,11 +19,18 @@ import {
   computed,
   toRefs,
 } from 'vue'
-import { useRouter } from 'vue-router'
+import {
+  useRoute,
+  useRouter,
+} from 'vue-router'
+
+import { useProjectStore } from '@/store/project'
 
 import GError from '@/components/GError.vue'
 
+const route = useRoute()
 const router = useRouter()
+const projectStore = useProjectStore()
 
 const props = defineProps({
   code: {
@@ -55,7 +62,20 @@ const {
   buttonText,
 } = toRefs(props)
 
-const seedListFallbackRoute = computed(() => ({ name: 'SeedList' }))
+const seedListFallbackRoute = computed(() => {
+  const namespace = route.query.namespace || projectStore.defaultNamespace
+  if (namespace) {
+    return {
+      name: 'SeedList',
+      query: {
+        namespace,
+      },
+    }
+  }
+  return {
+    name: 'SeedList',
+  }
+})
 
 async function onClick () {
   await router.push(props.fallbackRoute ?? seedListFallbackRoute.value)

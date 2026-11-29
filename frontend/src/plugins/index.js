@@ -6,10 +6,7 @@
 
 import '@/sass/main.scss'
 
-import {
-  messagesColor,
-  safeHtml,
-} from '../directives'
+import { messagesColor } from '../directives'
 
 import store from './store'
 import router from './router'
@@ -36,5 +33,4 @@ export function registerPlugins (app) {
     .use(utils)
     .use(components)
     .directive('messagesColor', messagesColor)
-    .directive('safeHtml', safeHtml)
 }

@@ -54,8 +54,8 @@ const useLazyLocalStorage = route => {
   const keys = {
     get terminalSplitpaneTree () {
       const routeName = getRouteName(route)
-      const { name } = route.params
-      const keys = [routeName, route.meta.namespace]
+      const { name, namespace } = route.params
+      const keys = [routeName, namespace]
       if (name) {
         keys.push(name)
       }
@@ -121,11 +121,6 @@ export const useLocalStorageStore = defineStore('localStorage', () => {
 
   const operatorFeatures = useLocalStorage('global/operator-features', false, {
     serializer: StorageSerializers.flag,
-    writeDefaults: false,
-  })
-
-  const lastProjectName = useLocalStorage('global/last-project-name', null, {
-    serializer: StorageSerializers.string,
     writeDefaults: false,
   })
 
@@ -221,19 +216,6 @@ export const useLocalStorageStore = defineStore('localStorage', () => {
     writeDefaults: false,
   })
 
-  const projectSelectedColumns = useLocalStorage('projects/project-list/selected-columns', {}, {
-    serializer: StorageSerializers.json,
-    writeDefaults: false,
-  })
-
-  const projectSortBy = useLocalStorage('projects/project-list/sortBy', [{
-    key: 'title',
-    order: 'asc',
-  }], {
-    serializer: StorageSerializers.json,
-    writeDefaults: false,
-  })
-
   const seedSelectedColumns = useLocalStorage('seeds/seed-list/selected-columns', {}, {
     serializer: StorageSerializers.json,
     writeDefaults: false,
@@ -278,7 +260,6 @@ export const useLocalStorageStore = defineStore('localStorage', () => {
     colorScheme,
     autoLogin,
     operatorFeatures,
-    lastProjectName,
     logLevel,
     hiddenMessages,
     editorShortcuts,
@@ -294,8 +275,6 @@ export const useLocalStorageStore = defineStore('localStorage', () => {
     dnsCredentialSortBy,
     shootSelectedColumns,
     shootSortBy,
-    projectSelectedColumns,
-    projectSortBy,
     seedSelectedColumns,
     seedSortBy,
     allProjectsShootFilter,

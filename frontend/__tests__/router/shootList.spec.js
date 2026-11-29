@@ -25,27 +25,23 @@ const SHOOT_LIST_FILTERS = {
 function createTestRouter () {
   return createRouter({
     history: createMemoryHistory(),
-    routes: [
-      {
-        name: 'AllClusters',
-        path: '/namespace/_all/shoots',
-        component: {},
-      },
-      {
-        name: 'ShootList',
-        path: '/namespace/:namespace/shoots',
-        component: {},
-      },
-    ],
+    routes: [{
+      name: 'ShootList',
+      path: '/namespace/:namespace/shoots',
+      component: {},
+    }],
   })
 }
 
 describe('router', () => {
   describe('shoot list', () => {
-    it('normalizes the All Clusters default into a query parameter', () => {
+    it('normalizes the all-projects default into a query parameter', () => {
       const router = createTestRouter()
       const route = router.resolve({
-        name: 'AllClusters',
+        name: 'ShootList',
+        params: {
+          namespace: '_all',
+        },
       })
 
       const target = normalizeShootListRoute(route, SHOOT_LIST_FILTERS)
@@ -61,7 +57,10 @@ describe('router', () => {
     it('normalizes the all-clusters default into an explicitly empty query parameter', () => {
       const router = createTestRouter()
       const route = router.resolve({
-        name: 'AllClusters',
+        name: 'ShootList',
+        params: {
+          namespace: '_all',
+        },
       })
 
       const target = normalizeShootListRoute(route, {
@@ -82,7 +81,10 @@ describe('router', () => {
     it('keeps an explicitly empty search instead of applying the default', () => {
       const router = createTestRouter()
       const route = router.resolve({
-        name: 'AllClusters',
+        name: 'ShootList',
+        params: {
+          namespace: '_all',
+        },
         query: {
           q: '',
         },
@@ -103,7 +105,6 @@ describe('router', () => {
           namespace: 'garden-local',
         },
       })
-      route.meta.namespace = 'garden-local'
 
       expect(normalizeShootListRoute(route, SHOOT_LIST_FILTERS)).toBeUndefined()
       expect(getShootListContext(route)).toEqual({
@@ -116,7 +117,10 @@ describe('router', () => {
       const router = createTestRouter()
       const search = 'name:a+b foo&bar=baz#urgent'
       const route = router.resolve({
-        name: 'AllClusters',
+        name: 'ShootList',
+        params: {
+          namespace: '_all',
+        },
         query: {
           q: search,
         },

@@ -56,8 +56,6 @@ import { mapState } from 'pinia'
 
 import { useConfigStore } from '@/store/config'
 
-import { isGardenName } from '@/utils/validators'
-
 import GCodeBlock from './GCodeBlock.vue'
 import GTextRouterLink from './GTextRouterLink.vue'
 
@@ -76,21 +74,18 @@ export default {
       'clusterIdentity',
     ]),
     accountRoute () {
-      return { name: 'Account' }
+      return {
+        name: 'Account',
+        query: { namespace: this.shootNamespace },
+      }
     },
     gardenctlConfigYaml () {
       return `gardens:
-  - identity: ${this.gardenName}
+  - identity: ${this.clusterIdentity}
     kubeconfig: <path-to-garden-cluster-kubeconfig>`
     },
     configCmd () {
-      return `gardenctl config set-garden ${this.gardenName} --kubeconfig "<path-to-garden-cluster-kubeconfig>"`
-    },
-    gardenName () {
-      if (this.clusterIdentity && isGardenName(this.clusterIdentity)) {
-        return this.clusterIdentity
-      }
-      return '<garden-identifier>'
+      return `gardenctl config set-garden ${this.clusterIdentity} --kubeconfig "<path-to-garden-cluster-kubeconfig>"`
     },
   },
 }

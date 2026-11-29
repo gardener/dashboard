@@ -142,7 +142,7 @@ SPDX-License-Identifier: Apache-2.0
                 Settings
               </v-list-subheader>
               <v-list-item
-                :to="{ name: 'Settings', hash: '#setting=default-cluster-view' }"
+                :to="{ name: 'Settings', query: { namespace }, hash: '#setting=default-cluster-view' }"
                 data-test="operations-view-default-cluster-view"
                 tabindex="0"
               >
@@ -168,7 +168,7 @@ SPDX-License-Identifier: Apache-2.0
               </v-list-item>
               <v-list-item
                 v-if="canViewLandscape"
-                :to="{ name: 'Settings', hash: '#setting=cluster-operations' }"
+                :to="{ name: 'Settings', query: { namespace }, hash: '#setting=cluster-operations' }"
                 data-test="operations-view-exclusion-criteria"
                 tabindex="0"
               >

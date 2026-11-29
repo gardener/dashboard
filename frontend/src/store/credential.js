@@ -130,59 +130,15 @@ export const useCredentialStore = defineStore('credential', () => {
   }
 
   async function deleteDnsCredential ({ credentialKind, credentialNamespace, credentialName }) {
-    try {
-      await api.deleteDnsProviderCredential({ credentialKind, credentialNamespace, credentialName })
-    } catch (err) {
-      await fetchCredentials().catch(() => {})
-      throw err
-    }
+    await api.deleteDnsProviderCredential({ credentialKind, credentialNamespace, credentialName })
     await fetchCredentials()
-    appStore.setSuccess(`DNS Provider Secret ${credentialName} deleted`)
+    appStore.setSuccess(`DNS Provider credential ${credentialName} deleted`)
   }
 
-  async function deleteInfraCredential ({ bindingKind, bindingNamespace, bindingName, preserveCredential = false }) {
-    let data
-    try {
-      const response = await api.deleteInfraProviderCredential({
-        bindingKind,
-        bindingNamespace,
-        bindingName,
-        preserveCredential,
-      })
-      data = response?.data
-    } catch (err) {
-      await fetchCredentials().catch(() => {})
-      throw err
-    }
-    await fetchCredentials().catch(() => {})
-    const credentialKind = data?.credentialRef?.kind ?? 'Secret'
-    const credentialName = data?.credentialRef?.name
-    const credentialLabel = [credentialKind, credentialName].filter(Boolean).join(' ')
-    let message = `Deletion of ${bindingKind} ${bindingName} was requested`
-    if (data?.credentialDeletionRequested) {
-      message = `Deletion of ${credentialLabel} and ${bindingKind} ${bindingName} was requested`
-    } else if (data?.credentialMissing) {
-      message += `. ${credentialLabel} was already missing`
-    } else if (data?.credentialPreserved) {
-      message += `. ${credentialLabel} was preserved`
-    } else if (data?.credentialDeletionUnconfirmed) {
-      const credentialPath = [data.credentialRef?.namespace, credentialName].filter(Boolean).join('/')
-      const details = data.credentialDeletionError
-        ? `Details: ${data.credentialDeletionError}`
-        : undefined
-      const text = [
-        `${credentialLabel} deletion could not be confirmed.`,
-        `Verify ${credentialPath} before retrying manually.`,
-        details,
-      ].filter(Boolean).join(' ')
-      appStore.setError({
-        title: message,
-        text,
-      })
-      return data
-    }
-    appStore.setSuccess(message)
-    return data
+  async function deleteInfraCredential ({ bindingKind, bindingNamespace, bindingName }) {
+    await api.deleteInfraProviderCredential({ bindingKind, bindingNamespace, bindingName })
+    await fetchCredentials()
+    appStore.setSuccess(`Infrastructure credential ${bindingName} deleted`)
   }
 
   const infrastructureBindingList = computed(() => {

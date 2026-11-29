@@ -153,24 +153,12 @@ export default {
       isCACertificateValiditiesAcceptable,
     } = useShootItem()
 
-    const {
-      phase,
-      phaseType,
-      rotationType,
-      lastCompletionTime,
-      lastInitiationTime,
-    } = useShootStatusCredentialRotation(shootItem, {
-      type: props.type,
-    })
-
     return {
       rotateCredentialsDialog,
       isCACertificateValiditiesAcceptable,
-      phase,
-      phaseType,
-      rotationType,
-      lastCompletionTime,
-      lastInitiationTime,
+      ...useShootStatusCredentialRotation(shootItem, {
+        type: props.type,
+      }),
     }
   },
   computed: {

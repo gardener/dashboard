@@ -38,7 +38,6 @@ SPDX-License-Identifier: Apache-2.0
         :loading="loading || !connected"
         :custom-key-sort="customKeySort"
         density="compact"
-        :item-height="36"
         hover
         :item-key="getItemKey"
         must-sort
@@ -51,9 +50,8 @@ SPDX-License-Identifier: Apache-2.0
         <template #no-data>
           No seeds to show
         </template>
-        <template #item="{ item, itemRef }">
+        <template #item="{ item }">
           <g-seed-list-row
-            :ref="itemRef"
             :model-value="item"
             :headers="visibleHeaders"
           />
@@ -200,7 +198,7 @@ const allHeaders = computed(() => [
     align: 'center',
     defaultSelected: true,
     hidden: false,
-    value: item => getUnhealthyShootInformation(item),
+    value: item => seedStatStore.unhealthyShootsForSeed(get(item, ['metadata', 'name'])) ?? 0,
   },
   {
     title: 'ACCESS RESTRICTIONS',
@@ -331,19 +329,6 @@ function getItemKey (item, fallback) {
 function isHeaderSelected (key) {
   const header = find(headers.value, ['key', key])
   return header?.selected ?? false
-}
-
-function getUnhealthyShootInformation (item) {
-  const name = get(item, ['metadata', 'name'])
-  const shootCount = seedStatStore.shootCountForSeed(name) ?? 0
-  if (shootCount === 0) {
-    return null
-  }
-  const unhealthy = seedStatStore.unhealthyShootsForSeed(name) ?? 0
-  const total = seedStatStore.statByName(name)?.counts?.unhealthyShoots?.total ?? 0
-  const otherUnhealthy = total - unhealthy
-  const healthy = shootCount - total
-  return { unhealthy, otherUnhealthy, healthy, total }
 }
 
 const seedStatsSubscriptionOptions = computed(() => {

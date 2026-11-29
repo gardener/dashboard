@@ -158,7 +158,7 @@ export default [
     metadata: {
       name: 'alicloud',
       annotations: {
-        'dashboard.gardener.cloud/displayName': 'Alibaba Cloud',
+        'garden.sapcloud.io/displayName': 'Alibaba Cloud',
       },
     },
     spec: {
@@ -178,7 +178,6 @@ export default [
           name: 'ecs.c1.small',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '16',
@@ -187,7 +186,6 @@ export default [
           name: 'ecs.c2.medium',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '16',
@@ -196,7 +194,6 @@ export default [
           name: 'ecs.c2.large',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '16',
@@ -205,7 +202,6 @@ export default [
           name: 'ecs.c2.xlarge',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '2',
@@ -214,7 +210,6 @@ export default [
           name: 'ecs.c6.large',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '4',
@@ -223,7 +218,6 @@ export default [
           name: 'ecs.c6.xlarge',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
       ],
       providerConfig: {
@@ -288,7 +282,7 @@ export default [
     metadata: {
       name: 'aws',
       annotations: {
-        'dashboard.gardener.cloud/displayName': 'aws',
+        'garden.sapcloud.io/displayName': 'aws',
       },
     },
     spec: {
@@ -311,7 +305,6 @@ export default [
           name: 'm4.large',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '4',
@@ -320,7 +313,6 @@ export default [
           name: 'm4.xlarge',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '8',
@@ -329,7 +321,6 @@ export default [
           name: 'm4.2xlarge',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '2',
@@ -338,7 +329,6 @@ export default [
           name: 'a1.large',
           usable: true,
           architecture: 'arm64',
-          capabilities: { architecture: ['arm64'] },
         },
         {
           cpu: '4',
@@ -347,7 +337,6 @@ export default [
           name: 'a1.xlarge',
           usable: true,
           architecture: 'arm64',
-          capabilities: { architecture: ['arm64'] },
         },
         {
           cpu: '8',
@@ -356,7 +345,6 @@ export default [
           name: 'a1.2xlarge',
           usable: true,
           architecture: 'arm64',
-          capabilities: { architecture: ['arm64'] },
         },
         {
           cpu: '2',
@@ -365,7 +353,6 @@ export default [
           name: 'g5.large',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '4',
@@ -374,7 +361,6 @@ export default [
           name: 'g5.xlarge',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '8',
@@ -383,7 +369,6 @@ export default [
           name: 'g5.2xlarge',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
       ],
       providerConfig: {
@@ -485,7 +470,7 @@ export default [
     metadata: {
       name: 'az',
       annotations: {
-        'dashboard.gardener.cloud/displayName': 'Azure',
+        'garden.sapcloud.io/displayName': 'Azure',
       },
     },
     spec: {
@@ -508,7 +493,6 @@ export default [
           name: 'Standard_A4_v2',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '4',
@@ -517,7 +501,6 @@ export default [
           name: 'Basic_A3',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '8',
@@ -526,7 +509,6 @@ export default [
           name: 'Basic_A4',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
       ],
       providerConfig: {
@@ -599,7 +581,7 @@ export default [
     metadata: {
       name: 'openstack-1',
       annotations: {
-        'dashboard.gardener.cloud/displayName': 'Openstack 1',
+        'garden.sapcloud.io/displayName': 'Openstack 1',
       },
     },
     spec: {
@@ -627,7 +609,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '4',
@@ -641,7 +622,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '8',
@@ -655,7 +635,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '16',
@@ -669,7 +648,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '32',
@@ -683,7 +661,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '32',
@@ -697,7 +674,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
       ],
       providerConfig: {
@@ -764,7 +740,7 @@ export default [
     metadata: {
       name: 'openstack-2',
       annotations: {
-        'dashboard.gardener.cloud/displayName': 'Openstack 2',
+        'garden.sapcloud.io/displayName': 'Openstack 2',
       },
     },
     spec: {
@@ -792,7 +768,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '4',
@@ -806,7 +781,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '8',
@@ -820,7 +794,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '16',
@@ -834,7 +807,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '32',
@@ -848,7 +820,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '32',
@@ -862,7 +833,6 @@ export default [
           },
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
       ],
       providerConfig: {
@@ -953,7 +923,7 @@ export default [
     metadata: {
       name: 'gcp',
       annotations: {
-        'dashboard.gardener.cloud/displayName': 'Google Cloud',
+        'garden.sapcloud.io/displayName': 'Google Cloud',
       },
     },
     spec: {
@@ -976,7 +946,6 @@ export default [
           name: 'n1-standard-2',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '4',
@@ -985,7 +954,6 @@ export default [
           name: 'n1-standard-4',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '8',
@@ -994,7 +962,6 @@ export default [
           name: 'n1-standard-8',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '16',
@@ -1003,7 +970,6 @@ export default [
           name: 'n1-standard-16',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
         {
           cpu: '2',
@@ -1012,7 +978,6 @@ export default [
           name: 't2a-standard-2',
           usable: true,
           architecture: 'arm64',
-          capabilities: { architecture: ['arm64'] },
         },
         {
           cpu: '4',
@@ -1021,7 +986,6 @@ export default [
           name: 't2a-standard-4',
           usable: true,
           architecture: 'arm64',
-          capabilities: { architecture: ['arm64'] },
         },
         {
           cpu: '8',
@@ -1030,7 +994,6 @@ export default [
           name: 't2a-standard-8',
           usable: true,
           architecture: 'arm64',
-          capabilities: { architecture: ['arm64'] },
         },
         {
           cpu: '16',
@@ -1039,7 +1002,6 @@ export default [
           name: 't2a-standard-16',
           usable: true,
           architecture: 'arm64',
-          capabilities: { architecture: ['arm64'] },
         },
       ],
       providerConfig: {
@@ -1113,7 +1075,7 @@ export default [
     metadata: {
       name: 'ironcore',
       annotations: {
-        'dashboard.gardener.cloud/displayName': 'IronCore',
+        'garden.sapcloud.io/displayName': 'IronCore',
       },
     },
     spec: {
@@ -1163,7 +1125,6 @@ export default [
           name: 'x3-xlarge',
           usable: true,
           architecture: 'amd64',
-          capabilities: { architecture: ['amd64'] },
         },
       ],
       providerConfig: {

@@ -17,6 +17,8 @@ import {
 } from 'vue'
 import { useTheme } from 'vuetify'
 import {
+  onKeyStroke,
+  useEventBus,
   useColorMode,
   useTitle,
 } from '@vueuse/core'
@@ -66,14 +68,20 @@ provide('getColorCode', value => {
   return get(theme.current.value, ['colors', value])
 })
 
+const bus = useEventBus('esc-pressed')
+
+onKeyStroke('Escape', e => {
+  bus.emit()
+  e.preventDefault()
+})
+
 watch(sapTheme, value => {
   if (value && typeof value === 'string') {
     colorScheme.value = value.endsWith('dark')
       ? 'dark'
       : 'light'
   }
-}, { immediate: true })
-
+})
 const documentTitle = computed(() => {
   let appTitle = process.env.VITE_APP_TITLE
   const branding = configStore.branding ?? loginStore.branding
@@ -88,7 +96,7 @@ const documentTitle = computed(() => {
     titleItems.push(pageTitle)
   }
 
-  if (route.meta.projectScoped) {
+  if (route.meta.namespaced !== false) {
     const projectNameAndTitle = projectStore.projectNameAndTitle
     const routeParamName = route.params.name
     if (routeParamName) {

@@ -29,7 +29,7 @@ const route = useRoute()
 const router = useRouter()
 
 const fallbackRoute = computed(() => {
-  const namespace = store.projectByRouteParams(route.params)?.spec.namespace ?? store.defaultNamespace
+  const namespace = route.params.namespace ?? store.defaultNamespace
   const name = route.params.name
   if (namespace) {
     if (name) {
@@ -49,13 +49,13 @@ const fallbackRoute = computed(() => {
     }
   }
   return {
-    name: 'ProjectList',
+    name: 'Home',
   }
 })
 
 function onClick (from) {
   if (from?.name) {
-    return router.push(fallbackRoute.value)
+    router.push(fallbackRoute.value).catch(() => { /* ignore error */ })
   } else {
     router.back()
   }

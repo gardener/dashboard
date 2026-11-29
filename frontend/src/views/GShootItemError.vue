@@ -60,13 +60,17 @@ export default {
         }
       }
       return {
-        name: 'ProjectList',
+        name: 'Home',
       }
     },
   },
   methods: {
     async onClick () {
-      await this.$router.push(this.fallbackRoute)
+      try {
+        await this.$router.push(this.fallbackRoute)
+      } catch (err) {
+        /* Catch and ignore navigation aborted errors. Redirection happens in navigation guards (see https://router.vuejs.org/guide/essentials/navigation.html#router-push-location-oncomplete-onabort). */
+      }
     },
   },
 }

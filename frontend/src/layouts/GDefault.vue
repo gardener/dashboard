@@ -34,10 +34,7 @@ import {
   computed,
   onMounted,
 } from 'vue'
-import {
-  onBeforeRouteUpdate,
-  useRouter,
-} from 'vue-router'
+import { onBeforeRouteUpdate } from 'vue-router'
 
 import { useAppStore } from '@/store/app'
 import { useAuthnStore } from '@/store/authn'
@@ -59,7 +56,6 @@ const logger = useLogger()
 const isInIframe = useIsInIframe()
 const appStore = useAppStore()
 const authnStore = useAuthnStore()
-const router = useRouter()
 
 // refs
 const app = ref(null)
@@ -86,15 +82,9 @@ const routerErrorMessage = computed(() => {
 })
 
 const buttonText = computed(() => {
-  switch (routerErrorCode.value) {
-    case 401: {
-      return 'Reset Session'
-    }
-    case 403: {
-      return 'Get me out of here'
-    }
-  }
-  return 'Reload this page'
+  return routerErrorCode.value === 401
+    ? 'Reset Session'
+    : 'Reload this page'
 })
 
 // methods
@@ -105,19 +95,10 @@ function setElementOverflowY (element, value) {
 }
 
 function onClick () {
-  switch (routerErrorCode.value) {
-    case 401: {
-      authnStore.signout()
-      break
-    }
-    case 403: {
-      appStore.routerError = null
-      router.push({ name: 'Home' })
-      break
-    }
-    default: {
-      window.location.reload()
-    }
+  if (routerErrorCode.value === 401) {
+    authnStore.signout()
+  } else {
+    window.location.reload()
   }
 }
 

@@ -9,17 +9,10 @@ import { isIP } from 'net'
 import http from 'http'
 import http2 from 'http2'
 import zlib from 'zlib'
-import { MIMEType } from 'node:util'
+import typeis from 'type-is/index.js'
 import { pick, omit } from 'lodash-es'
 import { globalLogger as logger } from '@gardener-dashboard/logger'
-import {
-  createHttpError,
-  isAbortError,
-  isStreamNeverProcessed,
-  mapStreamTerminationError,
-  ParseError,
-  TimeoutError,
-} from './errors.js'
+import { createHttpError, ParseError, TimeoutError } from './errors.js'
 import agent from './Agent.js'
 import { pipeline } from 'stream'
 
@@ -49,11 +42,6 @@ function setHeader (headers, key, value) {
 
 const EOL = '\n'
 const MAX_TIMEOUT = 2_147_483_647 // Node.js TIMEOUT_MAX (2^31 - 1)
-const DEFAULT_MAX_RETRIES = 2
-// set by request() on attempts it retries if the server never processed the stream
-const kRetry = Symbol('retry')
-// set by request() so all attempts share one timeout budget
-const kRequestTimeout = Symbol('requestTimeout')
 
 function combineSignals (a, b) {
   if (!a) {
@@ -63,15 +51,6 @@ function combineSignals (a, b) {
     return a
   }
   return AbortSignal.any([a, b])
-}
-
-// retry only when the server signalled that it did not process the stream: it refused the stream
-// (RST_STREAM with REFUSED_STREAM) or sent a GOAWAY with a lower lastStreamID. Both require a
-// stream id, which a stream gets when its request is submitted.
-// A stream without one was never sent and would be safe to resend, but it typically failed
-// with its connection, and a retry would likely fail the same way, just later
-function isRetryable (err) {
-  return isStreamNeverProcessed(err) && err.termination.streamId !== null
 }
 
 function createTimeoutSignal (requestTimeout) {
@@ -122,26 +101,6 @@ function mapTimeoutAbortError (err, { method, url } = {}, requestTimeout, timeou
     )
   }
   return err
-}
-
-function describeFirstCharacter (text) {
-  const code = text.codePointAt(0)
-  if (code === undefined) {
-    return 'none'
-  }
-  const isPrintableAscii = code >= 0x20 && code < 0x7f
-  return isPrintableAscii ? JSON.stringify(text[0]) : `0x${code.toString(16)}`
-}
-
-function logParseError (response, text) {
-  logger.error(
-    'Failed to parse response body (status %s, content-type %s, content-length %s, received %d bytes, first character %s)',
-    response.statusCode,
-    response.contentType,
-    response.contentLength,
-    Buffer.byteLength(text),
-    describeFirstCharacter(text),
-  )
 }
 
 class Client {
@@ -204,7 +163,6 @@ class Client {
       'pingTimeout',
       'maxOutstandingPings',
       'maxSessionMemory',
-      'connectionWindowSize',
       'maxHeaderListPairs',
       'maxReservedRemoteStreams',
       'peerMaxConcurrentStreams',
@@ -271,8 +229,6 @@ class Client {
     responseType = this.responseType,
     signal,
     requestTimeout = this.#options.requestTimeout ?? 60 * 1000,
-    [kRetry]: retry,
-    [kRequestTimeout]: sharedRequestTimeout,
     ...options
   } = {}) {
     headers = this.getRequestHeaders(path, {
@@ -291,51 +247,12 @@ class Client {
     }
     this.executeHooks('beforeRequest', requestOptions)
 
-    const timeout = sharedRequestTimeout ?? {
-      requestTimeout,
-      timeoutSignal: createTimeoutSignal(requestTimeout),
-    }
-    const timeoutSignal = timeout.timeoutSignal
+    const timeoutSignal = createTimeoutSignal(requestTimeout)
     const effectiveSignal = combineSignals(signal, timeoutSignal)
-    let stream
-    let destroyError
-    const mapError = err => {
-      // once the signal fired, any error is a consequence of the abort, whatever its shape
-      if (effectiveSignal?.aborted || isAbortError(err) || err === destroyError) {
-        return mapTimeoutAbortError(err, requestOptions, timeout.requestTimeout, timeoutSignal)
-      }
-      const termination = stream?.getTermination?.()
-      if (termination) {
-        err = mapStreamTerminationError(err, termination)
-        const request = [
-          requestOptions.method,
-          requestOptions.url.pathname,
-          getHeader(requestOptions.headers, 'x-request-id') ?? '-',
-        ]
-        if (retry && isRetryable(err)) {
-          logger.info(
-            'Request %s %s [%s] was not processed by the server, retrying (attempt %d of %d): %s; termination=%j',
-            ...request,
-            retry.attempt,
-            retry.maxAttempts,
-            err.message,
-            termination,
-          )
-        } else {
-          logger.error(
-            'Request %s %s [%s] failed: %s; termination=%j',
-            ...request,
-            err.message,
-            termination,
-          )
-        }
-      }
-      return err
-    }
+    const mapError = err => mapTimeoutAbortError(err, requestOptions, requestTimeout, timeoutSignal)
 
     try {
-      timeoutSignal?.throwIfAborted()
-      stream = await this.#agent.request(headers, {
+      const stream = await this.#agent.request(headers, {
         ...this.#defaultOptions,
         ...options,
         signal: effectiveSignal,
@@ -372,17 +289,9 @@ class Client {
           if (['json', 'text'].includes(responseType)) {
             return responseType
           }
-          switch (MIMEType.parse(this.contentType)?.essence) {
-            case 'application/json':
-              return 'json'
-            case 'text/plain':
-              return 'text'
-            default:
-              return false
-          }
+          return typeis.is(this.contentType, ['json', 'text'])
         },
         destroy (error) {
-          destroyError = error
           stream.destroy(error)
         },
         body () {
@@ -396,11 +305,10 @@ class Client {
                 case 'json':
                   try {
                     return JSON.parse(text)
-                  } catch {
-                    // The body can be confidential, and JSON.parse messages quote it
-                    logParseError(this, text)
+                  } catch (err) {
+                    logger.error('Failed to parse response body: %s', text)
                     if (this.ok) {
-                      throw new ParseError('Invalid JSON in response body', {
+                      throw new ParseError(err.message, {
                         headers,
                         rawBody: text,
                       })
@@ -473,14 +381,7 @@ class Client {
     return response
   }
 
-  async request (path, {
-    headers = {},
-    body,
-    json,
-    onWarning,
-    requestTimeout = this.#options.requestTimeout ?? 60 * 1000,
-    ...options
-  } = {}) {
+  async request (path, { headers = {}, body, json, onWarning, ...options } = {}) {
     headers = this.constructor.normalizeHeaders(headers)
     if (json) {
       body = JSON.stringify(json)
@@ -488,38 +389,7 @@ class Client {
         setHeader(headers, HTTP2_HEADER_CONTENT_TYPE, 'application/json')
       }
     }
-    const maxRetries = this.#options.maxRetries ?? DEFAULT_MAX_RETRIES
-    if (!Number.isSafeInteger(maxRetries) || maxRetries < 0) {
-      throw new TypeError('maxRetries must be a non-negative safe integer')
-    }
-    const timeout = {
-      requestTimeout,
-      timeoutSignal: createTimeoutSignal(requestTimeout),
-    }
-
-    const maxAttempts = maxRetries + 1
-    let response
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const retry = attempt < maxAttempts
-        ? { attempt: attempt + 1, maxAttempts }
-        : undefined
-      try {
-        response = await this.fetch(path, {
-          headers,
-          body,
-          ...options,
-          requestTimeout,
-          [kRetry]: retry,
-          [kRequestTimeout]: timeout,
-        })
-        break
-      } catch (err) {
-        if (!retry || !isRetryable(err)) {
-          throw err
-        }
-        options.signal?.throwIfAborted()
-      }
-    }
+    const response = await this.fetch(path, { headers, body, ...options })
     const statusCode = response.statusCode
     headers = response.headers
     body = await response.body()

@@ -15,6 +15,8 @@ import { useCloudProfileStore } from '@/store/cloudProfile'
 import { useCredentialStore } from '@/store/credential'
 import { useConfigStore } from '@/store/config'
 
+import { decodeBase64 } from '@/utils'
+
 import {
   isSharedBinding as _isSharedBinding,
   isInfrastructureBinding as _isInfrastructureBinding,
@@ -116,12 +118,11 @@ export const useCloudProviderBinding = (binding, options = {}) => {
 
   // Resolved Credential Object
   const credential = computed(() => {
-    const ref = { namespace: credentialNamespace.value, name: credentialName.value }
     if (hasSecret.value) {
-      return credentialStore.getSecret(ref)
+      return credentialStore.getSecret(bindingCredentialRef.value)
     }
     if (hasWorkloadIdentity.value) {
-      return credentialStore.getWorkloadIdentity(ref)
+      return credentialStore.getWorkloadIdentity(bindingCredentialRef.value)
     }
     return undefined
   })
@@ -137,12 +138,16 @@ export const useCloudProviderBinding = (binding, options = {}) => {
   })
 
   // Usage & Orphan Detection
+  const hasOwnSecret = computed(() => {
+    return hasSecret.value && credential.value !== undefined
+  })
   const hasOwnWorkloadIdentity = computed(() => {
     return hasWorkloadIdentity.value && credential.value !== undefined
   })
   const isOrphanedBinding = computed(() => {
     return !isSharedBinding.value &&
-      credential.value === undefined
+      !hasOwnSecret.value &&
+      !hasOwnWorkloadIdentity.value
   })
 
   const shootsUsingThisCredential = computed(() => {
@@ -162,7 +167,7 @@ export const useCloudProviderBinding = (binding, options = {}) => {
 
     const shoots = filter(
       shootList.value,
-      ({ metadata, spec }) => metadata?.namespace === resourceNamespace.value && get(spec, [bindingNameKey]) === name,
+      ({ spec }) => get(spec, [bindingNameKey]) === name,
     )
     return shoots
   })
@@ -188,10 +193,10 @@ export const useCloudProviderBinding = (binding, options = {}) => {
         return false
       }
       const otherRef = _bindingCredentialRef(other)
-      const otherKind = _credentialKind(other)
+      const otherKind = otherRef.kind ?? 'Secret'
       const selectedKind = currentKind ?? 'Secret'
 
-      return _credentialNamespace(other) === credentialNamespace.value &&
+      return otherRef.namespace === currentRef.namespace &&
         otherRef.name === currentRef.name &&
         otherKind === selectedKind
     })
@@ -223,6 +228,14 @@ export const useCloudProviderBinding = (binding, options = {}) => {
     )
   })
 
+  const openStackDomainName = computed(() => {
+    if (providerType.value !== 'openstack' || !hasOwnSecret.value) {
+      return undefined
+    }
+    const domainName = get(credential.value, ['data', 'domainName'])
+    return domainName ? decodeBase64(domainName) : undefined
+  })
+
   return {
     // Resource
     resourceName,
@@ -236,7 +249,6 @@ export const useCloudProviderBinding = (binding, options = {}) => {
     isCredentialsBinding,
     isInfrastructureBinding,
     isMarkedForDeletion,
-    hasWorkloadIdentity,
     providerType,
 
     // References & resolved credential
@@ -248,6 +260,7 @@ export const useCloudProviderBinding = (binding, options = {}) => {
     credentialDetails,
 
     // Usage/orphan checks
+    hasOwnSecret,
     hasOwnWorkloadIdentity,
     isOrphanedBinding,
     credentialUsageCount,
@@ -260,5 +273,8 @@ export const useCloudProviderBinding = (binding, options = {}) => {
     // Quotas & lifecycle
     quotas,
     selfTerminationDays,
+
+    // Other
+    openStackDomainName,
   }
 }

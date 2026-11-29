@@ -8,39 +8,20 @@ const path = require('path')
 
 const neostandard = require('neostandard')
 const pluginVue = require('eslint-plugin-vue')
-const stylistic = require('@stylistic/eslint-plugin')
 const pluginSecurity = require('eslint-plugin-security')
 const pluginLodash = require('eslint-plugin-lodash')
-const pluginImport = require('eslint-plugin-import-x')
+const pluginImport = require('eslint-plugin-import')
 const pluginVitest = require('@vitest/eslint-plugin')
 const importNewlines = require('eslint-plugin-import-newlines')
 
-const requireTonalColorToken = require('./eslint-rules/require-tonal-color-token.cjs')
-
 const securityConfig = pluginSecurity.configs.recommended
-
-const gardenerConfig = {
-  files: ['**/*.vue'],
-  plugins: {
-    gardener: {
-      meta: {
-        name: '@gardener-dashboard/eslint-plugin',
-      },
-      rules: {
-        'require-tonal-color-token': requireTonalColorToken,
-      },
-    },
-  },
-  rules: {
-    'gardener/require-tonal-color-token': 'error',
-  },
-}
 
 const lodashConfig = {
   plugins: {
     lodash: {
       meta: {
         name: 'eslint-plugin-lodash',
+        version: '11.0.0',
       },
       rules: pluginLodash.rules,
     },
@@ -57,29 +38,33 @@ const importConfig = {
     'vitest.config.js',
   ],
   settings: {
-    'import-x/resolver-next': [
-      pluginImport.createNodeResolver({
-        alias: { '@': [path.resolve(__dirname, './src')] },
+    'import/resolver': {
+      alias: {
+        map: [
+          ['@', './src'],
+        ],
         extensions: ['.js', '.vue'],
-      }),
-    ],
+      },
+      [path.resolve('../eslint-import-resolver-local.cjs')]: {
+        map: [
+          ['unfonts.css', null],
+          ['vuetify/components', null],
+          ['vuetify/directives', null],
+          ['vuetify/styles', null],
+          ['vuetify/util/colors', null],
+          ['@/assets/whitespace-eye.svg?raw', null],
+          ['@/assets/whitespace-eye-off.svg?raw', null],
+          ['virtual:g-mdi-meta', null],
+        ],
+      },
+    },
   },
   plugins: {
-    'import-x': pluginImport,
+    import: pluginImport,
   },
   rules: {
     ...pluginImport.flatConfigs.recommended.rules,
-    'import-x/no-unresolved': ['error', {
-      ignore: [
-        'unfonts\\.css',
-        'vuetify/components',
-        'vuetify/directives',
-        'vuetify/styles',
-        'vuetify/util/colors',
-        'virtual:g-mdi-meta',
-      ],
-    }],
-    'import-x/order': ['error', {
+    'import/order': ['error', {
       groups: [
         'builtin',
         'external',
@@ -140,6 +125,7 @@ const importNewlinesConfig = {
     'import-newlines': {
       meta: {
         name: 'eslint-plugin-import-newlines',
+        version: '1.4.0',
       },
       rules: importNewlines.rules,
     },
@@ -159,7 +145,6 @@ const vitestConfig = {
     'vitest/max-nested-describe': ['error', {
       max: 5,
     }],
-    'max-nested-callbacks': 'off',
   },
   languageOptions: {
     globals: {
@@ -177,7 +162,6 @@ module.exports = [
     ],
   },
   ...neostandard({
-    files: ['**/*.js', '**/*.vue'],
     globals: {
       window: 'readonly',
       document: 'readonly',
@@ -192,9 +176,6 @@ module.exports = [
     },
   }),
   {
-    plugins: {
-      '@stylistic': stylistic,
-    },
     languageOptions: {
       ecmaVersion: 2025,
       sourceType: 'module',
@@ -230,7 +211,6 @@ module.exports = [
       'vue/order-in-components': 'error',
     },
   },
-  gardenerConfig,
   importConfig,
   importNewlinesConfig,
   vitestConfig,

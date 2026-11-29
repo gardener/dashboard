@@ -11,10 +11,12 @@ SPDX-License-Identifier: Apache-2.0
     }"
   >
     <slot />
+    <!-- eslint-disable vue/no-v-html -->
     <div
       v-if="teaserTemplate"
-      v-safe-html="{ html: teaserHtml, allowStyleTags: true }"
+      v-html="teaserHtml"
     />
+    <!-- eslint-enable vue/no-v-html -->
     <div
       v-else
       class="g-teaser__content"

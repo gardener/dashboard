@@ -22,8 +22,6 @@ function timestamp (secondsFromNow = 0) {
 function createIssue ({ number, name = 'foo', projectName = 'test', updatedAt }) {
   updatedAt = updatedAt || timestamp()
   return {
-    number,
-    updated_at: updatedAt,
     metadata: {
       number,
       updated_at: updatedAt,
@@ -55,15 +53,12 @@ describe('cache', function () {
     let emitter
     let emitSpy
 
-    beforeEach(async function () {
+    beforeEach(function () {
       cache = createTicketCache()
       emitter = cache.emitter
       emitSpy = vi.spyOn(emitter, 'emit')
-      for (const issue of allIssues) {
-        await cache.addOrUpdateIssue({ issue })
-      }
-
-      await cache.addOrUpdateComment({ issueNumber: firstComment.metadata.number, comment: firstComment })
+      cache.addOrUpdateIssues({ issues: allIssues })
+      cache.addOrUpdateComment({ issueNumber: firstComment.metadata.number, comment: firstComment })
       assert.strictEqual(emitSpy.mock.calls.length, 4)
       emitSpy.mockClear()
     })
@@ -95,18 +90,6 @@ describe('cache', function () {
       })
     })
 
-    describe('#getIssueCount', function () {
-      it('should return the number of cached issues', function () {
-        expect(cache.getIssueCount()).toBe(3)
-      })
-    })
-
-    describe('#getCommentCount', function () {
-      it('should return the number of cached comments', function () {
-        expect(cache.getCommentCount()).toBe(1)
-      })
-    })
-
     describe('#getIssue', function () {
       it('should return the first issue', function () {
         expect(cache.getIssue(1)).toBe(firstIssue)
@@ -115,14 +98,12 @@ describe('cache', function () {
     })
 
     describe('#addOrUpdateIssue', function () {
-      it('should update the first issue', async function () {
-        const newTimestamp = timestamp(+60)
+      it('should update the first issue', function () {
         const issue = chain(firstIssue)
           .cloneDeep()
-          .set(['metadata', 'updated_at'], newTimestamp)
-          .set(['updated_at'], newTimestamp)
+          .set(['metadata', 'updated_at'], timestamp(+60))
           .value()
-        await cache.addOrUpdateIssue({ issue })
+        cache.addOrUpdateIssue({ issue })
         expect(emitSpy).toHaveBeenCalledTimes(1)
         expect(emitSpy.mock.calls[0]).toEqual(['issue', {
           kind: 'issue',
@@ -131,77 +112,13 @@ describe('cache', function () {
         }])
       })
 
-      it('should not update the first issue', async function () {
-        const oldTimestamp = timestamp(-60)
+      it('should not update the first issue', function () {
         const issue = chain(firstIssue)
           .cloneDeep()
-          .set(['metadata', 'updated_at'], oldTimestamp)
-          .set(['updated_at'], oldTimestamp)
+          .set(['metadata', 'updated_at'], timestamp(-60))
           .value()
-        await cache.addOrUpdateIssue({ issue })
+        cache.addOrUpdateIssue({ issue })
         expect(emitSpy).not.toHaveBeenCalled()
-      })
-
-      it('should update and index an issue without metadata.updated_at', async function () {
-        const newTimestamp = timestamp(+120)
-        const issue = {
-          number: 1,
-          updated_at: newTimestamp,
-          metadata: {
-            number: 1,
-            name: 'foo',
-            projectName: 'test',
-          },
-        }
-        const mapFn = async (item) => ({
-          ...item,
-          metadata: {
-            ...item.metadata,
-            updated_at: item.updated_at,
-          },
-        })
-        await cache.addOrUpdateIssue({ issue, mapFn })
-        expect(emitSpy).toHaveBeenCalledTimes(1)
-        const mappedIssue = emitSpy.mock.calls[0][1].object
-        expect(emitSpy.mock.calls[0]).toEqual(['issue', {
-          kind: 'issue',
-          type: 'MODIFIED',
-          object: mappedIssue,
-        }])
-        expect(mappedIssue.metadata.updated_at).toBe(newTimestamp)
-        expect(cache.getIssue(1)).toBe(mappedIssue)
-        expect(cache.getIssuesForShoot({ projectName: 'test', name: 'foo' })).toContain(mappedIssue)
-
-        // A subsequent newer update must still succeed
-        emitSpy.mockClear()
-        const newerTimestamp = timestamp(+180)
-        const newerIssue = createIssue({ number: 1, updatedAt: newerTimestamp })
-        await cache.addOrUpdateIssue({ issue: newerIssue })
-        expect(emitSpy).toHaveBeenCalledTimes(1)
-        expect(emitSpy.mock.calls[0]).toEqual(['issue', {
-          kind: 'issue',
-          type: 'MODIFIED',
-          object: newerIssue,
-        }])
-        expect(cache.getIssue(1)).toBe(newerIssue)
-      })
-
-      it('should not restore an issue removed while mapping an update', async function () {
-        const issue = createIssue({ number: 1, updatedAt: timestamp(+60) })
-        let resolveMapping
-        const mapFn = () => new Promise(resolve => {
-          resolveMapping = resolve
-        })
-
-        const update = cache.addOrUpdateIssue({ issue, mapFn })
-        cache.removeIssue({ issue: firstIssue })
-        resolveMapping(issue)
-
-        await expect(update).resolves.toBe(false)
-        expect(cache.getIssue(1)).toBeUndefined()
-        expect(cache.getIssuesForShoot({ projectName: 'test', name: 'foo' })).toEqual([secondIssue])
-        expect(emitSpy).toHaveBeenCalledTimes(2)
-        expect(emitSpy.mock.calls).not.toContainEqual(['issue', expect.objectContaining({ type: 'MODIFIED' })])
       })
     })
 
@@ -223,13 +140,13 @@ describe('cache', function () {
     })
 
     describe('#addOrUpdateComment', function () {
-      it('should update the first comment', async function () {
+      it('should update the first comment', function () {
         const comment = chain(firstComment)
           .cloneDeep()
           .set(['metadata', 'updated_at'], timestamp(+60))
           .value()
         const issueNumber = comment.metadata.number
-        await cache.addOrUpdateComment({ issueNumber, comment })
+        cache.addOrUpdateComment({ issueNumber, comment })
         expect(emitSpy).toHaveBeenCalledTimes(1)
         expect(emitSpy.mock.calls[0]).toEqual(['comment', {
           kind: 'comment',
@@ -238,20 +155,20 @@ describe('cache', function () {
         }])
       })
 
-      it('should not update the first comment', async function () {
+      it('should not update the first comment', function () {
         const comment = chain(firstComment)
           .cloneDeep()
           .set(['metadata', 'updated_at'], timestamp(-60))
           .value()
         const issueNumber = comment.metadata.number
-        await cache.addOrUpdateComment({ issueNumber, comment })
+        cache.addOrUpdateComment({ issueNumber, comment })
         expect(emitSpy).not.toHaveBeenCalled()
       })
     })
 
     describe('#removeComment', function () {
       it('should remove the first comment', function () {
-        cache.removeComment({ issueNumber: firstComment.metadata.number, comment: firstComment })
+        cache.removeComment({ comment: firstComment })
         expect(emitSpy).toHaveBeenCalledTimes(1)
         expect(emitSpy.mock.calls[0]).toEqual(['comment', {
           kind: 'comment',
@@ -287,19 +204,16 @@ describe('cache', function () {
         expect(result).toEqual([secondIssue])
       })
 
-      it('should update index when issue is updated with new shoot', async function () {
-        const newTimestamp = new Date(Date.now() + 60000).toISOString()
+      it('should update index when issue is updated with new shoot', function () {
         const updatedIssue = {
-          number: 1,
-          updated_at: newTimestamp,
           metadata: {
             number: 1,
-            updated_at: newTimestamp,
+            updated_at: new Date(Date.now() + 60000).toISOString(),
             name: 'bar',
             projectName: 'test',
           },
         }
-        await cache.addOrUpdateIssue({ issue: updatedIssue })
+        cache.addOrUpdateIssue({ issue: updatedIssue })
         expect(cache.getIssuesForShoot({ projectName: 'test', name: 'foo' })).toEqual([secondIssue])
         expect(cache.getIssuesForShoot({ projectName: 'test', name: 'bar' })).toEqual([thirdIssue, updatedIssue])
       })

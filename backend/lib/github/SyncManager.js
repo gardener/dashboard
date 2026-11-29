@@ -36,10 +36,8 @@ class SyncManager {
     clearTimeout(this.#idleSyncTimeoutId)
     try {
       logger.debug('Starting synchronization of GitHub issues and comments')
-      const start = Date.now()
       await this.#load()
-      const end = Date.now()
-      logger.info(`GitHub issues and comments successfully synchronized within ${end - start}ms`)
+      logger.info('GitHub issues and comments successfully synchronized')
       this.ready = true
     } catch (err) {
       logger.error('Failed to load open GitHub issues and comments: %s', err.message)

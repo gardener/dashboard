@@ -58,8 +58,7 @@ export const useCloudProfileStore = defineStore('cloudProfile', () => {
         name,
       })
     })
-    const visibleInfraProviderVendors = filter(infraProviderVendors, vendor => !vendor.hidden)
-    const sortedVisibleInfraVendors = sortBy(visibleInfraProviderVendors, 'weight')
+    const sortedVisibleInfraVendors = sortBy(infraProviderVendors, 'weight')
     return map(sortedVisibleInfraVendors, 'name')
   })
 

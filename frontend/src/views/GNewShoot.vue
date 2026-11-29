@@ -10,34 +10,36 @@ SPDX-License-Identifier: Apache-2.0
     class="d-flex flex-column justify-space-between fill-height"
   >
     <v-container
-      class="overflow-auto card-container"
+      class="overflow-auto"
       fluid
     >
-      <v-card v-if="sortedInfraProviderTypeList.length > 1">
+      <v-card>
         <g-toolbar title="Infrastructure" />
         <v-card-text>
           <g-new-shoot-select-infrastructure />
         </v-card-text>
       </v-card>
-      <v-card>
+      <v-card
+        class="mt-4"
+      >
         <g-toolbar title="Cluster Details" />
         <v-card-text>
           <g-new-shoot-details />
         </v-card-text>
       </v-card>
-      <v-card>
+      <v-card class="mt-4">
         <g-toolbar title="Infrastructure Details" />
         <v-card-text>
           <g-new-shoot-infrastructure-details />
         </v-card-text>
       </v-card>
-      <v-card>
+      <v-card class="mt-4">
         <g-toolbar title="Control Plane High Availability" />
         <v-card-text>
           <g-manage-control-plane-high-availability />
         </v-card-text>
       </v-card>
-      <v-card>
+      <v-card class="mt-4">
         <g-toolbar title="DNS Configuration" />
         <v-card-text>
           <g-manage-dns />
@@ -45,6 +47,7 @@ SPDX-License-Identifier: Apache-2.0
       </v-card>
       <v-card
         v-if="accessRestriction"
+        class="mt-4"
       >
         <g-toolbar title="Access Restrictions" />
         <v-card-text>
@@ -53,6 +56,7 @@ SPDX-License-Identifier: Apache-2.0
       </v-card>
       <v-card
         v-show="!workerless"
+        class="mt-4"
       >
         <g-toolbar
           title="Worker"
@@ -63,6 +67,7 @@ SPDX-License-Identifier: Apache-2.0
       </v-card>
       <v-card
         v-show="!workerless"
+        class="mt-4"
       >
         <g-toolbar
           title="Add-Ons (not actively monitored and available for clusters with purpose evaluation only)"
@@ -71,7 +76,7 @@ SPDX-License-Identifier: Apache-2.0
           <g-manage-addons create-mode />
         </v-card-text>
       </v-card>
-      <v-card>
+      <v-card class="mt-4">
         <g-toolbar title="Maintenance" />
         <v-card-text>
           <g-maintenance-time />
@@ -82,7 +87,7 @@ SPDX-License-Identifier: Apache-2.0
           />
         </v-card-text>
       </v-card>
-      <v-card>
+      <v-card class="mt-4">
         <g-toolbar title="Hibernation" />
         <v-card-text>
           <g-manage-hibernation-schedule />
@@ -114,14 +119,10 @@ SPDX-License-Identifier: Apache-2.0
   </div>
   <v-alert
     v-else
-    data-test="no-cloud-providers"
     class="ma-3"
     type="warning"
-    color="tonal-warning"
-    variant="tonal"
-    border="start"
   >
-    No cloud providers are available. A cluster can only be created when at least one visible cloud profile is supported by the dashboard.
+    There must be at least one cloud profile that is supported by the dashboard and visible.
   </v-alert>
 </template>
 
@@ -290,13 +291,5 @@ export default {
 .toolbar {
   height: 48px;
   padding-right: 10px;
-}
-
-.card-container > .v-card {
-  margin-top: 16px;
-
-  &:first-child {
-    margin-top: 0px;
-  }
 }
 </style>

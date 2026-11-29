@@ -56,7 +56,6 @@ import toLower from 'lodash/toLower'
 import join from 'lodash/join'
 import padStart from 'lodash/padStart'
 import orderBy from 'lodash/orderBy'
-import partition from 'lodash/partition'
 
 export const constants = Object.freeze({
   DEFINED: 0,
@@ -226,11 +225,6 @@ export function getRawVal (context, item, column) {
       return item.status?.technicalID
     case 'workers':
       return item.spec.provider.workers?.length ?? 0
-    case 'ticket':
-      return ticketStore.latestUpdated({
-        projectName: projectStore.projectNameByNamespace(metadata),
-        name: metadata.name,
-      })
     default: {
       if (isCustomField(column)) {
         const {
@@ -248,6 +242,8 @@ export function getRawVal (context, item, column) {
 export function getSortVal (state, context, item, sortBy) {
   const {
     configStore,
+    projectStore,
+    ticketStore,
     seedStore,
   } = context
 
@@ -313,7 +309,11 @@ export function getSortVal (state, context, item, sortBy) {
       })
     }
     case 'ticket': {
-      return new Date(get(value, ['metadata', 'updated_at'])).getTime()
+      const metadata = item.metadata
+      return ticketStore.latestUpdated({
+        projectName: projectStore.projectNameByNamespace(metadata),
+        name: metadata.name,
+      })
     }
     default:
       if (typeof value === 'number') {
@@ -427,10 +427,7 @@ export function sortItemsFn (state, context) {
       sortOrders = [order, 'asc']
     }
 
-    const [emptyItems, filledItems] = partition(items, item => !getRawVal(context, item, key))
-
-    return orderBy(filledItems, sortKeys, sortOrders)
-      .concat(orderBy(emptyItems, sortKeys, sortOrders))
+    return orderBy(items, sortKeys, sortOrders)
   }
 }
 

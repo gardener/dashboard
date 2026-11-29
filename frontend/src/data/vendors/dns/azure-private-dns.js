@@ -1,7 +1,13 @@
-import { subscriptionIdDetail } from '../infra/azure'
+import {
+  clientIdField,
+  clientSecretField,
+  subscriptionIdDetail,
+  subscriptionIdField,
+  tenantIdField,
+} from '../infra/azure'
 
 import {
-  fields,
+  cloudField,
   help,
 } from './azure-dns'
 
@@ -14,7 +20,13 @@ export default {
     details: [
       subscriptionIdDetail,
     ],
-    fields,
+    fields: [
+      clientIdField,
+      clientSecretField,
+      tenantIdField,
+      subscriptionIdField,
+      cloudField,
+    ],
     help,
   },
 }

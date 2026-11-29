@@ -14,31 +14,33 @@ import remarkRehype from 'remark-rehype'
 import rehypeExternalLinks from 'rehype-external-links'
 import rehypeStringify from 'rehype-stringify'
 import sanitizeHtml from 'sanitize-html'
+
 const SANITIZE = {
   allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'details', 'summary'],
 }
 
-function buildProcessor ({ github } = {}) {
-  return unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .use(remarkGithub, github ?? {})
-    .use(remarkBreaks)
-    .use(remarkEmoji, { emoticon: false })
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkGfm)
+  .use(remarkGithub)
+  .use(remarkBreaks)
+  .use(remarkEmoji, { emoticon: false })
+
   // Keep raw HTML as raw nodes, required too keep some tags like details/summary
   // Unsafe HTML will be sanitized later
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] })
-  // emit raw nodes as HTML (unsafe until sanitized)
-    .use(rehypeStringify, { allowDangerousHtml: true })
-}
+  .use(remarkRehype, { allowDangerousHtml: true })
 
-export function createConverter (options = {}) {
-  const processor = buildProcessor(options)
+  .use(rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] })
+
+  // emit raw nodes as HTML (unsafe until sanitized)
+  .use(rehypeStringify, { allowDangerousHtml: true })
+
+export function createConverter () {
   return {
     async makeSanitizedHtml (text) {
       const file = await processor.process(text)
       const rawHtml = String(file)
+      // Sanitize the generated HTML
       return sanitizeHtml(rawHtml, SANITIZE).trim()
     },
   }

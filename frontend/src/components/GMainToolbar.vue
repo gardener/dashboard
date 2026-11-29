@@ -78,7 +78,7 @@ SPDX-License-Identifier: Apache-2.0
                 variant="text"
                 color="primary"
                 class="justify-start"
-                :href="sanitizeUrl(item.url)"
+                :href="item.url"
                 :target="helpTarget(item)"
                 :title="item.title"
               >
@@ -106,7 +106,7 @@ SPDX-License-Identifier: Apache-2.0
     <v-btn
       color="primary"
       icon
-      class="mr-3 profile-btn"
+      class="mr-3"
     >
       <v-tooltip
         :disabled="menu"
@@ -165,23 +165,8 @@ SPDX-License-Identifier: Apache-2.0
             <div class="text-title-large">
               {{ displayName }}
             </div>
-            <div class="d-flex justify-center text-body-small">
-              <g-auto-hide
-                v-if="isEmail(username)"
-                right
-                class="toolbar-email-copy"
-              >
-                <template #activator>
-                  <span>{{ username }}</span>
-                </template>
-                <g-copy-btn
-                  :clipboard-text="username"
-                  density="compact"
-                  :icon-size-px="16"
-                  tooltip-text="Copy email address to clipboard"
-                />
-              </g-auto-hide>
-              <span v-else>{{ username }}</span>
+            <div class="text-body-small">
+              {{ username }}
             </div>
             <div
               v-if="avatarRole"
@@ -312,7 +297,6 @@ import {
   ref,
   computed,
   toRef,
-  inject,
 } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
@@ -324,25 +308,24 @@ import { useConfigStore } from '@/store/config'
 import { useLocalStorageStore } from '@/store/localStorage'
 
 import GAvatar from '@/components/GAvatar.vue'
-import GAutoHide from '@/components/GAutoHide.vue'
 import GBreadcrumb from '@/components/GBreadcrumb.vue'
-import GCopyBtn from '@/components/GCopyBtn.vue'
 import GInfoDialog from '@/components/dialogs/GInfoDialog.vue'
 
-import { isEmail } from '@/utils'
+import { useNamespace } from '@/composables/useNamespace'
 
 import GShootSubscriptionStatus from './GShootSubscriptionStatus.vue'
 
 import get from 'lodash/get'
 
 const route = useRoute()
-const sanitizeUrl = inject('sanitizeUrl')
 
 const appStore = useAppStore()
 const authnStore = useAuthnStore()
 const authzStore = useAuthzStore()
 const configStore = useConfigStore()
 const localStorageStore = useLocalStorageStore()
+
+const namespace = useNamespace(route)
 
 const help = ref(false)
 const menu = ref(false)
@@ -407,7 +390,11 @@ const settingsLink = computed(() => {
 })
 
 function targetRoute (name) {
-  return { name }
+  let query
+  if (namespace.value) {
+    query = { namespace: namespace.value }
+  }
+  return { name, query }
 }
 
 function handleLogout () {
@@ -437,10 +424,6 @@ function helpTarget (item) {
     font-weight: bold;
   }
 
-  .toolbar-email-copy :deep(.copy-button) {
-    height: 0;
-  }
-
   .tabs-bar-background {
     width: 100%;
   }
@@ -464,9 +447,5 @@ function helpTarget (item) {
     .logout-btn {
       color: #EF5350;
     }
-  }
-
-  .profile-btn {
-    overflow: visible;
   }
 </style>

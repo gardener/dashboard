@@ -16,11 +16,8 @@ import {
   setActivePinia,
 } from 'pinia'
 
-import { useAppStore } from '@/store/app'
 import { useAuthnStore } from '@/store/authn'
 import { useAuthzStore } from '@/store/authz'
-import { useMemberStore } from '@/store/member'
-import { useProjectStore } from '@/store/project'
 import { useShootStore } from '@/store/shoot'
 
 import { useShallowRouteSearchQuery } from '@/composables/useRouteSearchQuery'
@@ -28,7 +25,6 @@ import { useShallowRouteSearchQuery } from '@/composables/useRouteSearchQuery'
 import {
   createGlobalAfterHooks,
   createGlobalBeforeGuards,
-  createGlobalResolveGuards,
 } from '@/router/guards'
 
 function createTestRouter () {
@@ -36,19 +32,9 @@ function createTestRouter () {
     history: createMemoryHistory(),
     routes: [
       {
-        name: 'AllClusters',
-        path: '/namespace/_all/shoots',
-        component: {},
-        meta: { namespace: '_all' },
-      },
-      {
         name: 'ShootList',
         path: '/namespace/:namespace/shoots',
         component: {},
-        meta: { projectScoped: true },
-        beforeEnter (to) {
-          to.meta.namespace = to.params.namespace
-        },
       },
       {
         name: 'Settings',
@@ -74,99 +60,6 @@ async function waitForRoute (router, routeName, navigate) {
 }
 
 describe('router', () => {
-  it.each([
-    ['ShootList', { namespace: '_all' }],
-    ['ShootList', { namespace: 'garden-private' }],
-    ['Administration', { projectName: '_all' }],
-    ['Administration', { projectName: 'private' }],
-  ])('treats %s with %o like any inaccessible Project', async (name, params) => {
-    setActivePinia(createPinia())
-    const appStore = useAppStore()
-    const [, ensureDataLoaded] = createGlobalResolveGuards()
-
-    await ensureDataLoaded({
-      name,
-      meta: { projectScoped: true },
-      params,
-    })
-
-    expect(appStore.routerError).toMatchObject({
-      status: 403,
-      reason: 'Forbidden',
-    })
-  })
-
-  it.each([
-    ['ShootList', { namespace: 'garden-team' }],
-    ['Administration', { projectName: 'team' }],
-  ])('resolves the Project namespace for %s with %o', async (name, params) => {
-    setActivePinia(createPinia())
-    const authzStore = useAuthzStore()
-    const projectStore = useProjectStore()
-    projectStore.list = [{
-      metadata: { name: 'team' },
-      spec: { namespace: 'garden-team' },
-      status: { phase: 'Ready' },
-    }]
-    const prepareRules = vi.spyOn(authzStore, 'prepareRules').mockResolvedValue()
-    vi.spyOn(useMemberStore(), 'fetchMembers').mockResolvedValue()
-    vi.spyOn(useShootStore(), 'subscribeShoots').mockResolvedValue()
-    const [, ensureDataLoaded] = createGlobalResolveGuards()
-    const to = {
-      name,
-      meta: { projectScoped: true },
-      params,
-    }
-
-    await ensureDataLoaded(to)
-
-    expect(useAppStore().routerError).toBeFalsy()
-    expect(to.meta.namespace).toBe('garden-team')
-    expect(prepareRules).toHaveBeenCalledWith('garden-team')
-  })
-
-  it('prepares remembered Project rules before committing a global route', async () => {
-    setActivePinia(createPinia())
-    const authzStore = useAuthzStore()
-    const projectStore = useProjectStore()
-    projectStore.list = [{
-      metadata: { name: 'source' },
-      spec: { namespace: 'garden-source' },
-      status: { phase: 'Ready' },
-    }]
-    projectStore.rememberProject('source')
-    const prepareRules = vi.spyOn(authzStore, 'prepareRules').mockResolvedValue()
-    const [, ensureDataLoaded] = createGlobalResolveGuards()
-
-    await ensureDataLoaded({ name: 'SeedList', meta: {} })
-
-    expect(prepareRules).toHaveBeenNthCalledWith(1, null)
-    expect(prepareRules).toHaveBeenNthCalledWith(2, 'garden-source')
-  })
-
-  it.each([
-    ['ShootList', { namespace: 'garden-pending' }],
-    ['Administration', { projectName: 'pending' }],
-  ])('redirects direct navigation of %s with %o to a Pending Project', async (name, params) => {
-    setActivePinia(createPinia())
-    const projectStore = useProjectStore()
-    projectStore.list = [{
-      metadata: { name: 'pending' },
-      spec: { namespace: 'garden-pending' },
-      status: { phase: 'Pending' },
-    }]
-    const [, ensureDataLoaded] = createGlobalResolveGuards()
-
-    await expect(ensureDataLoaded({
-      name,
-      meta: { projectScoped: true },
-      params,
-    })).resolves.toEqual({
-      name: 'ProjectList',
-      replace: true,
-    })
-  })
-
   describe('global after hook', () => {
     let authzStore
     let app
@@ -204,7 +97,10 @@ describe('router', () => {
 
     it('reactivates the latest shallow context after navigating away and Back', async () => {
       await router.push({
-        name: 'AllClusters',
+        name: 'ShootList',
+        params: {
+          namespace: '_all',
+        },
         query: {
           q: 'provider:aws',
         },
@@ -218,7 +114,7 @@ describe('router', () => {
       expect(shootStore.shootListContext).toBeNull()
       expect(searchQuery.value).toBe('')
 
-      await waitForRoute(router, 'AllClusters', () => router.back())
+      await waitForRoute(router, 'ShootList', () => router.back())
 
       expect(router.options.history.location).toBe(editedLocation)
       expect(authzStore.namespace).toBe('_all')
@@ -227,48 +123,6 @@ describe('router', () => {
         namespace: '_all',
         search: 'seed:latest',
       })
-    })
-
-    it('ignores namespace query when activating global rules', async () => {
-      const projectStore = useProjectStore()
-      projectStore.list = [{
-        metadata: { name: 'source' },
-        spec: { namespace: 'garden-source' },
-        status: { phase: 'Ready' },
-      }]
-      projectStore.rememberProject('source')
-
-      await router.push({
-        name: 'Settings',
-        query: { namespace: 'garden-ignored' },
-      })
-
-      expect(authzStore.activateRules).toHaveBeenLastCalledWith(undefined, 'garden-source')
-      expect(router.currentRoute.value.fullPath).toBe('/settings?namespace=garden-ignored')
-    })
-
-    it('remembers the Project of a namespace route', async () => {
-      const projectStore = useProjectStore()
-      projectStore.list = [
-        {
-          metadata: { name: 'source' },
-          spec: { namespace: 'garden-source' },
-          status: { phase: 'Ready' },
-        },
-        {
-          metadata: { name: 'team' },
-          spec: { namespace: 'garden-team' },
-          status: { phase: 'Ready' },
-        },
-      ]
-      projectStore.rememberProject('source')
-
-      await router.push({
-        name: 'ShootList',
-        params: { namespace: 'garden-team' },
-      })
-
-      expect(projectStore.lastProject).toBe(projectStore.list[1])
     })
 
     it('keeps the source authorization, context, search, and URL after cancellation', async () => {

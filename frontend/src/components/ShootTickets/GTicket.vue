@@ -133,7 +133,7 @@ export default {
     line-height: 20px;
   }
   .ticket-labels {
-    overflow-y: auto;
+    overflow-y: scroll;
     max-height: 30px;
   }
 

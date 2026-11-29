@@ -24,7 +24,10 @@ export function createSeedShootListRoute (seedName, shootListFilters) {
   const search = terms.filter(Boolean).join(' ')
 
   return {
-    name: 'AllClusters',
+    name: 'ShootList',
+    params: {
+      namespace: '_all',
+    },
     query: {
       q: search,
     },

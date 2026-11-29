@@ -4,12 +4,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-const path = require('path')
 const neostandard = require('neostandard')
 const pluginVitest = require('@vitest/eslint-plugin')
 const pluginSecurity = require('eslint-plugin-security')
 const pluginLodash = require('eslint-plugin-lodash')
-const pluginImport = require('eslint-plugin-import-x')
+const pluginImport = require('eslint-plugin-import')
 const importNewlines = require('eslint-plugin-import-newlines')
 
 const importNewlinesConfig = {
@@ -17,6 +16,7 @@ const importNewlinesConfig = {
     'import-newlines': {
       meta: {
         name: 'eslint-plugin-import-newlines',
+        version: '1.4.0',
       },
       rules: importNewlines.rules,
     },
@@ -25,16 +25,6 @@ const importNewlinesConfig = {
     'import-newlines/enforce': ['error', 1],
   },
 }
-
-const workspacePackageMap = new Map([
-  ['@gardener-dashboard/monitor', '../packages/monitor'],
-  ['@gardener-dashboard/logger', '../packages/logger'],
-  ['@gardener-dashboard/kube-client', '../packages/kube-client'],
-  ['@gardener-dashboard/kube-config', '../packages/kube-config'],
-  ['@gardener-dashboard/polling-watcher', '../packages/polling-watcher'],
-  ['@gardener-dashboard/request', '../packages/request'],
-  ['@gardener-dashboard/test-utils', '../packages/test-utils'],
-])
 
 module.exports = [
   ...neostandard({}),
@@ -58,25 +48,27 @@ module.exports = [
   pluginSecurity.configs.recommended,
   {
     settings: {
-      'import-x/resolver-next': [
-        pluginImport.createNodeResolver({
-          extensions: ['.js', '.cjs', '.mjs'],
-        }),
-        {
-          interfaceVersion: 3,
-          resolve (modulePath) {
-            const found = workspacePackageMap.has(modulePath)
-            return { found, path: found ? path.resolve(__dirname, workspacePackageMap.get(modulePath)) : undefined }
-          },
+      'import/resolver': {
+        [require.resolve('../eslint-import-resolver-local.cjs')]: {
+          map: [
+            ['@gardener-dashboard/monitor', '../packages/monitor'],
+            ['@gardener-dashboard/logger', '../packages/logger'],
+            ['@gardener-dashboard/kube-client', '../packages/kube-client'],
+            ['@gardener-dashboard/kube-config', '../packages/kube-config'],
+            ['@gardener-dashboard/polling-watcher', '../packages/polling-watcher'],
+            ['@gardener-dashboard/request', '../packages/request'],
+            ['@gardener-dashboard/test-utils', '../packages/test-utils'],
+          ],
         },
-      ],
+        alias: {
+          extensions: ['.js', '.cjs', '.mjs'],
+        },
+      },
     },
     plugins: {
-      'import-x': pluginImport,
+      import: pluginImport,
     },
-    rules: {
-      ...pluginImport.flatConfigs.recommended.rules,
-    },
+    rules: pluginImport.flatConfigs.recommended.rules,
   },
   {
     plugins: {
@@ -105,16 +97,15 @@ module.exports = [
       'security/detect-object-injection': 'off',
       'security/detect-possible-timing-attacks': 'off',
       'security/detect-unsafe-regex': 'off',
-      'import-x/named': 'off',
+      'import/named': 'off',
       'vitest/no-standalone-expect': 'off',
       'vitest/no-disabled-tests': 'warn',
-      'max-nested-callbacks': 'off',
     },
   },
   {
     files: ['**/vitest.config.js'],
     rules: {
-      'import-x/no-unresolved': 'off',
+      'import/no-unresolved': 'off',
     },
   },
   importNewlinesConfig,

@@ -5,21 +5,12 @@ SPDX-License-Identifier: Apache-2.0
  -->
 
 <template>
-  <div
+  <g-account-avatar
     v-if="readOnly"
-    class="d-flex align-center justify-space-between"
-  >
-    <g-account-avatar
-      :account-name="modelValue"
-      :color="color"
-      :copyable="false"
-    />
-    <g-copy-btn
-      v-if="isEmail(modelValue)"
-      :clipboard-text="modelValue"
-      tooltip-text="Copy email address to clipboard"
-    />
-  </div>
+    :account-name="modelValue"
+    :color="color"
+    mail-to
+  />
   <v-menu
     v-else
     ref="menu"
@@ -41,15 +32,10 @@ SPDX-License-Identifier: Apache-2.0
           <g-account-avatar
             :account-name="modelValue"
             :color="color"
-            :copyable="false"
+            mail-to
           />
         </div>
-        <div class="d-flex align-center flex-nowrap">
-          <g-copy-btn
-            v-if="isEmail(modelValue)"
-            :clipboard-text="modelValue"
-            tooltip-text="Copy email address to clipboard"
-          />
+        <div>
           <v-btn
             :icon="activatorIcon"
             variant="text"
@@ -94,7 +80,6 @@ SPDX-License-Identifier: Apache-2.0
             <g-account-avatar
               :account-name="item"
               :size="24"
-              copyable
             />
           </v-list-item>
         </template>
@@ -124,12 +109,10 @@ SPDX-License-Identifier: Apache-2.0
 import { useVuelidate } from '@vuelidate/core'
 
 import GAccountAvatar from '@/components/GAccountAvatar.vue'
-import GCopyBtn from '@/components/GCopyBtn.vue'
 
 import {
   setDelayedInputFocus,
   getErrorMessages,
-  isEmail,
 } from '@/utils'
 
 import GErrorMessage from './GErrorMessage.vue'
@@ -138,7 +121,6 @@ export default {
   components: {
     GErrorMessage,
     GAccountAvatar,
-    GCopyBtn,
   },
   props: {
     modelValue: {
@@ -256,7 +238,6 @@ export default {
     },
   },
   methods: {
-    isEmail,
     clearMessages () {
       this.messages = []
     },

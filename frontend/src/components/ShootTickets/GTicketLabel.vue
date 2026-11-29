@@ -9,38 +9,32 @@ SPDX-License-Identifier: Apache-2.0
     label
     size="x-small"
     class="mr-1"
-    :style="labelStyle"
+    :style="labelStyle(label)"
   >
     {{ label.name }}
   </v-chip>
 </template>
 
-<script setup>
-import { computed } from 'vue'
-
+<script>
 import { pickAccessibleTextColor } from '@/utils/accessibleColors'
 
-const props = defineProps({
-  label: {
-    type: Object,
-    required: true,
+import get from 'lodash/get'
+
+export default {
+  props: {
+    label: {
+      type: Object,
+      required: true,
+    },
   },
-})
-const HEX_COLOR_REGEX = /^[0-9a-fA-F]{6}$/
-
-const labelStyle = computed(() => {
-  if (!HEX_COLOR_REGEX.test(props.label.color)) {
-    return {
-      backgroundColor: 'rgb(var(--v-theme-surface-variant))',
-      color: 'rgb(var(--v-theme-on-surface-variant))',
-    }
-  }
-
-  const background = `#${props.label.color}`
-  return {
-    backgroundColor: background,
-    color: pickAccessibleTextColor(background),
-  }
-})
-
+  computed: {
+    labelStyle () {
+      return label => {
+        const background = `#${get(label, ['color'])}`
+        const textColor = pickAccessibleTextColor(background)
+        return `background-color: ${background}; color: ${textColor};`
+      }
+    },
+  },
+}
 </script>

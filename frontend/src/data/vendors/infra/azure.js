@@ -1,7 +1,10 @@
 export const subscriptionIdDetail = {
   label: 'Subscription ID',
   valueFrom: {
-    key: ['subscriptionID'],
+    keys: [
+      ['subscriptionID'],
+      ['subscriptionId'],
+    ],
   },
 }
 

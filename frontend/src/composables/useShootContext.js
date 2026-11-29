@@ -32,18 +32,20 @@ import { useShootAccessRestrictions } from '@/composables/useShootAccessRestrict
 import { useKubernetesVersions } from '@/composables/useCloudProfile/useKubernetesVersions.js'
 import { useMachineTypes } from '@/composables/useCloudProfile/useMachineTypes.js'
 import { useMachineImages } from '@/composables/useCloudProfile/useMachineImages.js'
+import { useRegions } from '@/composables/useCloudProfile/useRegions.js'
+import { useMetalConstraints } from '@/composables/useCloudProfile/useMetalConstraints.js'
 import { useVolumeTypes } from '@/composables/useCloudProfile/useVolumeTypes.js'
 
-import { getInfrastructureProviderExtension } from '@/providers/infra'
-import {
-  findFreeNetworks,
-  getZonesNetworkConfiguration,
-} from '@/providers/infra/common/zoneNetworking'
-import { useMetalConstraints } from '@/providers/infra/metal/cloudProfile.js'
 import {
   scheduleEventsFromCrontabBlocks,
   crontabBlocksFromScheduleEvents,
 } from '@/utils/hibernationSchedule'
+import {
+  findFreeNetworks,
+  getControlPlaneZone,
+  getSpecTemplate,
+  getZonesNetworkConfiguration,
+} from '@/utils/shoot'
 import { v4 as uuidv4 } from '@/utils/uuid'
 import {
   shortRandomString,
@@ -182,12 +184,7 @@ export function createShootContextComposable (options = {}) {
     hibernationSchedules.value = []
     workerless.value = get(options, ['workerless'], configStore.defaultWorkerlessCluster)
     const defaultProviderType = head(cloudProfileStore.sortedInfraProviderTypeList)
-    const selectedProviderType = get(options, ['providerType'], defaultProviderType)
-    if (!selectedProviderType) {
-      initialManifest.value = cloneDeep(normalizedManifest.value)
-      return
-    }
-    providerType.value = selectedProviderType
+    providerType.value = get(options, ['providerType'], defaultProviderType)
     resetControlPlaneHighAvailability()
     resetMaintenanceAutoUpdate()
     resetMaintenanceTimeWindow()
@@ -251,6 +248,7 @@ export function createShootContextComposable (options = {}) {
     resetKubernetesVersion()
     resetBindingName()
     resetRegion()
+    resetProviderControlPlaneConfigLoadBalancerClasses()
     resetProviderInfrastructureConfigProjectID()
     resetProviderInfrastructureConfigFirewallImage()
   }
@@ -303,13 +301,8 @@ export function createShootContextComposable (options = {}) {
   }
 
   /* networking */
-  const networkingNodes = computed({
-    get () {
-      return get(manifest.value, ['spec', 'networking', 'nodes'])
-    },
-    set (value) {
-      set(manifest.value, ['spec', 'networking', 'nodes'], value)
-    },
+  const networkingNodes = computed(() => {
+    return get(manifest.value, ['spec', 'networking', 'nodes'])
   })
 
   const networkingType = computed({
@@ -386,24 +379,17 @@ export function createShootContextComposable (options = {}) {
     },
     set (value) {
       set(manifest.value, ['spec', 'provider', 'type'], value)
-      applySpecTemplate()
+      applySpecTemplate(defaultCloudProfileRef.value)
       cloudProfileRef.value = defaultCloudProfileRef.value
     },
   })
 
-  const infrastructureProviderExtension = computed(() => {
-    return getInfrastructureProviderExtension(providerType.value)
-  })
-
-  function applySpecTemplate () {
+  function applySpecTemplate (cloudProfileRef) {
     const {
       kubernetes,
       networking,
       provider,
-    } = infrastructureProviderExtension.value.createShootSpec({
-      providerType: providerType.value,
-      nodesCIDR: defaultNodesCIDR.value,
-    })
+    } = getSpecTemplate(providerType.value, defaultNodesCIDR.value)
     set(manifest.value, ['spec', 'provider', 'infrastructureConfig'], provider.infrastructureConfig)
     set(manifest.value, ['spec', 'provider', 'controlPlaneConfig'], provider.controlPlaneConfig)
     set(manifest.value, ['spec', 'networking'], networking)
@@ -413,16 +399,18 @@ export function createShootContextComposable (options = {}) {
   const providerControlPlaneConfigZone = computed({
     get () {
       const value = get(manifest.value, ['spec', 'provider', 'controlPlaneConfig', 'zone'])
-      return infrastructureProviderExtension.value.resolveControlPlaneZone?.({
-        workers: providerWorkers.value,
-        currentZone: value,
-      })
+      return getControlPlaneZone(
+        providerWorkers.value,
+        providerType.value,
+        value,
+      )
     },
     set (value) {
-      value = infrastructureProviderExtension.value.resolveControlPlaneZone?.({
-        workers: providerWorkers.value,
-        currentZone: value,
-      })
+      value = getControlPlaneZone(
+        providerWorkers.value,
+        providerType.value,
+        value,
+      )
       if (value) {
         set(manifest.value, ['spec', 'provider', 'controlPlaneConfig', 'zone'], value)
       } else {
@@ -442,9 +430,36 @@ export function createShootContextComposable (options = {}) {
 
   function resetProviderControlPlaneConfigLoadBalancerProviderName () {
     const configuredDefault = configStore.defaultLoadBalancerProvider
-    providerControlPlaneConfigLoadBalancerProviderName.value = includes(openStackLoadBalancerProviderNames.value, configuredDefault)
+    providerControlPlaneConfigLoadBalancerProviderName.value = includes(allLoadBalancerProviderNames.value, configuredDefault)
       ? configuredDefault
-      : head(openStackLoadBalancerProviderNames.value)
+      : head(allLoadBalancerProviderNames.value)
+  }
+
+  const providerControlPlaneConfigLoadBalancerClassNames = computed({
+    get () {
+      return map(providerControlPlaneConfigLoadBalancerClasses.value, 'name')
+    },
+    set (value) {
+      providerControlPlaneConfigLoadBalancerClasses.value = map(value, name => ({ name }))
+    },
+  })
+
+  const providerControlPlaneConfigLoadBalancerClasses = computed({
+    get () {
+      return get(manifest.value, ['spec', 'provider', 'controlPlaneConfig', 'loadBalancerClasses'])
+    },
+    set (value) {
+      set(manifest.value, ['spec', 'provider', 'controlPlaneConfig', 'loadBalancerClasses'], value)
+    },
+  })
+
+  function resetProviderControlPlaneConfigLoadBalancerClasses () {
+    const loadBalancerClassName = includes(allLoadBalancerClassNames.value, 'default')
+      ? 'default'
+      : head(allLoadBalancerClassNames.value)
+    providerControlPlaneConfigLoadBalancerClassNames.value = loadBalancerClassName
+      ? [loadBalancerClassName]
+      : []
   }
 
   const providerInfrastructureConfigPartitionID = computed({
@@ -459,7 +474,7 @@ export function createShootContextComposable (options = {}) {
   })
 
   function resetProviderInfrastructureConfigPartitionID () {
-    providerInfrastructureConfigPartitionID.value = head(metalPartitionIDs.value)
+    providerInfrastructureConfigPartitionID.value = head(partitionIDs.value)
   }
 
   const providerInfrastructureConfigProjectID = computed({
@@ -486,11 +501,11 @@ export function createShootContextComposable (options = {}) {
 
   function resetProviderInfrastructureConfigFloatingPoolName () {
     const configuredDefault = configStore.defaultFloatingPool
-    const floatingPoolPatterns = wildcardObjectsFromStrings(openStackFloatingPoolNames.value)
+    const floatingPoolPatterns = wildcardObjectsFromStrings(allFloatingPoolNames.value)
     const configuredDefaultMatches = configuredDefault && bestMatchForString(floatingPoolPatterns, configuredDefault)
     providerInfrastructureConfigFloatingPoolName.value = configuredDefaultMatches
       ? configuredDefault
-      : head(openStackFloatingPoolNames.value)
+      : head(allFloatingPoolNames.value)
   }
 
   const providerInfrastructureConfigFirewallImage = computed({
@@ -503,7 +518,7 @@ export function createShootContextComposable (options = {}) {
   })
 
   function resetProviderInfrastructureConfigFirewallImage () {
-    providerInfrastructureConfigFirewallImage.value = head(metalFirewallImages.value)
+    providerInfrastructureConfigFirewallImage.value = head(firewallImages.value)
   }
 
   const providerInfrastructureConfigFirewallSize = computed({
@@ -516,7 +531,7 @@ export function createShootContextComposable (options = {}) {
   })
 
   function resetProviderInfrastructureConfigFirewallSize () {
-    providerInfrastructureConfigFirewallSize.value = head(metalFirewallSizes.value)
+    providerInfrastructureConfigFirewallSize.value = head(firewallSizes.value)
   }
 
   const providerInfrastructureConfigFirewallNetworks = computed({
@@ -529,66 +544,11 @@ export function createShootContextComposable (options = {}) {
   })
 
   function resetProviderInfrastructureConfigFirewallNetworks () {
-    const internetFirewallNetwork = find(metalFirewallNetworks.value, ['key', 'internet'])
+    const internetFirewallNetwork = find(allFirewallNetworks.value, ['key', 'internet'])
     providerInfrastructureConfigFirewallNetworks.value = internetFirewallNetwork
       ? [internetFirewallNetwork.value]
       : undefined
   }
-
-  // GDCH-specific: parentReference points at a GDC `Subnet` or `SubnetGroup` that scopes
-  // worker-pool IP allocation.
-  const providerInfrastructureConfigParentReferenceName = computed({
-    get () {
-      return get(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'parentReference', 'name'])
-    },
-    set (value) {
-      set(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'parentReference', 'name'], value)
-    },
-  })
-
-  const providerInfrastructureConfigParentReferenceNamespace = computed({
-    get () {
-      return get(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'parentReference', 'namespace'])
-    },
-    set (value) {
-      if (value) {
-        set(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'parentReference', 'namespace'], value)
-      } else {
-        unset(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'parentReference', 'namespace'])
-      }
-    },
-  })
-
-  const providerInfrastructureConfigParentReferenceType = computed({
-    get () {
-      return get(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'parentReference', 'type'])
-    },
-    set (value) {
-      set(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'parentReference', 'type'], value)
-    },
-  })
-
-  // GDCH-specific: enableEgress controls Cloud NAT egress.
-  const providerInfrastructureConfigEnableEgress = computed({
-    get () {
-      return get(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'enableEgress'])
-    },
-    set (value) {
-      set(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'enableEgress'], value)
-    },
-  })
-
-  // GDCH-specific: changes made through the infrastructure form are written to both
-  // infrastructureConfig.networks.nodeCIDR and spec.networking.nodes.
-  const providerInfrastructureConfigNodeCIDR = computed({
-    get () {
-      return get(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'nodeCIDR'])
-    },
-    set (value) {
-      set(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'nodeCIDR'], value)
-      networkingNodes.value = value
-    },
-  })
 
   const workerless = computed({
     get () {
@@ -607,7 +567,7 @@ export function createShootContextComposable (options = {}) {
     }
     if (!networkingType.value || (!secretBindingName.value && !credentialsBindingName.value)) {
       // If worker required values missing (navigated to overview tab from yaml), reset to defaults
-      applySpecTemplate()
+      applySpecTemplate(cloudProfileRef.value)
       resetCloudProfileDependendValues()
     }
     if (isEmpty(providerWorkers.value)) {
@@ -658,14 +618,16 @@ export function createShootContextComposable (options = {}) {
   const providerInfrastructureConfigNetworksZones = computed({
     get () {
       const value = get(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'zones'])
-      return getZonesNetworkConfiguration({
-        oldZonesNetworkConfiguration: value,
-        workers: providerWorkers.value,
-        maxNumberOfZones: size(allZones.value),
-        existingShootWorkerCIDR: shootCreationTimestamp.value ? networkingNodes.value : undefined,
-        newShootWorkerCIDR: shootCreationTimestamp.value ? undefined : networkingNodes.value,
-        createZoneNetworks: infrastructureProviderExtension.value.createZoneNetworks,
-      })
+      const args = shootCreationTimestamp.value
+        ? [networkingNodes.value, undefined]
+        : [undefined, networkingNodes.value]
+      return getZonesNetworkConfiguration(
+        value,
+        providerWorkers.value,
+        providerType.value,
+        size(allZones.value),
+        ...args,
+      )
     },
     set (value) {
       set(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'networks', 'zones'], value)
@@ -685,10 +647,19 @@ export function createShootContextComposable (options = {}) {
   })
 
   const isZonedCluster = computed(() => {
-    return infrastructureProviderExtension.value.isZoned({
-      manifest: manifest.value,
-      isNewCluster: isNewCluster.value,
-    })
+    switch (providerType.value) {
+      case 'azure':
+        if (isNewCluster.value) {
+          return true // new clusters are always created as zoned clusters by the dashboard
+        }
+        return get(manifest.value, ['spec', 'provider', 'infrastructureConfig', 'zoned'], false)
+      case 'metal':
+        return false // metal clusters do not support zones for worker groups
+      case 'local':
+        return false // local development provider does not support zones
+      default:
+        return true
+    }
   })
 
   const availableZones = computed(() => {
@@ -713,16 +684,12 @@ export function createShootContextComposable (options = {}) {
   })
 
   const freeNetworks = computed(() => {
-    const workerCIDR = infrastructureProviderExtension.value.resolveZoneNetworkWorkerCIDR({
-      nodesCIDR: networkingNodes.value,
-      defaultNodesCIDR: defaultNodesCIDR.value,
-    })
-    return findFreeNetworks({
-      existingZonesNetworkConfiguration: providerInfrastructureConfigNetworksZones.value,
-      workerCIDR,
-      maxNumberOfZones: size(allZones.value),
-      createZoneNetworks: infrastructureProviderExtension.value.createZoneNetworks,
-    })
+    return findFreeNetworks(
+      providerInfrastructureConfigNetworksZones.value,
+      networkingNodes.value ?? defaultNodesCIDR.value,
+      providerType.value,
+      size(allZones.value),
+    )
   })
 
   const maxAdditionalZones = computed(() => {
@@ -837,15 +804,12 @@ export function createShootContextComposable (options = {}) {
   /* hibernation */
   const noHibernationSchedules = computed({
     get () {
-      const noHibernationScheduleFallback = getShootAnnotation('dashboard.garden.sapcloud.io/no-hibernation-schedule', 'false')
-      return getShootAnnotation('dashboard.gardener.cloud/no-hibernation-schedule', noHibernationScheduleFallback) === 'true'
+      return getShootAnnotation('dashboard.garden.sapcloud.io/no-hibernation-schedule', 'false') === 'true'
     },
     set (value) {
       if (value) {
-        setShootAnnotation('dashboard.gardener.cloud/no-hibernation-schedule', 'true')
-        unsetShootAnnotation('dashboard.garden.sapcloud.io/no-hibernation-schedule')
+        setShootAnnotation('dashboard.garden.sapcloud.io/no-hibernation-schedule', 'true')
       } else {
-        unsetShootAnnotation('dashboard.gardener.cloud/no-hibernation-schedule')
         unsetShootAnnotation('dashboard.garden.sapcloud.io/no-hibernation-schedule')
       }
     },
@@ -998,11 +962,12 @@ export function createShootContextComposable (options = {}) {
     allPurposes,
     regionsWithSeed,
     regionsWithoutSeed,
-    openStackLoadBalancerProviderNames,
-    metalPartitionIDs,
-    metalFirewallImages,
-    metalFirewallSizes,
-    openStackFloatingPoolNames,
+    allLoadBalancerProviderNames,
+    allLoadBalancerClassNames,
+    partitionIDs,
+    firewallImages,
+    firewallSizes,
+    allFloatingPoolNames,
     accessRestrictionDefinitions,
     accessRestrictionNoItemsText,
     allMachineTypes,
@@ -1023,9 +988,10 @@ export function createShootContextComposable (options = {}) {
     defaultKubernetesVersion,
   } = useKubernetesVersions(cloudProfile)
 
-  const { useMetalFirewallNetworks } = useMetalConstraints(cloudProfile)
+  const { useZones } = useRegions(cloudProfile)
+  const { useFirewallNetworks } = useMetalConstraints(cloudProfile, useZones)
 
-  const metalFirewallNetworks = useMetalFirewallNetworks(providerInfrastructureConfigPartitionID)
+  const allFirewallNetworks = useFirewallNetworks(providerInfrastructureConfigPartitionID)
 
   /* watches */
   watch(isFailureToleranceTypeZoneSupported, value => {
@@ -1054,7 +1020,8 @@ export function createShootContextComposable (options = {}) {
   const machineType = computed(() => head(machineTypesForZone.value) || {})
   const volumeType = computed(() => head(volumeTypesForZone.value) || {})
   const minVolumeSize = useMinimumVolumeSize(machineType, volumeType)
-  const machineImage = useDefaultMachineImage(machineType, architecture)
+  const machineTypeArchitecture = computed(() => get(machineType.value, ['architecture']))
+  const machineImage = useDefaultMachineImage(machineTypeArchitecture)
 
   function generateWorker (availableZones) {
     const id = uuidv4()
@@ -1128,6 +1095,8 @@ export function createShootContextComposable (options = {}) {
     providerType,
     /* provider - controlPlaneConfig */
     providerControlPlaneConfigLoadBalancerProviderName,
+    providerControlPlaneConfigLoadBalancerClasses,
+    providerControlPlaneConfigLoadBalancerClassNames,
     providerControlPlaneConfigZone,
     /* provider - infrastructureConfig */
     providerInfrastructureConfigFirewallImage,
@@ -1138,11 +1107,6 @@ export function createShootContextComposable (options = {}) {
     initialProviderInfrastructureConfigNetworksZones,
     providerInfrastructureConfigPartitionID,
     providerInfrastructureConfigProjectID,
-    providerInfrastructureConfigParentReferenceName,
-    providerInfrastructureConfigParentReferenceNamespace,
-    providerInfrastructureConfigParentReferenceType,
-    providerInfrastructureConfigEnableEgress,
-    providerInfrastructureConfigNodeCIDR,
     /* provider - workers */
     providerWorkers,
     addProviderWorker,
@@ -1216,12 +1180,13 @@ export function createShootContextComposable (options = {}) {
     allPurposes,
     regionsWithSeed,
     regionsWithoutSeed,
-    openStackLoadBalancerProviderNames,
-    metalPartitionIDs,
-    metalFirewallImages,
-    metalFirewallSizes,
-    metalFirewallNetworks,
-    openStackFloatingPoolNames,
+    allLoadBalancerProviderNames,
+    allLoadBalancerClassNames,
+    partitionIDs,
+    firewallImages,
+    firewallSizes,
+    allFirewallNetworks,
+    allFloatingPoolNames,
     allMachineTypes,
     machineArchitectures,
     volumeTypes,

@@ -15,7 +15,10 @@ describe('composables', () => {
   describe('useSeedShootListNavigation', () => {
     it('should create an assigned-shoots route with only the seed filter', () => {
       expect(createSeedShootListRoute('infra1-seed')).toEqual({
-        name: 'AllClusters',
+        name: 'ShootList',
+        params: {
+          namespace: '_all',
+        },
         query: {
           q: 'seed:"infra1-seed"',
         },
@@ -31,7 +34,10 @@ describe('composables', () => {
       }
 
       expect(createSeedShootListRoute('infra1-seed', shootListFilters)).toEqual({
-        name: 'AllClusters',
+        name: 'ShootList',
+        params: {
+          namespace: '_all',
+        },
         query: {
           q: 'seed:"infra1-seed" health:unhealthy',
         },
@@ -55,8 +61,8 @@ describe('composables', () => {
       const router = createRouter({
         history: createMemoryHistory(),
         routes: [{
-          name: 'AllClusters',
-          path: '/namespace/_all/shoots',
+          name: 'ShootList',
+          path: '/namespace/:namespace/shoots',
           component: {},
         }],
       })

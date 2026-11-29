@@ -21,10 +21,7 @@ import {
   ref,
   toValue,
 } from 'vue'
-import {
-  useIntervalFn,
-  useNow,
-} from '@vueuse/core'
+import { useNow } from '@vueuse/core'
 
 import {
   getTimeStringFrom,
@@ -35,15 +32,15 @@ import {
 } from '@/utils'
 
 const clockSecondsAccuracy = useNow({
-  scheduler: callback => useIntervalFn(callback, 1000),
+  interval: 1000,
   controls: true,
 })
 const clockHalfAMinuteAccuracy = useNow({
-  scheduler: callback => useIntervalFn(callback, 30 * 1000),
+  interval: 30 * 1000,
   controls: true,
 })
 const clockHalfAnHourAccuracy = useNow({
-  scheduler: callback => useIntervalFn(callback, 30 * 60 * 1000),
+  interval: 30 * 60 * 1000,
   controls: true,
 })
 

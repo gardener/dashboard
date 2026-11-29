@@ -14,8 +14,8 @@ export default {
       accessKeyIdDetail,
     ],
     fields: [
-      { ...accessKeyIdField, aliases: ['ACCESS_KEY_ID'] },
-      { ...accessKeySecretField, aliases: ['ACCESS_KEY_SECRET'] },
+      accessKeyIdField,
+      accessKeySecretField,
     ],
     help: `
       <p>

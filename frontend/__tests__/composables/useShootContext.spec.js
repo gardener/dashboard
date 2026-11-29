@@ -87,26 +87,6 @@ describe('composables', () => {
       expect(createShootManifest('aws')).toMatchSnapshot()
     })
 
-    it('should select the only available infrastructure provider by default', () => {
-      const cloudProfileStore = useCloudProfileStore()
-      cloudProfileStore.setCloudProfiles(
-        cloneDeep(global.fixtures.cloudprofiles.filter(({ spec }) => spec.type === 'aws')),
-      )
-
-      shootContextStore.createShootManifest()
-
-      expect(shootContextStore.providerType).toBe('aws')
-    })
-
-    it('should create a clean draft without provider defaults when no infrastructure provider is available', () => {
-      const cloudProfileStore = useCloudProfileStore()
-      cloudProfileStore.setCloudProfiles([])
-
-      expect(() => shootContextStore.createShootManifest()).not.toThrow()
-      expect(shootContextStore.providerType).toBeUndefined()
-      expect(shootContextStore.isShootDirty).toBe(false)
-    })
-
     it('should omit spec.addons if no addon is enabled', () => {
       createShootManifest('aws')
 
@@ -173,61 +153,8 @@ describe('composables', () => {
       expect(createShootManifest('openstack')).toMatchSnapshot()
     })
 
-    it('should write a GDCH infrastructure node CIDR to both fields without reverse synchronization', () => {
-      shootContextStore.setShootManifest({
-        metadata: {
-          creationTimestamp: '2026-08-25T12:00:00Z',
-        },
-        spec: {
-          networking: {
-            nodes: '10.250.0.0/16',
-          },
-          provider: {
-            type: 'gdch',
-            infrastructureConfig: {
-              networks: {
-                nodeCIDR: '10.250.0.0/16',
-              },
-            },
-            workers: [{
-              name: 'worker-a',
-              minimum: 1,
-              maximum: 2,
-            }],
-          },
-        },
-      })
-
-      shootContextStore.networkingNodes = '10.1.0.0/18'
-      expect(shootContextStore.providerInfrastructureConfigNodeCIDR).toBe('10.250.0.0/16')
-
-      shootContextStore.providerInfrastructureConfigNodeCIDR = '10.2.0.0/18'
-      expect(shootContextStore.networkingNodes).toBe('10.2.0.0/18')
-    })
-
     it('should create a default "ironcore" shoot manifest', async () => {
       expect(createShootManifest('ironcore')).toMatchSnapshot()
-    })
-
-    it('should create a default manifest for an unregistered CloudProfile provider', () => {
-      const cloudProfileStore = useCloudProfileStore()
-      const cloudProfile = cloneDeep(global.fixtures.cloudprofiles[0])
-      cloudProfile.metadata.name = 'unregistered'
-      cloudProfile.spec.type = 'unregistered'
-      cloudProfileStore.setCloudProfiles([
-        ...cloneDeep(global.fixtures.cloudprofiles),
-        cloudProfile,
-      ])
-
-      const shootManifest = createShootManifest('unregistered')
-
-      expect(shootManifest.spec.provider.type).toBe('unregistered')
-      expect(shootManifest.spec.provider.infrastructureConfig).toBeUndefined()
-      expect(shootManifest.spec.provider.controlPlaneConfig).toBeUndefined()
-      expect(shootManifest.spec.networking.nodes).toBe(shootContextStore.defaultNodesCIDR)
-      expect(shootContextStore.isZonedCluster).toBe(true)
-      expect(shootContextStore.providerInfrastructureConfigNetworksZones).toBeUndefined()
-      expect(shootContextStore.providerControlPlaneConfigZone).toBeUndefined()
     })
 
     it('should not mutate high availability state when reading or disabling it', () => {

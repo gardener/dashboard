@@ -109,12 +109,8 @@ export function useShootSpec (shootItem, options = {}) {
     return !!shootWorkerGroups.value.length
   })
 
-  const isSelfHostedShoot = computed(() => {
-    return shootWorkerGroups.value.some(w => w.controlPlane != null)
-  })
-
   const sshAccessEnabled = computed(() => {
-    return get(shootSpec.value, ['provider', 'workersSettings', 'sshAccess', 'enabled'], true)
+    return get(shootSpec.value, ['provider', 'workersSettings', 'sshAccess', 'enabled'], false)
   })
 
   const shootAddons = computed(() => {
@@ -129,30 +125,15 @@ export function useShootSpec (shootItem, options = {}) {
     return compact(uniq(flatMap(get(shootSpec.value, ['provider', 'workers']), 'zones')))
   })
 
-  const podsCidrSpec = computed(() => {
+  const podsCidr = computed(() => {
     return get(shootSpec.value, ['networking', 'pods'])
   })
 
-  const nodesCidrSpec = computed(() => {
+  const nodesCidr = computed(() => {
     return get(shootSpec.value, ['networking', 'nodes'])
   })
 
-  const ipFamilies = computed(() => {
-    return get(shootSpec.value, ['networking', 'ipFamilies'])
-  })
-
-  const hasIpv4 = computed(() => {
-    return ipFamilies?.value?.includes('IPv4')
-  })
-
-  const nodeCIDRMaskSize = computed(() => {
-    return get(shootSpec.value, ['kubernetes', 'kubeControllerManager', 'nodeCIDRMaskSize'])
-  })
-  const nodeCIDRMaskSizeIPv6 = computed(() => {
-    return get(shootSpec.value, ['kubernetes', 'kubeControllerManager', 'nodeCIDRMaskSizeIPv6'])
-  })
-
-  const servicesCidrSpec = computed(() => {
+  const servicesCidr = computed(() => {
     return get(shootSpec.value, ['networking', 'services'])
   })
 
@@ -211,18 +192,13 @@ export function useShootSpec (shootItem, options = {}) {
     shootProviderType,
     shootWorkerGroups,
     hasShootWorkerGroups,
-    isSelfHostedShoot,
     sshAccessEnabled,
     shootAddons,
     shootRegion,
     shootZones,
-    podsCidrSpec,
-    nodesCidrSpec,
-    ipFamilies,
-    hasIpv4,
-    nodeCIDRMaskSize,
-    nodeCIDRMaskSizeIPv6,
-    servicesCidrSpec,
+    podsCidr,
+    nodesCidr,
+    servicesCidr,
     shootDomain,
     isCustomShootDomain,
     shootDnsPrimaryProvider,

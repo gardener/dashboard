@@ -142,13 +142,13 @@ ClusterScoped.Observable = superclass => class extends superclass {
     return this[http.stream](url, { method, searchParams, signal })
   }
 
-  informer (query, reflectorOptions) {
+  informer (options) {
     // create ListWatcher
     const listFunc = options => this.list(options)
     const watchFunc = options => this.watchList(options)
-    const listWatcher = new ListWatcher(listFunc, watchFunc, this.constructor, query)
+    const listWatcher = new ListWatcher(listFunc, watchFunc, this.constructor, options)
     // create informer
-    return Informer.create(listWatcher, reflectorOptions)
+    return Informer.create(listWatcher)
   }
 }
 
@@ -190,23 +190,23 @@ NamespaceScoped.Observable = superclass => class extends superclass {
     return this[http.stream](url, { method, searchParams, signal })
   }
 
-  informer (namespace, query, reflectorOptions) {
+  informer (namespace, options) {
     assertNamespace(namespace)
     // create ListWatcher
     const listFunc = options => this.list(namespace, options)
     const watchFunc = options => this.watchList(namespace, options)
-    const listWatcher = new ListWatcher(listFunc, watchFunc, this.constructor, query)
+    const listWatcher = new ListWatcher(listFunc, watchFunc, this.constructor, options)
     // create informer
-    return Informer.create(listWatcher, reflectorOptions)
+    return Informer.create(listWatcher)
   }
 
-  informerAllNamespaces (query, reflectorOptions) {
+  informerAllNamespaces (options) {
     // create ListWatcher
     const listFunc = options => this.listAllNamespaces(options)
     const watchFunc = options => this.watchListAllNamespaces(options)
-    const listWatcher = new ListWatcher(listFunc, watchFunc, this.constructor, query)
+    const listWatcher = new ListWatcher(listFunc, watchFunc, this.constructor, options)
     // create informer
-    return Informer.create(listWatcher, reflectorOptions)
+    return Informer.create(listWatcher)
   }
 }
 
@@ -498,10 +498,8 @@ const allowedSearchParamsMap = new Map(Object.entries({
     'fieldSelector',
     'labelSelector',
     'resourceVersion',
-    'resourceVersionMatch',
     'timeoutSeconds',
     'includeUninitialized',
-    'sendInitialEvents',
     'allowWatchBookmarks',
     'pretty',
   ],
