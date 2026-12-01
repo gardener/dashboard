@@ -4,7 +4,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-import { nextTick } from 'vue'
+import {
+  nextTick,
+  reactive,
+} from 'vue'
 import { shallowMount } from '@vue/test-utils'
 
 import GAwsWorkerVolumeIops from '@/providers/infra/aws/GAwsWorkerVolumeIops.vue'
@@ -28,17 +31,18 @@ function mountComponent (worker) {
 
 describe('GAwsWorkerVolumeIops', () => {
   it('renders IOPS and touches the worker form validation on input', async () => {
-    const worker = {
+    const worker = reactive({
       volume: {
         type: 'io1',
       },
-    }
+    })
     const wrapper = mountComponent(worker)
 
     expect(wrapper.find('[data-label="IOPS"]').exists()).toBe(true)
+    const { $touch } = wrapper.props('iopsValidation')
+    $touch.mockClear()
     wrapper.vm.onInputIops('99')
-    await nextTick()
-    expect(wrapper.props('iopsValidation').$touch).toHaveBeenCalled()
+    expect($touch).toHaveBeenCalled()
 
     wrapper.vm.onInputIops('300')
     await nextTick()
@@ -65,7 +69,7 @@ describe('GAwsWorkerVolumeIops', () => {
     ['io1', 'io2', true],
     ['io2', 'gp2', false],
   ])('removes configured IOPS when switching from %s to %s', async (previousVolumeType, volumeType, iopsFieldVisible) => {
-    const worker = {
+    const worker = reactive({
       volume: {
         type: previousVolumeType,
       },
@@ -76,12 +80,12 @@ describe('GAwsWorkerVolumeIops', () => {
           iops: 6000,
         },
       },
-    }
+    })
     const wrapper = mountComponent(worker)
 
     expect(wrapper.vm.workerIops).toBe(6000)
 
-    wrapper.vm.worker.volume.type = volumeType
+    worker.volume.type = volumeType
     await nextTick()
     expect(worker).not.toHaveProperty('providerConfig')
     expect(wrapper.vm.workerIops).toBeUndefined()
@@ -91,14 +95,14 @@ describe('GAwsWorkerVolumeIops', () => {
   })
 
   it('keeps the configured IOPS when the component receives a different worker', async () => {
-    const wrapper = mountComponent({
+    const wrapper = mountComponent(reactive({
       volume: { type: 'io2' },
       providerConfig: { volume: { iops: 500 } },
-    })
-    const worker = {
+    }))
+    const worker = reactive({
       volume: { type: 'gp3' },
       providerConfig: { volume: { iops: 6000 } },
-    }
+    })
 
     await wrapper.setProps({ worker })
 
@@ -109,7 +113,7 @@ describe('GAwsWorkerVolumeIops', () => {
   })
 
   it('preserves unrelated worker provider configuration when removing IOPS', async () => {
-    const worker = {
+    const worker = reactive({
       volume: {
         type: 'io2',
       },
@@ -122,10 +126,10 @@ describe('GAwsWorkerVolumeIops', () => {
         },
         dataVolumes: [{ name: 'data' }],
       },
-    }
+    })
     const wrapper = mountComponent(worker)
 
-    wrapper.vm.worker.volume.type = 'gp3'
+    worker.volume.type = 'gp3'
     await nextTick()
 
     expect(worker.providerConfig).toEqual({
@@ -142,7 +146,7 @@ describe('GAwsWorkerVolumeIops', () => {
   })
 
   it('removes an empty worker provider configuration without type metadata', async () => {
-    const worker = {
+    const worker = reactive({
       volume: {
         type: 'io2',
       },
@@ -151,10 +155,10 @@ describe('GAwsWorkerVolumeIops', () => {
           iops: 500,
         },
       },
-    }
+    })
     const wrapper = mountComponent(worker)
 
-    wrapper.vm.worker.volume.type = 'gp2'
+    worker.volume.type = 'gp2'
     await nextTick()
 
     expect(worker).not.toHaveProperty('providerConfig')

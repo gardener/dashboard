@@ -32,10 +32,6 @@ import omit from 'lodash/omit'
 import set from 'lodash/set'
 import unset from 'lodash/unset'
 
-function requiresIops (volumeType) {
-  return volumeType === 'io1' || volumeType === 'io2'
-}
-
 export default {
   props: {
     worker: {
