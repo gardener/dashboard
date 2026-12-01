@@ -28,6 +28,7 @@ import { createWorkerConfig } from '@/providers/infra/aws/shoot'
 import { getErrorMessages } from '@/utils'
 
 import isEmpty from 'lodash/isEmpty'
+import omit from 'lodash/omit'
 import set from 'lodash/set'
 import unset from 'lodash/unset'
 
@@ -62,11 +63,16 @@ export default {
       },
       immediate: true,
     },
-    'worker.volume.type' (volumeType) {
-      if (!requiresIops(volumeType)) {
-        this.unsetWorkerConfig()
-      }
-    },
+  },
+  created () {
+    this.$watch(
+      () => [this.worker, this.worker.volume?.type],
+      ([worker, volumeType], [previousWorker, previousVolumeType]) => {
+        if (worker === previousWorker && volumeType !== previousVolumeType) {
+          this.unsetWorkerConfig()
+        }
+      },
+    )
   },
   methods: {
     onInputIops (value) {
@@ -87,7 +93,7 @@ export default {
       if (isEmpty(this.worker.providerConfig?.volume)) {
         unset(this.worker, ['providerConfig', 'volume'])
       }
-      if (isEmpty(this.worker.providerConfig)) {
+      if (isEmpty(omit(this.worker.providerConfig, ['apiVersion', 'kind']))) {
         unset(this.worker, ['providerConfig'])
       }
       this.workerIops = undefined
