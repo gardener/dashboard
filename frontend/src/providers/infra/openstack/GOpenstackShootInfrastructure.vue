@@ -44,12 +44,14 @@ SPDX-License-Identifier: Apache-2.0
 </template>
 
 <script>
-import { computed } from 'vue'
+import {
+  computed,
+  toRef,
+} from 'vue'
 
 import { useCloudProfileStore } from '@/store/cloudProfile'
 
 import { useShootItem } from '@/composables/useShootItem'
-import { useCloudProviderBinding } from '@/composables/credential/useCloudProviderBinding'
 
 import { useOpenStackConstraints } from '@/providers/infra/openstack/cloudProfile'
 import {
@@ -63,16 +65,20 @@ import head from 'lodash/head'
 import map from 'lodash/map'
 
 export default {
-  setup () {
+  props: {
+    credential: {
+      type: Object,
+    },
+  },
+  setup (props) {
     const cloudProfileStore = useCloudProfileStore()
     const {
       shootItem,
       shootCloudProfileRef,
       shootRegion,
-      shootCloudProviderBinding,
     } = useShootItem()
 
-    const { credential } = useCloudProviderBinding(shootCloudProviderBinding)
+    const credential = toRef(props, 'credential')
     const cloudProfile = computed(() => cloudProfileStore.cloudProfileByRef(shootCloudProfileRef.value))
     const { useOpenStackFloatingPools } = useOpenStackConstraints(cloudProfile)
     const availableFloatingPools = useOpenStackFloatingPools(shootRegion, credential)

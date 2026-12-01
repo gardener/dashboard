@@ -19,13 +19,14 @@ import { createVuetify } from 'vuetify'
 import { useCloudProfileStore } from '@/store/cloudProfile'
 
 import GOpenstackShootInfrastructure from '@/providers/infra/openstack/GOpenstackShootInfrastructure.vue'
+import { encodeBase64 } from '@/utils'
 
 describe('GOpenstackShootInfrastructure', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
   })
 
-  it('derives load balancer classes from the matching floating pool and honors Shoot overrides', async () => {
+  it('derives load balancer classes from the credential domain and honors Shoot overrides', async () => {
     const cloudProfileStore = useCloudProfileStore()
     cloudProfileStore.setCloudProfiles([{
       metadata: {
@@ -42,6 +43,11 @@ describe('GOpenstackShootInfrastructure', () => {
                 { name: 'class-a' },
                 { name: 'class-b', purpose: 'default' },
               ],
+            }, {
+              name: 'FloatingIP-*',
+              region: 'region-1',
+              domain: 'domain-a',
+              loadBalancerClasses: [{ name: 'domain-class' }],
             }],
           },
         },
@@ -67,7 +73,6 @@ describe('GOpenstackShootInfrastructure', () => {
       shootItem,
       shootCloudProfileRef: computed(() => shootItem.value.spec.cloudProfile),
       shootRegion: computed(() => shootItem.value.spec.region),
-      shootCloudProviderBinding: ref(),
     }
     const wrapper = shallowMount(GOpenstackShootInfrastructure, {
       global: {
@@ -100,6 +105,13 @@ describe('GOpenstackShootInfrastructure', () => {
     expect(wrapper.vm.defaultLoadbalancerClass).toBe('class-b')
     expect(wrapper.text()).toContain('class-a')
     expect(wrapper.text()).toContain('class-b')
+
+    await wrapper.setProps({
+      credential: { data: { domainName: encodeBase64('domain-a') } },
+    })
+
+    expect(wrapper.vm.shootLoadbalancerClasses).toEqual([{ name: 'domain-class' }])
+    expect(wrapper.text()).toContain('domain-class')
 
     shootItem.value.spec.provider.controlPlaneConfig.loadBalancerClasses = [
       { name: 'shoot-default' },
