@@ -32,7 +32,6 @@ import { useShootAccessRestrictions } from '@/composables/useShootAccessRestrict
 import { useKubernetesVersions } from '@/composables/useCloudProfile/useKubernetesVersions.js'
 import { useMachineTypes } from '@/composables/useCloudProfile/useMachineTypes.js'
 import { useMachineImages } from '@/composables/useCloudProfile/useMachineImages.js'
-import { useRegions } from '@/composables/useCloudProfile/useRegions.js'
 import { useVolumeTypes } from '@/composables/useCloudProfile/useVolumeTypes.js'
 
 import {
@@ -855,7 +854,6 @@ export function createShootContextComposable (options = {}) {
     defaultKubernetesVersion,
   } = useKubernetesVersions(cloudProfile)
 
-  const { useZones } = useRegions(cloudProfile)
   const providerInfrastructureContexts = createInfrastructureDetailsContexts({
     manifest,
     region,
@@ -863,7 +861,6 @@ export function createShootContextComposable (options = {}) {
     cloudProfile,
     infrastructureBinding,
     configStore,
-    useZones,
   })
   const providerInfrastructureContext = computed(() => {
     return providerInfrastructureContexts.get(providerType.value)

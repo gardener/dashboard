@@ -6,8 +6,6 @@
 
 import { ref } from 'vue'
 
-import { useRegions } from '@/composables/useCloudProfile/useRegions'
-
 import { createMetalInfrastructureDetailsContext } from '@/providers/infra/metal/useShootInfrastructureDetails'
 
 describe('Metal Shoot infrastructure details', () => {
@@ -50,12 +48,10 @@ describe('Metal Shoot infrastructure details', () => {
         },
       },
     })
-    const { useZones } = useRegions(cloudProfile)
     const context = createMetalInfrastructureDetailsContext({
       manifest,
       region,
       cloudProfile,
-      useZones,
     })
 
     context.resetRegionDependentValues()

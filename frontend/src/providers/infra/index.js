@@ -30,6 +30,7 @@ import { createOpenstackInfrastructureDetailsContext } from './openstack/useShoo
  * @property {Function} [createZoneNetworks] - Creates provider-specific network configuration for each zone.
  * @property {Function} [resolveControlPlaneZone] - Resolves a provider-specific control-plane zone.
  * @property {Function} [createWorkerConfig] - Creates provider-specific worker configuration.
+ * @property {Function} [createInfrastructureDetailsContext] - Creates provider-owned state for the infrastructure details of the Shoot editor.
  */
 
 // Provider shoot modules define extension hooks. Keep implementation helpers

@@ -57,42 +57,58 @@ describe('GAwsWorkerVolumeIops', () => {
     expect(wrapper.vm.v$.workerIops.minValue.$invalid).toBe(false)
 
     wrapper.vm.onInputIops('')
-    expect(worker.providerConfig).toEqual({
-      apiVersion: 'aws.provider.extensions.gardener.cloud/v1alpha1',
-      kind: 'WorkerConfig',
-    })
+    expect(worker).not.toHaveProperty('providerConfig')
 
     wrapper.unmount()
   })
 
   it.each([
-    ['gp2', false],
-    ['gp3', true],
-  ])('removes configured IOPS when switching to the non-required %s volume type', async (volumeType, iopsFieldVisible) => {
+    ['io1', 'gp3', true],
+    ['gp3', 'io1', true],
+    ['io2', 'gp3', true],
+    ['gp3', 'io2', true],
+    ['io1', 'io2', true],
+    ['io2', 'gp2', false],
+  ])('removes configured IOPS when switching from %s to %s', async (previousVolumeType, volumeType, iopsFieldVisible) => {
     const worker = {
       volume: {
-        type: 'io2',
+        type: previousVolumeType,
       },
       providerConfig: {
         apiVersion: 'aws.provider.extensions.gardener.cloud/v1alpha1',
         kind: 'WorkerConfig',
         volume: {
-          iops: 500,
+          iops: 6000,
         },
       },
     }
     const wrapper = mountComponent(worker)
 
-    expect(wrapper.vm.workerIops).toBe(500)
+    expect(wrapper.vm.workerIops).toBe(6000)
 
     wrapper.vm.worker.volume.type = volumeType
     await nextTick()
-    expect(worker.providerConfig).toEqual({
-      apiVersion: 'aws.provider.extensions.gardener.cloud/v1alpha1',
-      kind: 'WorkerConfig',
-    })
+    expect(worker).not.toHaveProperty('providerConfig')
     expect(wrapper.vm.workerIops).toBeUndefined()
     expect(wrapper.find('[data-label="IOPS"]').exists()).toBe(iopsFieldVisible)
+
+    wrapper.unmount()
+  })
+
+  it('keeps the configured IOPS when the component receives a different worker', async () => {
+    const wrapper = mountComponent({
+      volume: { type: 'io2' },
+      providerConfig: { volume: { iops: 500 } },
+    })
+    const worker = {
+      volume: { type: 'gp3' },
+      providerConfig: { volume: { iops: 6000 } },
+    }
+
+    await wrapper.setProps({ worker })
+
+    expect(worker.providerConfig.volume.iops).toBe(6000)
+    expect(wrapper.vm.workerIops).toBe(6000)
 
     wrapper.unmount()
   })
@@ -130,7 +146,7 @@ describe('GAwsWorkerVolumeIops', () => {
     wrapper.unmount()
   })
 
-  it('removes an otherwise empty worker provider configuration after removing IOPS', async () => {
+  it('removes an empty worker provider configuration without type metadata', async () => {
     const worker = {
       volume: {
         type: 'io2',
