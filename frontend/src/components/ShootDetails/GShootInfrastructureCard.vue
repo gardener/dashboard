@@ -248,6 +248,7 @@ SPDX-License-Identifier: Apache-2.0
       <component
         :is="shootInfrastructureCardComponent"
         v-if="shootInfrastructureCardComponent"
+        :credential="credential"
       />
     </g-list>
   </v-card>
