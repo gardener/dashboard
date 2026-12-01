@@ -257,7 +257,7 @@ async function save () {
   saving.value = true
   error.value = ''
   try {
-    const result = await store.saveAnnouncement({ ...draft.value })
+    const result = await store.saveAnnouncement(draft.value)
     if (active) {
       emit('published', !!result.message)
       visible.value = false

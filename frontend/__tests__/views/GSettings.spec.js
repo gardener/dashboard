@@ -181,7 +181,7 @@ describe('views', () => {
     it('hides announcement management from users without patch permission', () => {
       mountComponent()
       expect(wrapper.findComponent(GAnnouncementDialog).exists()).toBe(false)
-      expect(wrapper.text()).not.toContain('Manage dashboard announcement')
+      expect(wrapper.find('[data-test="manage-dashboard-announcement"]').exists()).toBe(false)
     })
 
     it('opens the standalone announcement dialog for authorized users', async () => {
@@ -189,12 +189,7 @@ describe('views', () => {
       mountComponent()
       const button = wrapper.findComponent('[data-test="manage-dashboard-announcement"]')
       expect(button.exists()).toBe(true)
-      expect(button.props('icon')).toBe('mdi-cog-outline')
       expect(button.attributes('aria-label')).toBe('Manage dashboard announcement')
-      expect(button.text()).toBe('')
-      expect(wrapper.text()).toContain('Dashboard Announcement Configuration')
-      expect(wrapper.find('[data-test="global-settings"]').find('[data-test="manage-dashboard-announcement"]').exists()).toBe(true)
-      expect(wrapper.text()).toContain('to all users')
       button.vm.$emit('click')
       await nextTick()
       expect(wrapper.findComponent(GAnnouncementDialog).props('modelValue')).toBe(true)

@@ -164,6 +164,7 @@ export const useConfigStore = defineStore('config', () => {
   const state = ref(null)
   const announcement = ref(null)
   let announcementRevision = 0
+  let announcementGeneration = 0
   let pendingAnnouncementRead
   let pendingAnnouncementSave
 
@@ -412,22 +413,6 @@ export const useConfigStore = defineStore('config', () => {
     return [{ ...announcement.value, id: 'dashboard' }]
   })
 
-  const alertBannerMessage = computed(() => {
-    return announcement.value?.messageHtml
-  })
-
-  const alertBannerType = computed(() => {
-    return announcement.value?.type ?? 'info'
-  })
-
-  const alertBannerIdentifier = computed(() => {
-    const identifier = announcement.value?.identifier
-    if (identifier) {
-      return `announcement.${identifier}`
-    }
-    return undefined
-  })
-
   const costObjectsSettings = computed(() => {
     const costObjects = state.value?.costObjects
     if (!costObjects) {
@@ -483,7 +468,15 @@ export const useConfigStore = defineStore('config', () => {
     // Notifications arriving during a request must trigger a fresh read afterward.
     const pending = pendingAnnouncementSave || (refresh && pendingAnnouncementRead)
     if (pending) {
-      return pending.then(() => fetchAnnouncement(), () => fetchAnnouncement())
+      const generation = announcementGeneration
+      const refreshAfterPending = () => {
+        // Reset invalidates queued notifications as well as in-flight requests.
+        if (generation !== announcementGeneration) {
+          return
+        }
+        return fetchAnnouncement()
+      }
+      return pending.then(refreshAfterPending, refreshAfterPending)
     }
     if (pendingAnnouncementRead) {
       return pendingAnnouncementRead
@@ -524,6 +517,7 @@ export const useConfigStore = defineStore('config', () => {
     state.value = null
     announcement.value = null
     ++announcementRevision
+    ++announcementGeneration
     pendingAnnouncementRead = undefined
     pendingAnnouncementSave = undefined
   }
@@ -686,9 +680,6 @@ export const useConfigStore = defineStore('config', () => {
     isShootForceDeletionEnabled,
     isOidcObservabilityUrlsEnabled,
     throttleDelayPerCluster,
-    alertBannerMessage,
-    alertBannerType,
-    alertBannerIdentifier,
     costObjectsSettings,
     sortedDnsProviderTypeList,
     unreachableSeeds,

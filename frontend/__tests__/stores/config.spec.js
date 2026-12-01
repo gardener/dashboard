@@ -30,17 +30,11 @@ describe('stores', () => {
 
     it('ignores the legacy alert and has no generated identifier', async () => {
       store.setConfiguration({ alert: { message: 'Legacy alert', identifier: 'legacy' } })
-      expect(store.alertBannerMessage).toBeUndefined()
+      expect(store.announcements).toEqual([])
       get.mockResolvedValue({ data: { messageHtml: '<p>Notice</p>', type: 'info', identifier: '' } })
       await store.fetchAnnouncement()
-      expect(store.alertBannerMessage).toBe('<p>Notice</p>')
-      expect(store.alertBannerIdentifier).toBeUndefined()
-    })
-
-    it('prefixes dismissal identifiers without changing persisted content', async () => {
-      get.mockResolvedValue({ data: { messageHtml: '<p>Notice</p>', identifier: 'notice-v1' } })
-      await store.fetchAnnouncement()
-      expect(store.alertBannerIdentifier).toBe('announcement.notice-v1')
+      expect(store.announcements[0].messageHtml).toBe('<p>Notice</p>')
+      expect(store.announcements[0].identifier).toBe('')
     })
 
     it('adapts the singleton API to a collection with an identity independent of dismissal identifiers', async () => {
@@ -68,8 +62,8 @@ describe('stores', () => {
       post.mockResolvedValue({ data: { messageHtml: '<p>Saved</p>', type: 'warning', identifier: 'v1' } })
       await store.saveAnnouncement({ message: 'Saved' })
       expect(post).toHaveBeenCalledWith({ message: 'Saved' })
-      expect(store.alertBannerMessage).toBe('<p>Saved</p>')
-      expect(store.alertBannerType).toBe('warning')
+      expect(store.announcements[0].messageHtml).toBe('<p>Saved</p>')
+      expect(store.announcements[0].type).toBe('warning')
     })
 
     it('ignores an older pending read after a save', async () => {
@@ -82,7 +76,7 @@ describe('stores', () => {
       await store.saveAnnouncement({ message: 'Saved' })
       resolveRead({ data: { messageHtml: '<p>Old</p>' } })
       await pending
-      expect(store.alertBannerMessage).toBe('<p>Saved</p>')
+      expect(store.announcements[0].messageHtml).toBe('<p>Saved</p>')
     })
 
     it('refreshes socket updates after a pending save instead of overwriting newer content', async () => {
@@ -96,7 +90,7 @@ describe('stores', () => {
       expect(get).not.toHaveBeenCalled()
       resolveSave({ data: { messageHtml: '<p>Saved</p>' } })
       await Promise.all([saving, refresh])
-      expect(store.alertBannerMessage).toBe('<p>Newer update</p>')
+      expect(store.announcements[0].messageHtml).toBe('<p>Newer update</p>')
     })
 
     it('does not lose a notification arriving during an older read', async () => {
@@ -109,7 +103,7 @@ describe('stores', () => {
       resolveRead({ data: { messageHtml: '<p>Older</p>' } })
       await Promise.all([reading, notification])
       expect(get).toHaveBeenCalledTimes(2)
-      expect(store.alertBannerMessage).toBe('<p>Latest</p>')
+      expect(store.announcements[0].messageHtml).toBe('<p>Latest</p>')
     })
 
     it('refreshes after a failed save when a notification was queued', async () => {
@@ -123,19 +117,21 @@ describe('stores', () => {
       rejectSave(new Error('Conflict'))
       await expect(saving).rejects.toThrow('Conflict')
       await refresh
-      expect(store.alertBannerMessage).toBe('<p>Concurrent update</p>')
+      expect(store.announcements[0].messageHtml).toBe('<p>Concurrent update</p>')
     })
 
-    it('resets published state and invalidates pending requests', async () => {
+    it('resets published state and invalidates pending requests and queued notifications', async () => {
       let resolveRead
       get.mockReturnValue(new Promise(resolve => {
         resolveRead = resolve
       }))
       const pending = store.fetchAnnouncement()
+      const notification = store.fetchAnnouncement(true)
       await store.$reset()
       resolveRead({ data: { messageHtml: '<p>Old</p>' } })
-      await pending
-      expect(store.alertBannerMessage).toBeUndefined()
+      await Promise.all([pending, notification])
+      expect(get).toHaveBeenCalledTimes(1)
+      expect(store.announcements).toEqual([])
     })
   })
 

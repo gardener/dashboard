@@ -60,7 +60,7 @@ describe('routes/announcement', () => {
   })
 
   it.each(['delete', 'put', 'patch'])('does not expose %s', async method => {
-    const res = await request(app)[method]('/api/announcement').expect(404)
+    const res = await request(app)[method]('/api/announcement')
     expect(res.status).toBe(404)
   })
 })

@@ -124,12 +124,12 @@ export function createSocket (state, context) {
     refreshAnnouncement()
   })
 
-  const refreshAnnouncement = (refresh = false) => {
-    configStore.fetchAnnouncement(refresh).catch(err => {
+  const refreshAnnouncement = () => {
+    configStore.fetchAnnouncement(true).catch(err => {
       logger.error('Failed to load dashboard announcement: %s', err.message)
     })
   }
-  socket.on('announcement', () => refreshAnnouncement(true))
+  socket.on('announcement', refreshAnnouncement)
 
   socket.on('disconnect', async reason => {
     const isSessionExpired = await authnStore.isExpired()

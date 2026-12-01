@@ -12,21 +12,19 @@ const { default: { ConfigMap } } = await import('../lib/resources/Core.js')
 describe('kube-client', () => {
   describe('resources', () => {
     describe('core/configmaps', () => {
-      let configMap
+      it('supports namespaced informers and merge patches for core v1 ConfigMaps', async () => {
+        const configMap = new ConfigMap({ url: 'http://example.org' })
+        mockClient.request.mockImplementation((url, options) => [url, options])
 
-      beforeEach(() => {
-        configMap = new ConfigMap({ url: 'http://example.org' })
-        mockClient.request.mockImplementation((...args) => args)
-      })
+        expect(ConfigMap.group).toBe('')
+        expect(ConfigMap.version).toBe('v1')
+        expect(ConfigMap.names.kind).toBe('ConfigMap')
 
-      it('creates a namespaced informer without making a request', () => {
         const informer = configMap.informer('garden', { fieldSelector: 'metadata.name=dashboard-announcements' })
         expect(informer.store).toBeDefined()
         expect(typeof informer.run).toBe('function')
         expect(mockClient.request).not.toHaveBeenCalled()
-      })
 
-      it('merge patches the announcement data with a resource-version precondition', async () => {
         const body = { metadata: { resourceVersion: '1' }, data: { message: 'Notice' } }
         const args = await configMap.mergePatch('garden', 'dashboard-announcements', body)
         expect(args[0]).toBe('namespaces/garden/configmaps/dashboard-announcements')

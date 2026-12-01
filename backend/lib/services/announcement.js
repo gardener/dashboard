@@ -23,7 +23,8 @@ function validate (body) {
     throw new BadRequest('Announcement must be an object')
   }
   for (const [key, value] of Object.entries(body)) {
-    if (![...fields, 'resourceVersion'].includes(key) || typeof value !== 'string') {
+    const knownField = fields.includes(key) || key === 'resourceVersion'
+    if (!knownField || typeof value !== 'string') {
       throw new BadRequest(`Invalid announcement field: ${key}`)
     }
     if (key !== 'message' && value.length > 256) {
@@ -35,18 +36,20 @@ function validate (body) {
   }
 }
 
-function content (configMap) {
+function getAnnouncementContent (configMap) {
   const { message = '', type = 'info', identifier = '' } = configMap?.data ?? {}
   const result = { message, type, identifier }
   validate(result)
   return result
 }
 
-async function response (configMap) {
-  const announcement = content(configMap)
+async function toAnnouncementResponse (configMap) {
+  const { message, type, identifier } = getAnnouncementContent(configMap)
   return {
-    ...announcement,
-    messageHtml: await renderMessage(announcement.message),
+    message,
+    type,
+    identifier,
+    messageHtml: await renderMessage(message),
     resourceVersion: configMap?.metadata?.resourceVersion,
   }
 }
@@ -60,7 +63,7 @@ function renderMessage (message) {
 
 // Announcements are intentionally public to all authenticated dashboard users.
 export function read () {
-  return response(cache.getAnnouncementConfigMap())
+  return toAnnouncementResponse(cache.getAnnouncementConfigMap())
 }
 
 export async function preview (body) {
@@ -75,7 +78,7 @@ export async function patch ({ user, body }) {
   }
   // Backend credentials own storage access; user credentials only authorize edits.
   const current = await dashboardClient.core.configmaps.get(namespace, name)
-  const previous = content(current)
+  const previous = getAnnouncementContent(current)
   const next = { ...previous }
   for (const field of fields) {
     if (Object.hasOwn(body, field)) {
@@ -83,7 +86,7 @@ export async function patch ({ user, body }) {
     }
   }
   if (fields.every(field => next[field] === previous[field])) { // eslint-disable-line security/detect-object-injection -- fixed allowlist
-    return response(current)
+    return toAnnouncementResponse(current)
   }
   if (body.resourceVersion !== undefined && body.resourceVersion !== current.metadata.resourceVersion) {
     throw new Conflict('The announcement changed. Reload it before saving again.')
@@ -92,5 +95,5 @@ export async function patch ({ user, body }) {
     metadata: { resourceVersion: current.metadata.resourceVersion },
     data: next,
   })
-  return response(updated)
+  return toAnnouncementResponse(updated)
 }

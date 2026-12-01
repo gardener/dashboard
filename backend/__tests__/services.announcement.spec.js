@@ -34,11 +34,8 @@ describe('services/announcement', () => {
     vi.spyOn(cache, 'getAnnouncementConfigMap').mockImplementation(() => current)
     allowed = vi.spyOn(authorization, 'canPatchAnnouncement').mockResolvedValue(true)
     mergePatch = vi.spyOn(dashboardClient.core.configmaps, 'mergePatch').mockImplementation(async (namespace, name, body) => {
-      current = {
-        ...current,
-        metadata: { ...current.metadata, resourceVersion: '2' },
-        data: { ...current.data, ...body.data },
-      }
+      current.metadata.resourceVersion = '2'
+      Object.assign(current.data, body.data)
       return current
     })
     user = { client: { core: { configmaps: { mergePatch: vi.fn() } } } }

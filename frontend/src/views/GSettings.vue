@@ -14,10 +14,7 @@ SPDX-License-Identifier: Apache-2.0
         cols="12"
         md="6"
       >
-        <v-card
-          class="mt-4"
-          data-test="global-settings"
-        >
+        <v-card class="mt-4">
           <g-toolbar title="Global" />
           <g-list>
             <g-list-item>

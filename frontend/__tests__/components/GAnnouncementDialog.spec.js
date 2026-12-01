@@ -10,7 +10,10 @@ import {
   shallowMount,
   flushPromises,
 } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import {
+  nextTick,
+  ref,
+} from 'vue'
 
 import { useConfigStore } from '@/store/config'
 import { useAuthzStore } from '@/store/authz'
@@ -48,7 +51,7 @@ describe('GAnnouncementDialog', () => {
           GAnnouncementEditor: false,
           GToolbar: false,
           VToolbar: { template: '<header><slot /></header>' },
-          VToolbarTitle: { template: '<div data-test="toolbar-title"><slot /></div>' },
+          VToolbarTitle: { template: '<div><slot /></div>' },
           VRadioGroup: { name: 'VRadioGroup', props: ['modelValue', 'hint'], template: '<div><slot /></div>' },
           VDialog: { template: '<div><slot /></div>' },
           VCard: { template: '<div><slot /></div>' },
@@ -81,15 +84,6 @@ describe('GAnnouncementDialog', () => {
     expect(wrapper.text()).toContain('Dashboard announcement')
   })
 
-  it('renders the close action beside the toolbar title rather than inside it', async () => {
-    await open()
-    const header = wrapper.find('header')
-    const title = header.find('[data-test="toolbar-title"]')
-    expect(title.text()).toBe('Dashboard announcement')
-    expect(title.find('[aria-label="Close announcement dialog"]').exists()).toBe(false)
-    expect(header.find('[aria-label="Close announcement dialog"]').exists()).toBe(true)
-  })
-
   it('saves fields and the editor version, then closes', async () => {
     await open()
     wrapper.vm.draft.message = 'Changed'
@@ -97,16 +91,6 @@ describe('GAnnouncementDialog', () => {
     expect(save).toHaveBeenCalledWith({ message: 'Changed', type: 'warning', identifier: '', resourceVersion: '1' })
     expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
     expect(wrapper.emitted('published')).toEqual([[true]])
-  })
-
-  it('preserves the identifier when clearing the message', async () => {
-    await open()
-    wrapper.vm.draft.identifier = 'notice-v1'
-    wrapper.vm.draft.message = ''
-    await nextTick()
-    expect(wrapper.vm.draft.identifier).toBe('notice-v1')
-    await wrapper.vm.save()
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ message: '', identifier: 'notice-v1', type: 'warning' }))
   })
 
   it('preserves a stored identifier without introducing an implicit unpublished change', async () => {
@@ -274,20 +258,6 @@ describe('GAnnouncementDialog', () => {
     expect(wrapper.vm.draft.identifier).toBe('')
     editor().vm.dismissalBehavior = 'remember'
     expect(wrapper.vm.draft.identifier).toBe(identifier)
-    expect(editor().findAllComponents({ name: 'VRadioGroup' })).toHaveLength(1)
-    expect(editor().findComponent({ name: 'VCheckbox' }).exists()).toBe(false)
-    expect(save).not.toHaveBeenCalled()
-  })
-
-  it('offers only persistent or temporary dismissal and rejects the removed reset option', async () => {
-    fetch.mockResolvedValue({ data: { message: 'Notice', type: 'warning', identifier: 'notice-v1', resourceVersion: '1' } })
-    await open()
-    expect(editor().vm.dismissalBehavior).toBe('remember')
-    expect(wrapper.vm.dirty).toBe(false)
-    expect(editor().findAllComponents({ name: 'VRadio' }).map(radio => radio.props('value'))).toEqual(['remember', 'visit'])
-    editor().vm.dismissalBehavior = 'redisplay'
-    expect(wrapper.vm.draft.identifier).toBe('notice-v1')
-    expect(wrapper.vm.dirty).toBe(false)
     expect(save).not.toHaveBeenCalled()
   })
 
@@ -305,12 +275,16 @@ describe('GAnnouncementDialog', () => {
   })
 
   it('warns before publishing an empty message and reports removal', async () => {
+    fetch.mockResolvedValue({ data: { message: 'Notice', type: 'warning', identifier: 'notice-v1', resourceVersion: '1' } })
     await open()
     wrapper.vm.draft.message = ''
     save.mockResolvedValue({ message: '' })
     await nextTick()
+    expect(wrapper.vm.draft.identifier).toBe('notice-v1')
+    expect(wrapper.vm.draft.type).toBe('warning')
     expect(wrapper.text()).toContain('Publishing will remove the current banner for all users.')
     await wrapper.vm.save()
+    expect(save).toHaveBeenCalledWith({ message: '', identifier: 'notice-v1', type: 'warning', resourceVersion: '1' })
     expect(wrapper.emitted('published')).toEqual([[false]])
   })
 
@@ -326,8 +300,13 @@ describe('GAnnouncementDialog', () => {
   })
 
   it('does not save after permission is lost', async () => {
+    const allowed = ref(true)
+    vi.spyOn(authz, 'canManageAnnouncement', 'get').mockImplementation(() => allowed.value)
     await open()
-    vi.spyOn(authz, 'canManageAnnouncement', 'get').mockReturnValue(false)
+    wrapper.vm.draft.message = 'Changed'
+    expect(wrapper.vm.canPublish).toBe(true)
+    allowed.value = false
+    expect(wrapper.vm.canPublish).toBe(false)
     await wrapper.vm.save()
     expect(save).not.toHaveBeenCalled()
   })

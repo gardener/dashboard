@@ -21,6 +21,22 @@ access to this ConfigMap. An RBAC rule can restrict those verbs using
 corresponding name field selector. All authenticated Dashboard users can read the
 announcement through the backend without ConfigMap access of their own.
 
+Grant the backend identity these permissions in the garden cluster and bind the
+Role to the service account or user used by the backend:
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dashboard-announcement-backend
+  namespace: garden
+rules:
+- apiGroups: [""]
+  resources: [configmaps]
+  resourceNames: [dashboard-announcements]
+  verbs: [get, list, watch, patch]
+```
+
 Before writing with backend credentials, the backend checks the authenticated
 user's `patch` permission on this ConfigMap in `garden`; read-only namespace
 access is insufficient. User credentials are used only for this authorization

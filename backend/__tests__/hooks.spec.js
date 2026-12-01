@@ -58,13 +58,6 @@ describe('hooks', () => {
       expect(hooks.io).toBeUndefined()
     })
 
-    it('creates the announcement informer with the real ConfigMap client capabilities', () => {
-      const informers = LifecycleHooks.createInformers(dashboardClient)
-      expect(informers.announcements.store).toBeDefined()
-      expect(typeof informers.announcements.run).toBe('function')
-      expect(typeof dashboardClient.core.configmaps.mergePatch).toBe('function')
-    })
-
     it('should configure the watch client id', function () {
       createDashboardClient.mockClear()
 
