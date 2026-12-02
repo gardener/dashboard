@@ -875,7 +875,7 @@ __metadata:
     vue: "npm:3.5.45"
     vue-eslint-parser: "npm:^10.1.1"
     vue-router: "npm:^5.0.0"
-    vuetify: "npm:4.3.2"
+    vuetify: "npm:4.3.5"
   languageName: unknown
   linkType: soft
 
@@ -9272,9 +9272,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vuetify@npm:4.3.2":
-  version: 4.3.2
-  resolution: "vuetify@npm:4.3.2"
+"vuetify@npm:4.3.5":
+  version: 4.3.5
+  resolution: "vuetify@npm:4.3.5"
   dependencies:
     "@vuetify/v0": "npm:^1.2.3"
   peerDependencies:
@@ -9289,7 +9289,7 @@ __metadata:
       optional: true
     webpack-plugin-vuetify:
       optional: true
-  checksum: 10c0/9f664905b9fdecb86cd05013ccc49cf69c5edc8ca46eb43e63a07e54a3645c0c6c3cb6449c5c6e514113d2247a34bc23e0dd6ce1222d02ad24ed5a6ef0ae70df
+  checksum: 10c0/f4e5e7c5087cf0e300ac2b1341c7ef3a54558de18e7ea96329dde8fb7cda884ab3d56893cb22d46945b28f5ba1d449761ab95b1c515c04ba4288c97dcd3588d5
   languageName: node
   linkType: hard
 
