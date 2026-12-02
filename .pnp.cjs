@@ -6085,8 +6085,8 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["engine.io", [\
-      ["npm:6.6.11", {\
-        "packageLocation": "./.yarn/cache/engine.io-npm-6.6.11-bc5bdd748f-b15b395dbb.zip/node_modules/engine.io/",\
+      ["npm:6.6.13", {\
+        "packageLocation": "./.yarn/cache/engine.io-npm-6.6.13-3b9a581845-8a04236f1f.zip/node_modules/engine.io/",\
         "packageDependencies": [\
           ["@types/cors", "npm:2.8.17"],\
           ["@types/node", "npm:22.13.1"],\
@@ -6095,9 +6095,9 @@ const RAW_RUNTIME_STATE =
           ["cookie", "npm:0.7.2"],\
           ["cors", "npm:2.8.5"],\
           ["debug", "virtual:1ff4b5f90832ba0a9c93ba1223af226e44ba70c1126a3740d93562b97bc36544e896a5e95908196f7458713e6a6089a34bfc67362fc6df7fa093bd06c878be47#npm:4.4.3"],\
-          ["engine.io", "npm:6.6.11"],\
+          ["engine.io", "npm:6.6.13"],\
           ["engine.io-parser", "npm:5.2.3"],\
-          ["ws", "virtual:bc5bdd748f6c15007ce071117cafe053be2d4ff70ce4dc940a992dd3108a08763575ea37c089949feb96b4cee839ab59e9a7974700a196771a52e21caebd5934#npm:8.21.1"]\
+          ["ws", "virtual:3b9a581845a67201dbefa81da4768f0c089634e2b83cbbcb27b27b389cc125098e0ca69f07773f31d5d9f3123a2e3db0880e9fe14612abd9ad45c80d14038785#npm:8.23.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -10711,7 +10711,7 @@ const RAW_RUNTIME_STATE =
           ["accepts", "npm:1.3.8"],\
           ["cors", "npm:2.8.5"],\
           ["debug", "virtual:1ff4b5f90832ba0a9c93ba1223af226e44ba70c1126a3740d93562b97bc36544e896a5e95908196f7458713e6a6089a34bfc67362fc6df7fa093bd06c878be47#npm:4.4.3"],\
-          ["engine.io", "npm:6.6.11"],\
+          ["engine.io", "npm:6.6.13"],\
           ["socket.io", "npm:4.8.4"],\
           ["socket.io-adapter", "npm:2.5.5"],\
           ["socket.io-parser", "npm:4.2.7"]\
@@ -13253,21 +13253,21 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "SOFT"\
       }],\
-      ["npm:8.21.1", {\
-        "packageLocation": "./.yarn/cache/ws-npm-8.21.1-15d3d5537c-c4c6f1d95f.zip/node_modules/ws/",\
+      ["npm:8.23.1", {\
+        "packageLocation": "./.yarn/cache/ws-npm-8.23.1-03d6b9d48e-32af99bf5f.zip/node_modules/ws/",\
         "packageDependencies": [\
-          ["ws", "npm:8.21.1"]\
+          ["ws", "npm:8.23.1"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:bc5bdd748f6c15007ce071117cafe053be2d4ff70ce4dc940a992dd3108a08763575ea37c089949feb96b4cee839ab59e9a7974700a196771a52e21caebd5934#npm:8.21.1", {\
-        "packageLocation": "./.yarn/__virtual__/ws-virtual-b3408ee13a/0/cache/ws-npm-8.21.1-15d3d5537c-c4c6f1d95f.zip/node_modules/ws/",\
+      ["virtual:3b9a581845a67201dbefa81da4768f0c089634e2b83cbbcb27b27b389cc125098e0ca69f07773f31d5d9f3123a2e3db0880e9fe14612abd9ad45c80d14038785#npm:8.23.1", {\
+        "packageLocation": "./.yarn/__virtual__/ws-virtual-6c5dc2e3b9/0/cache/ws-npm-8.23.1-03d6b9d48e-32af99bf5f.zip/node_modules/ws/",\
         "packageDependencies": [\
           ["@types/bufferutil", null],\
           ["@types/utf-8-validate", null],\
           ["bufferutil", null],\
           ["utf-8-validate", null],\
-          ["ws", "virtual:bc5bdd748f6c15007ce071117cafe053be2d4ff70ce4dc940a992dd3108a08763575ea37c089949feb96b4cee839ab59e9a7974700a196771a52e21caebd5934#npm:8.21.1"]\
+          ["ws", "virtual:3b9a581845a67201dbefa81da4768f0c089634e2b83cbbcb27b27b389cc125098e0ca69f07773f31d5d9f3123a2e3db0880e9fe14612abd9ad45c80d14038785#npm:8.23.1"]\
         ],\
         "packagePeers": [\
           "@types/bufferutil",\
