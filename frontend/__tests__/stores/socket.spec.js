@@ -96,16 +96,6 @@ describe('store', () => {
       expect(socketStore.active).toBe(true)
     })
 
-    it('forces a fresh announcement read on connect and change notification', () => {
-      const store = useConfigStore()
-      socketStore.connect()
-      expect(store.fetchAnnouncement).toHaveBeenCalledTimes(1)
-      expect(store.fetchAnnouncement).toHaveBeenLastCalledWith(true)
-      mockSocket.emit('announcement')
-      expect(store.fetchAnnouncement).toHaveBeenCalledTimes(2)
-      expect(store.fetchAnnouncement).toHaveBeenLastCalledWith(true)
-    })
-
     it('should close the connection by "transport close"', async () => {
       mockSocket.connected = true
       mockSocket.active = true

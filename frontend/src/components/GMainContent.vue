@@ -10,10 +10,13 @@ SPDX-License-Identifier: Apache-2.0
       ref="contentRef"
       class="g-main__content"
     >
-      <g-announcement-banners
-        class="g-main__alert"
-        :announcements="announcements"
-      />
+      <div class="g-main__alert">
+        <g-alert-banner
+          :message="announcement?.messageHtml"
+          :type="announcement?.type || 'info'"
+          :identifier="announcement?.identifier ? `announcement.${announcement.identifier}` : undefined"
+        />
+      </div>
       <div
         ref="wrapRef"
         class="g-main__wrap"
@@ -36,15 +39,12 @@ import { storeToRefs } from 'pinia'
 
 import { useConfigStore } from '@/store/config'
 
-import GAnnouncementBanners from '@/components/GAnnouncementBanners.vue'
-
-import { useLogger } from '@/composables/useLogger'
+import GAlertBanner from '@/components/GAlertBanner.vue'
 
 const { mainRect } = useLayout()
 const configStore = useConfigStore()
-const logger = useLogger()
 const {
-  announcements,
+  announcement,
 } = storeToRefs(configStore)
 
 // refs
@@ -68,9 +68,6 @@ function setScrollTop (top = 0) {
 onMounted(() => {
   setElementOverflowY(mainRef.value?.$el, 'hidden')
   setElementOverflowY(wrapRef.value, 'auto')
-  configStore.fetchAnnouncement().catch(err => {
-    logger.error('Failed to load dashboard announcement: %s', err.message)
-  })
 })
 
 watchEffect(() => {

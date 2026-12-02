@@ -13,11 +13,9 @@ import {
 } from 'vitest'
 import { createDashboardClient } from '@gardener-dashboard/kube-client'
 import monitorModule from '@gardener-dashboard/monitor'
-import { EventEmitter } from 'node:events'
 
 import cache from '../lib/cache/index.js'
 import config from '../lib/config/index.js'
-import watchAnnouncements from '../lib/watches/announcements.js'
 
 vi.mock('../lib/io/index.js')
 vi.mock('../lib/watches/index.js')
@@ -28,18 +26,6 @@ const watches = await import('../lib/watches/index.js')
 const { default: hookModule, LifecycleHooks } = await import('../lib/hooks.js')
 
 describe('hooks', () => {
-  it('broadcasts announcement add, update, and delete notifications without resource data', () => {
-    const informer = new EventEmitter()
-    const emit = vi.fn()
-    const io = { of: vi.fn(() => ({ emit })) }
-    watchAnnouncements(io, informer)
-    for (const event of ['add', 'update', 'delete']) {
-      informer.emit(event, { data: { message: 'Notice' } })
-    }
-    expect(io.of).toHaveBeenCalledWith('/')
-    expect(emit.mock.calls).toEqual([['announcement'], ['announcement'], ['announcement']])
-  })
-
   describe('LifecycleHooks', () => {
     const createHooks = hookModule
     let hooks

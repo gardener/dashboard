@@ -125,7 +125,7 @@ export function createSocket (state, context) {
   })
 
   const refreshAnnouncement = () => {
-    configStore.fetchAnnouncement(true).catch(err => {
+    configStore.fetchAnnouncement().catch(err => {
       logger.error('Failed to load dashboard announcement: %s', err.message)
     })
   }

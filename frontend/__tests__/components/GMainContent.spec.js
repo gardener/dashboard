@@ -37,8 +37,8 @@ describe('components', () => {
             createPinia(),
           ],
           stubs: {
-            GAnnouncementBanners: {
-              template: '<div class="announcement-banners-stub" />',
+            GAlertBanner: {
+              template: '<div class="alert-banner-stub" />',
             },
             RouterView: true,
           },
@@ -48,7 +48,7 @@ describe('components', () => {
       await nextTick()
 
       const content = wrapper.get('.g-main__content')
-      const alertBanner = content.get('.announcement-banners-stub')
+      const alertBanner = content.get('.g-main__alert')
       expect(content.element.style.height).toBe('calc(100vh - 64px)')
       expect(alertBanner.classes()).toContain('g-main__alert')
       expect(content.get('.g-main__wrap').exists()).toBe(true)

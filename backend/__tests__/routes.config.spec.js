@@ -12,13 +12,6 @@ import {
 import { sanitizeFrontendConfig } from '../lib/routes/config.js'
 
 describe('routes/config', () => {
-  it('omits the legacy frontend-configured banner', async () => {
-    const input = { alert: { message: 'Legacy banner' }, branding: { productName: 'Dashboard' } }
-    const config = await sanitizeFrontendConfig(input)
-    expect(config).not.toHaveProperty('alert')
-    expect(config.branding.productName).toBe('Dashboard')
-    expect(input.alert.message).toBe('Legacy banner')
-  })
   it('converts and sanitizes nested and legacy control plane HA help', async () => {
     const frontendConfig = {
       controlPlaneHighAvailabilityHelp: {

@@ -163,10 +163,8 @@ export const useConfigStore = defineStore('config', () => {
 
   const state = ref(null)
   const announcement = ref(null)
-  let announcementRevision = 0
   let announcementGeneration = 0
-  let pendingAnnouncementRead
-  let pendingAnnouncementSave
+  let pendingAnnouncement = Promise.resolve()
 
   const isInitial = computed(() => {
     return state.value === null
@@ -406,13 +404,6 @@ export const useConfigStore = defineStore('config', () => {
     return experimental.value?.throttleDelayPerCluster ?? 10
   })
 
-  const announcements = computed(() => {
-    if (!announcement.value) {
-      return []
-    }
-    return [{ ...announcement.value, id: 'dashboard' }]
-  })
-
   const costObjectsSettings = computed(() => {
     const costObjects = state.value?.costObjects
     if (!costObjects) {
@@ -464,62 +455,36 @@ export const useConfigStore = defineStore('config', () => {
     state.value = value
   }
 
-  function fetchAnnouncement (refresh = false) {
-    // Notifications arriving during a request must trigger a fresh read afterward.
-    const pending = pendingAnnouncementSave || (refresh && pendingAnnouncementRead)
-    if (pending) {
-      const generation = announcementGeneration
-      const refreshAfterPending = () => {
-        // Reset invalidates queued notifications as well as in-flight requests.
-        if (generation !== announcementGeneration) {
-          return
-        }
-        return fetchAnnouncement()
-      }
-      return pending.then(refreshAfterPending, refreshAfterPending)
-    }
-    if (pendingAnnouncementRead) {
-      return pendingAnnouncementRead
-    }
-    const revision = announcementRevision
-    const request = api.getAnnouncement().then(({ data }) => {
-      if (revision === announcementRevision) {
-        announcement.value = data
-      }
-      return data
-    }).finally(() => {
-      if (pendingAnnouncementRead === request) {
-        pendingAnnouncementRead = undefined
-      }
-    })
-    pendingAnnouncementRead = request
-    return request
+  function fetchAnnouncement () {
+    return requestAnnouncement(() => api.getAnnouncement())
   }
 
   function saveAnnouncement (body) {
-    const revision = ++announcementRevision
-    pendingAnnouncementRead = undefined
-    const request = api.patchAnnouncement(body).then(({ data }) => {
-      if (revision === announcementRevision) {
+    return requestAnnouncement(() => api.patchAnnouncement(body))
+  }
+
+  function requestAnnouncement (request) {
+    const generation = announcementGeneration
+    // Serialize reads and writes so socket refreshes cannot overwrite a newer save.
+    const result = pendingAnnouncement.then(async () => {
+      if (generation !== announcementGeneration) {
+        return
+      }
+      const { data } = await request()
+      if (generation === announcementGeneration) {
         announcement.value = data
       }
       return data
-    }).finally(() => {
-      if (pendingAnnouncementSave === request) {
-        pendingAnnouncementSave = undefined
-      }
     })
-    pendingAnnouncementSave = request
-    return request
+    pendingAnnouncement = result.catch(() => {})
+    return result
   }
 
   async function $reset () {
     state.value = null
     announcement.value = null
-    ++announcementRevision
     ++announcementGeneration
-    pendingAnnouncementRead = undefined
-    pendingAnnouncementSave = undefined
+    pendingAnnouncement = Promise.resolve()
   }
 
   function purposeRequiresHibernationSchedule (purpose) {
@@ -688,7 +653,7 @@ export const useConfigStore = defineStore('config', () => {
     fetchConfig,
     fetchAnnouncement,
     saveAnnouncement,
-    announcements,
+    announcement,
     setConfiguration,
     conditionForType,
     vendorDetails,

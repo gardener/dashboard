@@ -66,10 +66,6 @@ export function patchAnnouncement (body) {
   return callResourceMethod('/api/announcement', body)
 }
 
-export function previewAnnouncement (body) {
-  return callResourceMethod('/api/announcement/preview', body)
-}
-
 /* Credentials */
 export function invokeCloudProviderCredentialMethod (method, params) {
   return callResourceMethod('/api/cloudprovidercredentials', {
@@ -465,7 +461,6 @@ export default {
   getConfiguration,
   getAnnouncement,
   patchAnnouncement,
-  previewAnnouncement,
   getCloudProviderCredentials,
   createDnsProviderCredential,
   createInfraProviderCredential,

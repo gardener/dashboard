@@ -137,39 +137,21 @@ SPDX-License-Identifier: Apache-2.0
             <template v-if="authzStore.canManageAnnouncement">
               <v-divider inset />
               <g-list-item>
-                <template #prepend>
-                  <v-icon color="primary">
-                    mdi-bullhorn-outline
-                  </v-icon>
-                </template>
                 <g-list-item-content
                   label="Dashboard Announcement Configuration"
                   description="Configure a message to be displayed to all users as a banner"
                 />
                 <template #append>
                   <v-btn
-                    v-tooltip:top="'Manage dashboard announcement'"
                     icon="mdi-cog-outline"
                     variant="text"
                     aria-label="Manage dashboard announcement"
-                    data-test="manage-dashboard-announcement"
                     @click="announcementDialog = true"
                   />
                 </template>
               </g-list-item>
             </template>
           </g-list>
-          <v-card-text v-if="authzStore.canManageAnnouncement && announcementFeedback">
-            <v-alert
-              type="success"
-              variant="tonal"
-              role="status"
-              closable
-              @click:close="announcementFeedback = ''"
-            >
-              {{ announcementFeedback }}
-            </v-alert>
-          </v-card-text>
         </v-card>
       </v-col>
       <v-col
@@ -286,9 +268,8 @@ SPDX-License-Identifier: Apache-2.0
       </v-col>
     </v-row>
     <g-announcement-dialog
-      v-if="authzStore.canManageAnnouncement"
-      v-model="announcementDialog"
-      @published="onAnnouncementPublished"
+      v-if="authzStore.canManageAnnouncement && announcementDialog"
+      @close="announcementDialog = false"
     />
     <v-dialog
       v-if="authzStore.canViewLandscape"
@@ -496,7 +477,6 @@ import {
 const localStorageStore = useLocalStorageStore()
 const allProjectsDialog = ref(false)
 const announcementDialog = ref(false)
-const announcementFeedback = ref('')
 const showIgnoredTicketLabels = ref(false)
 const defaultClusterViewSettingsItem = ref()
 const clusterOperationsSettingsItem = ref()
@@ -514,14 +494,6 @@ const {
 
 const authzStore = useAuthzStore()
 const configStore = useConfigStore()
-
-function onAnnouncementPublished (enabled) {
-  if (enabled) {
-    announcementFeedback.value = 'Announcement published'
-  } else {
-    announcementFeedback.value = 'Announcement removed'
-  }
-}
 
 const route = useRoute()
 const router = useRouter()
