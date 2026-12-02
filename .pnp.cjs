@@ -1160,7 +1160,7 @@ const RAW_RUNTIME_STATE =
           ["md5", "npm:2.3.0"],\
           ["mitt", "npm:3.0.1"],\
           ["neostandard", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:0.14.1"],\
-          ["netmask", "npm:2.1.1"],\
+          ["netmask", "npm:2.1.2"],\
           ["pinia", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.1.0"],\
           ["rollup-plugin-visualizer", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:7.3.0"],\
           ["sass", "npm:1.79.6"],\
@@ -9439,10 +9439,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["netmask", [\
-      ["npm:2.1.1", {\
-        "packageLocation": "./.yarn/cache/netmask-npm-2.1.1-eace0c3dfd-c78e31869b.zip/node_modules/netmask/",\
+      ["npm:2.1.2", {\
+        "packageLocation": "./.yarn/cache/netmask-npm-2.1.2-83e5cbd63d-229c8a0508.zip/node_modules/netmask/",\
         "packageDependencies": [\
-          ["netmask", "npm:2.1.1"]\
+          ["netmask", "npm:2.1.2"]\
         ],\
         "linkType": "HARD"\
       }]\
