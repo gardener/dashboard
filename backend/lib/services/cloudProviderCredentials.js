@@ -128,6 +128,9 @@ export async function createInfra ({ user, params }) {
 export async function patchDns ({ user, params }) {
   const client = user.client
   const descriptor = resolveCredential(params)
+  if (descriptor.kind === 'WorkloadIdentity') {
+    validateDnsWorkloadIdentity(descriptor.resource)
+  }
   const credential = await updateCredential(client, descriptor)
   return { [descriptor.key]: credential }
 }
@@ -212,12 +215,13 @@ async function bindingMayReferenceCredential (bindings, binding) {
 }
 
 async function rollbackCredentialCreation ({ bindings, binding, credentials, credential, error }) {
+  const { namespace, name, uid } = credential.metadata
+  const description = `${credential.kind} ${namespace}/${name}`
   if (await bindingMayReferenceCredential(bindings, binding)) {
+    error.message += `. Retained ${description}. Verify CredentialsBinding ${binding.metadata.namespace}/${binding.metadata.name} and the credential before retrying.`
     return
   }
 
-  const { namespace, name, uid } = credential.metadata
-  const description = `${credential.kind} ${namespace}/${name}`
   if (!uid) {
     error.message += `. Retained ${description} because the create response omitted its UID`
     return

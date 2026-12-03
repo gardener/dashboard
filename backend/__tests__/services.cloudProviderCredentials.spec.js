@@ -323,14 +323,21 @@ describe('cloudProviderCredentials service', () => {
     expect(client.core.secrets.delete).not.toHaveBeenCalled()
   })
 
-  it('retains a newly created Secret when the binding creation result cannot be verified', async () => {
+  it.each([
+    ['Secret', { secret: secret(), binding: credentialsBinding() }],
+    ['WorkloadIdentity', { workloadIdentity: workloadIdentity(), binding: workloadIdentityBinding() }],
+  ])('reports a retained %s when the binding creation result cannot be verified', async (kind, params) => {
     const client = createClient()
     const originalError = createError(500, 'binding response lost')
     client['security.gardener.cloud'].credentialsbindings.create.mockRejectedValue(originalError)
     client['security.gardener.cloud'].credentialsbindings.get.mockRejectedValue(createError(500, 'lookup unavailable'))
 
-    await expect(createInfra({ user: { client }, params: { secret: secret(), binding: credentialsBinding() } })).rejects.toBe(originalError)
+    await expect(createInfra({ user: { client }, params })).rejects.toBe(originalError)
+    expect(originalError.message).toBe(
+      `binding response lost. Retained ${kind} ${namespace}/credential. Verify CredentialsBinding ${namespace}/credential and the credential before retrying.`,
+    )
     expect(client.core.secrets.delete).not.toHaveBeenCalled()
+    expect(client['security.gardener.cloud'].workloadidentities.delete).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -475,6 +482,47 @@ describe('cloudProviderCredentials service', () => {
     )
     expect(client['security.gardener.cloud'].workloadidentities.create).not.toHaveBeenCalled()
     expect(result.workloadIdentity.status.extra).toBe('keep')
+  })
+
+  it('rejects a DNS WorkloadIdentity relabeled for a different target system', async () => {
+    const client = createClient()
+    const identities = client['security.gardener.cloud'].workloadidentities
+    const current = workloadIdentity({
+      metadata: {
+        uid: 'uid-1',
+        resourceVersion: '42',
+        labels: { 'dashboard.gardener.cloud/dnsProviderType': 'aws-route53' },
+      },
+    })
+    identities.get.mockResolvedValue(current)
+    const draft = structuredClone(current)
+    draft.metadata.labels['dashboard.gardener.cloud/dnsProviderType'] = 'azure-dns'
+
+    await expect(patchDns({ user: { client }, params: { workloadIdentity: draft } })).rejects.toMatchObject({
+      statusCode: 422,
+      message: 'DNS provider azure-dns requires WorkloadIdentity target system type azure',
+    })
+    expect(identities.update).not.toHaveBeenCalled()
+  })
+
+  it('updates a DNS WorkloadIdentity for the same provider', async () => {
+    const client = createClient()
+    const identities = client['security.gardener.cloud'].workloadidentities
+    const current = workloadIdentity({
+      metadata: {
+        uid: 'uid-1',
+        resourceVersion: '42',
+        labels: { 'dashboard.gardener.cloud/dnsProviderType': 'aws-route53' },
+      },
+    })
+    identities.get.mockResolvedValue(current)
+    const draft = structuredClone(current)
+    draft.spec.audiences = ['updated-audience']
+
+    const result = await patchDns({ user: { client }, params: { workloadIdentity: draft } })
+
+    expect(identities.update).toHaveBeenCalledExactlyOnceWith(namespace, 'credential', expect.objectContaining({ spec: draft.spec }))
+    expect(result.workloadIdentity.spec.audiences).toEqual(['updated-audience'])
   })
 
   it('does not recreate a missing WorkloadIdentity during update', async () => {
