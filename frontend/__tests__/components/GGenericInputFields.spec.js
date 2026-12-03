@@ -12,6 +12,9 @@ import GGenericInputFields from '@/components/GGenericInputFields'
 
 import { useLogger } from '@/composables/useLogger'
 
+import { workloadIdentityRoleArnField } from '@/data/vendors/infra/aws'
+import { workloadIdentityProjectField } from '@/data/vendors/infra/gcp'
+
 const TextFieldStub = {
   name: 'VTextField',
   props: {
@@ -188,6 +191,24 @@ describe('GGenericInputFields', () => {
 
     expect(wrapper.findComponent(GGenericInputField).props('modelValue')).toBe('existing')
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('merges shared and per-field input props', () => {
+    const wrapper = mountInputFields({
+      fields: [{
+        key: 'immutable',
+        label: 'Immutable',
+        type: 'text',
+        inputProps: { readonly: true },
+      }],
+      modelValue: { immutable: 'value' },
+      inputProps: { persistentHint: true, readonly: false },
+    })
+
+    expect(wrapper.findComponent(GGenericInputField).props('inputProps')).toEqual({
+      persistentHint: true,
+      readonly: true,
+    })
   })
 
   it('updates field data when the model value changes', async () => {
@@ -387,6 +408,27 @@ describe('GGenericInputField', () => {
     })
   })
 
+  it.each([
+    ['arn:aws:iam::123456789012:role/gardener', []],
+    ['arn:aws:iam::123456789012:role/team!ops/platform/gardener', []],
+    ['arn:aws:iam::123456789012:role/team/gardener!', ['Enter a valid IAM role ARN']],
+  ])('validates the AWS WorkloadIdentity role ARN %s', async (modelValue, errors) => {
+    const wrapper = mountInputField({ field: workloadIdentityRoleArnField, modelValue })
+
+    await wrapper.find('input').trigger('blur')
+    expect(wrapper.findComponent(TextFieldStub).props('errorMessages')).toEqual(errors)
+  })
+
+  it('allows an empty GCP infrastructure project ID in the generated input', async () => {
+    const wrapper = mountInputField({
+      field: workloadIdentityProjectField,
+      modelValue: '',
+    })
+
+    await wrapper.find('input').trigger('blur')
+    expect(wrapper.findComponent(TextFieldStub).props('errorMessages')).toEqual([])
+  })
+
   it('hides sensitive structured fields by default and toggles their visibility', async () => {
     const wrapper = mountStructuredInputField({
       field: {
@@ -503,6 +545,13 @@ describe('GGenericInputField', () => {
         type: 'url',
       },
       value: 'invalid',
+    },
+    {
+      name: 'HTTPS URL',
+      validator: {
+        type: 'httpsUrl',
+      },
+      value: 'http://example.test/token',
     },
     {
       name: 'maximum length',

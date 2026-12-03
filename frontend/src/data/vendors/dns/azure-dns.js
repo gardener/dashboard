@@ -4,6 +4,7 @@ import {
   subscriptionIdDetail,
   subscriptionIdField,
   tenantIdField,
+  azureWorkloadIdentity,
 } from '../infra/azure'
 
 export const cloudField = {
@@ -59,5 +60,13 @@ export default {
     ],
     fields,
     help,
+  },
+  workloadIdentity: {
+    ...azureWorkloadIdentity,
+    help: `
+      <p>Use the Entra application that will manage your DNS zones. Grant its service principal the DNS Zone Contributor role at the scope required by the DNS provider.</p>
+      <p>After creation, add a standard federated identity credential to the app registration using Gardener's issuer, the exact subject from <code>status.sub</code> and the same audience you entered here.</p>
+      <p><a href="https://github.com/gardener/gardener-extension-shoot-dns-service/blob/master/docs/usage/workloadidentity/azure.md">Azure DNS with Workload Identity</a></p>
+    `,
   },
 }

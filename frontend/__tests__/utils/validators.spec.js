@@ -6,6 +6,7 @@
 
 import {
   base64,
+  isDnsSubdomainName,
   messageFromErrors,
   unique,
   withFieldMetadata,
@@ -75,6 +76,17 @@ describe('utils', () => {
         expect(messageFromErrors(errors, { includeFieldContext: false })).toBe(
           'Machine Type: Value is required',
         )
+      })
+    })
+    describe('#isDnsSubdomainName', () => {
+      it('applies the length limit to the whole Kubernetes name', () => {
+        const name = `${'a'.repeat(250)}.bc`
+        expect(isDnsSubdomainName(name)).toBe(true)
+        expect(isDnsSubdomainName(name + 'd')).toBe(false)
+      })
+
+      it.each(['a..b', 'a-.b', 'a.-b'])('rejects invalid segments in %s', name => {
+        expect(isDnsSubdomainName(name)).toBe(false)
       })
     })
   })

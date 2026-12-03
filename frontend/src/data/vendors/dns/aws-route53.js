@@ -2,6 +2,7 @@ import {
   accessKeyIdDetail,
   accessKeyIdField,
   secretAccessKeyField,
+  awsWorkloadIdentity,
 } from '../infra/aws'
 
 export default {
@@ -25,5 +26,13 @@ export default {
         omitWhenEmpty: true,
       },
     ],
+  },
+  workloadIdentity: {
+    ...awsWorkloadIdentity,
+    help: `
+      <p>Use AWS federation with Gardener's issuer. Enter the ARN of a role with the Route 53 permissions in the guide and the audience configured for that trust relationship.</p>
+      <p>After creation, match the audience and the full subject from <code>status.sub</code> in the role's trust policy.</p>
+      <p><a href="https://github.com/gardener/gardener-extension-shoot-dns-service/blob/master/docs/usage/workloadidentity/aws.md">Route 53 with Workload Identity</a></p>
+    `,
   },
 }

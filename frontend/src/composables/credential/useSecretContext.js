@@ -110,11 +110,15 @@ export function createSecretContextComposable (options = {}) {
     manifest.value = cloneDeep(initialManifest.value)
   }
 
-  function createSecretManifest ({ name = '', labels = {} } = {}) {
+  function createSecretManifest ({
+    name = '',
+    namespace = get(options, ['namespace'], authzStore.namespace),
+    labels = {},
+  } = {}) {
     manifest.value = {
       metadata: {
         name,
-        namespace: get(options, ['namespace'], authzStore.namespace),
+        namespace,
         labels,
       },
       data: {},

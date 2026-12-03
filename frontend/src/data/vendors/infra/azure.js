@@ -59,6 +59,49 @@ export const subscriptionIdField = {
   },
 }
 
+export const workloadIdentityClientIdField = {
+  ...clientIdField,
+  label: 'Client ID',
+  path: ['clientID'],
+}
+
+export const workloadIdentityTenantIdField = {
+  ...tenantIdField,
+  label: 'Tenant ID',
+  path: ['tenantID'],
+  immutableOnEdit: true,
+}
+
+export const workloadIdentitySubscriptionIdField = {
+  ...subscriptionIdField,
+  label: 'Subscription ID',
+  path: ['subscriptionID'],
+  immutableOnEdit: true,
+}
+
+export const azureWorkloadIdentity = {
+  targetSystemType: 'azure',
+  providerConfigDefaults: {
+    apiVersion: 'azure.provider.extensions.gardener.cloud/v1alpha1',
+    kind: 'WorkloadIdentityConfig',
+  },
+  fields: [
+    workloadIdentityClientIdField,
+    workloadIdentityTenantIdField,
+    workloadIdentitySubscriptionIdField,
+  ],
+  details: [
+    { label: 'Subscription ID', valueFrom: { key: ['spec', 'targetSystem', 'providerConfig', 'subscriptionID'] } },
+    { label: 'Client ID', valueFrom: { key: ['spec', 'targetSystem', 'providerConfig', 'clientID'] } },
+  ],
+  help: `
+    <p>Enter the Client ID of your Microsoft Entra app registration, its Directory Tenant ID and the Azure Subscription ID. Tenant and subscription are fixed after creation.</p>
+    <p>After creation, add a standard federated identity credential to the app registration. Use Gardener's issuer from the <code>gardener-info</code> ConfigMap, the exact subject from <code>status.sub</code> and the same audience you entered here.</p>
+    <p>Grant the application's service principal the Azure permissions listed in the provider guide.</p>
+    <p><a href="https://github.com/gardener/gardener-extension-provider-azure/blob/master/docs/usage/usage.md#azure-workload-identity-federation">Azure Workload Identity Federation</a></p>
+  `,
+}
+
 export default {
   name: 'azure',
   displayName: 'Azure',
@@ -93,4 +136,5 @@ export default {
       </p>
     `,
   },
+  workloadIdentity: azureWorkloadIdentity,
 }

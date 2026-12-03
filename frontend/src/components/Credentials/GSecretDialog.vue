@@ -245,6 +245,7 @@ export default {
       isOrphanedBinding,
       credentialUsageCount,
       credentialName,
+      credentialNamespace,
       bindingsWithSameCredential,
       resourceName,
       resourceKind,
@@ -294,6 +295,7 @@ export default {
       isOrphanedBinding,
       credentialUsageCount,
       credentialName,
+      credentialNamespace,
       bindingsWithSameCredential,
       isDnsProvider,
       resourceName,
@@ -467,7 +469,14 @@ export default {
         if (this.binding) {
           this.setBindingManifest(this.binding)
         }
-        this.setSecretManifest(this.credentialResource)
+        if (this.isOrphanedBinding) {
+          this.createSecretManifest({
+            name: this.credentialName,
+            namespace: this.credentialNamespace,
+          })
+        } else {
+          this.setSecretManifest(this.credentialResource)
+        }
 
         if (this.isDnsProvider) {
           // Always set providertype, this ensures label is also set when updating old secrets without dashboard specific label

@@ -1,6 +1,8 @@
 import {
   projectDetail,
   serviceAccountField,
+  gcpWorkloadIdentity,
+  validateGcpProviderConfig,
 } from '../infra/gcp'
 
 export default {
@@ -30,6 +32,15 @@ export default {
         <a href="https://cloud.google.com/dns/docs/access-control">Access Control documentation</a>.
         A possible role is roles/dns.admin "DNS Administrator".
       </p>
+    `,
+  },
+  workloadIdentity: {
+    ...gcpWorkloadIdentity,
+    validateProviderConfig: config => validateGcpProviderConfig(config, { requireProjectID: true }),
+    help: `
+      <p>Enter the project that contains your DNS zones. For JWT Audience, use the value your OIDC provider accepts in the token. For Federation Provider Audience, copy <code>audience</code> from the downloaded credential configuration.</p>
+      <p>Grant the federated principal or impersonated service account permission to list zones and manage records. If you use impersonation, enter its URL and grant the principal the Workload Identity User role on the service account.</p>
+      <p><a href="https://github.com/gardener/gardener-extension-shoot-dns-service/blob/master/docs/usage/workloadidentity/gcp.md">Google Cloud DNS with Workload Identity</a></p>
     `,
   },
 }

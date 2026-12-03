@@ -525,10 +525,74 @@ describe('kube-client', () => {
 
         it('should delete a resource', () => {
           const testObject = new TestObject()
-          const [url, { method, searchParams }] = testObject.delete('namespace', 'name', dryRunOptions)
+          const [url, { method, searchParams, json }] = testObject.delete('namespace', 'name', dryRunOptions)
           expect(url).toBe('namespaces/namespace/dummies/name')
           expect(method).toBe('delete')
           expect(searchParams.toString()).toBe('dryRun=true')
+          expect(json).toBeUndefined()
+        })
+
+        it('sends delete preconditions in the HTTP/2 request body', () => {
+          const testObject = new TestObject()
+          const preconditions = { uid: 'original-uid' }
+          const [, request] = testObject.delete('namespace', 'name', { preconditions })
+          expect(request.json).toEqual({ apiVersion: 'v1', kind: 'DeleteOptions', preconditions })
+          expect(request.endStream).toBe(false)
+        })
+
+        it('carries delete options into the body when preconditions are set', () => {
+          const testObject = new TestObject()
+          const preconditions = { uid: 'original-uid' }
+          const [, request] = testObject.delete('namespace', 'name', {
+            preconditions,
+            dryRun: 'All',
+            gracePeriodSeconds: 30,
+            propagationPolicy: 'Foreground',
+          })
+          expect(request.json).toEqual({
+            apiVersion: 'v1',
+            kind: 'DeleteOptions',
+            preconditions,
+            dryRun: ['All'],
+            gracePeriodSeconds: 30,
+            propagationPolicy: 'Foreground',
+          })
+          expect(request.endStream).toBe(false)
+        })
+
+        it('preserves a query-only dry run when sending delete preconditions', () => {
+          const testObject = new TestObject()
+          const preconditions = { uid: 'original-uid' }
+          const [, request] = testObject.delete('namespace', 'name', {
+            preconditions,
+            searchParams: new URLSearchParams({ dryRun: 'All' }),
+          })
+          expect(request.json).toEqual({ apiVersion: 'v1', kind: 'DeleteOptions', preconditions, dryRun: ['All'] })
+        })
+
+        it('uses explicit search params over top-level delete options and converts their types', () => {
+          const testObject = new TestObject()
+          const preconditions = { uid: 'original-uid' }
+          const [, request] = testObject.delete('namespace', 'name', {
+            preconditions,
+            dryRun: ['ignored'],
+            gracePeriodSeconds: 30,
+            orphanDependents: true,
+            propagationPolicy: 'Foreground',
+            searchParams: new URLSearchParams({
+              dryRun: 'All',
+              gracePeriodSeconds: '0',
+              orphanDependents: 'FaLsE',
+            }),
+          })
+          expect(request.json).toEqual({
+            apiVersion: 'v1',
+            kind: 'DeleteOptions',
+            preconditions,
+            dryRun: ['All'],
+            gracePeriodSeconds: 0,
+            orphanDependents: false,
+          })
         })
 
         it('should delete multiple resources', () => {
