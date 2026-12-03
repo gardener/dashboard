@@ -64,6 +64,7 @@ describe('hooks', () => {
         { clientGroup: 'core.gardener.cloud', name: 'seeds', method: 'informer', args: [undefined, undefined] },
         { clientGroup: 'core.gardener.cloud', name: 'shoots', method: 'informerAllNamespaces', args: [undefined, undefined] },
         { clientGroup: 'seedmanagement.gardener.cloud', name: 'managedseeds', method: 'informer', args: ['garden', undefined, undefined] },
+        { clientGroup: 'core', name: 'configmaps', key: 'announcements', method: 'informer', args: ['garden', { fieldSelector: 'metadata.name=dashboard-announcements' }, undefined] },
         { clientGroup: 'core', name: 'resourcequotas', method: 'informerAllNamespaces', args: [undefined, undefined] },
         { clientGroup: 'coordination.k8s.io', name: 'leases', method: 'informer', args: () => [process.env.POD_NAMESPACE, leaseQuery, undefined] },
       ]
@@ -96,7 +97,7 @@ describe('hooks', () => {
 
         const informers = LifecycleHooks.createInformers(dashboardClient)
 
-        expect(Object.keys(informers)).toEqual(resources.map(({ name }) => name))
+        expect(Object.keys(informers)).toEqual(resources.map(({ name, key }) => key ?? name))
         expectInformerArgs(factories)
       })
 
@@ -200,7 +201,7 @@ describe('hooks', () => {
       const server = {}
       const ticketCache = {}
       const ioInstance = {}
-      const keys = ['leases', 'shoots', 'projects', 'seeds', 'managedseeds', 'resourcequotas']
+      const keys = ['leases', 'shoots', 'projects', 'seeds', 'managedseeds', 'announcements', 'resourcequotas']
       let informers
       let mockCreateInformers
 

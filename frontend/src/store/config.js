@@ -18,7 +18,6 @@ import { useApi } from '@/composables/useApi'
 import { useLogger } from '@/composables/useLogger'
 
 import { isValidMaintenanceHours } from '@/utils'
-import { hash } from '@/utils/crypto'
 import knownInfraVendors from '@/data/vendors/infra'
 import knownDNSVendors from '@/data/vendors/dns'
 import knownMachineImageVendors from '@/data/vendors/machineImage'
@@ -26,7 +25,6 @@ import knownMachineImageVendors from '@/data/vendors/machineImage'
 import map from 'lodash/map'
 import get from 'lodash/get'
 import isEmpty from 'lodash/isEmpty'
-import camelCase from 'lodash/camelCase'
 import find from 'lodash/find'
 import uniq from 'lodash/uniq'
 import pick from 'lodash/pick'
@@ -164,13 +162,12 @@ export const useConfigStore = defineStore('config', () => {
   const browserLocation = useBrowserLocation()
 
   const state = ref(null)
+  const announcement = ref(null)
+  let announcementGeneration = 0
+  let pendingAnnouncement = Promise.resolve()
 
   const isInitial = computed(() => {
     return state.value === null
-  })
-
-  const alert = computed(() => {
-    return state.value?.alert
   })
 
   const avatarSource = computed(() => {
@@ -407,28 +404,6 @@ export const useConfigStore = defineStore('config', () => {
     return experimental.value?.throttleDelayPerCluster ?? 10
   })
 
-  const alertBannerMessage = computed(() => {
-    return alert.value?.message
-  })
-
-  const alertBannerType = computed(() => {
-    return alert.value?.type ?? 'error'
-  })
-
-  const alertBannerIdentifier = computed(() => {
-    if (!alertBannerMessage.value) {
-      return
-    }
-    let identifier = alert.value?.identifier
-    if (identifier) {
-      identifier = camelCase(identifier)
-    } else {
-      identifier = hash(alertBannerMessage.value)
-    }
-    // we prefix the identifier coming from the configuration so that they do not clash with our internal identifiers (e.g. for the shoot editor warning)
-    return `cfg.${identifier}`
-  })
-
   const costObjectsSettings = computed(() => {
     const costObjects = state.value?.costObjects
     if (!costObjects) {
@@ -480,8 +455,36 @@ export const useConfigStore = defineStore('config', () => {
     state.value = value
   }
 
+  function fetchAnnouncement () {
+    return requestAnnouncement(() => api.getAnnouncement())
+  }
+
+  function saveAnnouncement (body) {
+    return requestAnnouncement(() => api.patchAnnouncement(body))
+  }
+
+  function requestAnnouncement (request) {
+    const generation = announcementGeneration
+    // Serialize reads and writes so socket refreshes cannot overwrite a newer save.
+    const result = pendingAnnouncement.then(async () => {
+      if (generation !== announcementGeneration) {
+        return
+      }
+      const { data } = await request()
+      if (generation === announcementGeneration) {
+        announcement.value = data
+      }
+      return data
+    })
+    pendingAnnouncement = result.catch(() => {})
+    return result
+  }
+
   async function $reset () {
     state.value = null
+    announcement.value = null
+    ++announcementGeneration
+    pendingAnnouncement = Promise.resolve()
   }
 
   function purposeRequiresHibernationSchedule (purpose) {
@@ -596,7 +599,6 @@ export const useConfigStore = defineStore('config', () => {
   return {
     isInitial,
     appVersion,
-    alert,
     avatarSource,
     accessRestriction,
     sla,
@@ -643,15 +645,15 @@ export const useConfigStore = defineStore('config', () => {
     isShootForceDeletionEnabled,
     isOidcObservabilityUrlsEnabled,
     throttleDelayPerCluster,
-    alertBannerMessage,
-    alertBannerType,
-    alertBannerIdentifier,
     costObjectsSettings,
     sortedDnsProviderTypeList,
     unreachableSeeds,
     purposeRequiresHibernationSchedule,
     isShootHasNoHibernationScheduleWarning,
     fetchConfig,
+    fetchAnnouncement,
+    saveAnnouncement,
+    announcement,
     setConfiguration,
     conditionForType,
     vendorDetails,
