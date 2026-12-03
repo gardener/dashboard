@@ -610,7 +610,7 @@ export function renderTemplate (template, data) {
 
     const end = placeholderEnd + closingDelimiter.length
     const key = template.slice(placeholderStart + 2, placeholderEnd)
-    const normalizedKey = isMustache ? key.trim() : key
+    const normalizedKey = key.trim()
     const hasMixedClosingDelimiter = !isMustache && template.charAt(end) === '}'
     if (!hasMixedClosingDelimiter && variables.has(normalizedKey)) {
       chunks.push(variables.get(normalizedKey))

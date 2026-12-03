@@ -35,8 +35,8 @@ import find from 'lodash/find'
 
 describe('utils', () => {
   describe('renderTemplate', () => {
-    it('replaces supported placeholders with data values', () => {
-      const template = '{{ productName }} has {{clusterCount}} clusters, is {{ active }}, and runs on ${providerType}' // eslint-disable-line no-template-curly-in-string
+    it('replaces supported placeholders with data values and ignores spaces', () => {
+      const template = '{{ productName }} has {{clusterCount}} clusters, is {{ active }}, and runs on ${providerType} (${ providerType })' // eslint-disable-line no-template-curly-in-string
       const data = {
         productName: 'Gardener',
         clusterCount: 3,
@@ -44,7 +44,7 @@ describe('utils', () => {
         providerType: 'aws',
       }
 
-      expect(renderTemplate(template, data)).toBe('Gardener has 3 clusters, is true, and runs on aws')
+      expect(renderTemplate(template, data)).toBe('Gardener has 3 clusters, is true, and runs on aws (aws)')
     })
 
     it('only replaces own variables that were supplied', () => {
