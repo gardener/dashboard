@@ -12,6 +12,7 @@ import {
 import filter from 'lodash/filter'
 import get from 'lodash/get'
 import head from 'lodash/head'
+import orderBy from 'lodash/orderBy'
 
 export function useShootAdvertisedAddresses (shootItem) {
   if (!isRef(shootItem)) {
@@ -24,7 +25,8 @@ export function useShootAdvertisedAddresses (shootItem) {
 
   function useAdvertisedAddressesForApplication (applicationName) {
     const advertisedAddresses = computed(() => {
-      return filter(shootAdvertisedAddresses.value, { application: applicationName })
+      const matches = filter(shootAdvertisedAddresses.value, { application: applicationName })
+      return orderBy(matches, [a => a.priority ?? -Infinity], ['desc'])
     })
 
     const url = computed(() => {
