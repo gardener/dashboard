@@ -379,7 +379,23 @@ NamespaceScoped.Writable = superclass => class extends NamespaceScoped.Creatable
     searchParams = normalizeSearchParams(method, searchParams, options)
     const request = { method, searchParams, signal }
     if (preconditions) {
-      request.json = { apiVersion: 'v1', kind: 'DeleteOptions', preconditions }
+      // A non-empty DeleteOptions body makes the apiserver ignore the query
+      // string, so carry any supplied delete options into the body as well.
+      const deleteOptions = { apiVersion: 'v1', kind: 'DeleteOptions', preconditions }
+      if (options.dryRun !== undefined) {
+        // DeleteOptions.dryRun is a string array, the query param is a scalar.
+        deleteOptions.dryRun = Array.isArray(options.dryRun) ? options.dryRun : [options.dryRun]
+      }
+      if (options.gracePeriodSeconds !== undefined) {
+        deleteOptions.gracePeriodSeconds = options.gracePeriodSeconds
+      }
+      if (options.propagationPolicy !== undefined) {
+        deleteOptions.propagationPolicy = options.propagationPolicy
+      }
+      if (options.orphanDependents !== undefined) {
+        deleteOptions.orphanDependents = options.orphanDependents
+      }
+      request.json = deleteOptions
       // Node closes HTTP/2 DELETE streams at the headers by default.
       request.endStream = false
     }

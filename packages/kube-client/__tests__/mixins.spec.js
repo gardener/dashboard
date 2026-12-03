@@ -539,6 +539,28 @@ describe('kube-client', () => {
           expect(request.endStream).toBe(false)
         })
 
+        it('carries delete options into the body when preconditions are set', () => {
+          const testObject = new TestObject()
+          const preconditions = { uid: 'original-uid' }
+          const [, request] = testObject.delete('namespace', 'name', {
+            preconditions,
+            dryRun: 'All',
+            gracePeriodSeconds: 30,
+            propagationPolicy: 'Foreground',
+            orphanDependents: false,
+          })
+          expect(request.json).toEqual({
+            apiVersion: 'v1',
+            kind: 'DeleteOptions',
+            preconditions,
+            dryRun: ['All'],
+            gracePeriodSeconds: 30,
+            propagationPolicy: 'Foreground',
+            orphanDependents: false,
+          })
+          expect(request.endStream).toBe(false)
+        })
+
         it('should delete multiple resources', () => {
           const testObject = new TestObject()
           const [url, { method, searchParams }] = testObject.deleteCollection('namespace', dryRunOptions)
