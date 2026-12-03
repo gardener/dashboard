@@ -7,7 +7,7 @@ inputs:
     description: The tag for which the hotfix should be created
     required: true
   github-token:
-    description: Token used for pushing changes and creating pull request
+    description: GitHub App installation token used to create branches, the signed commit, and the pull request
     required: true
   callback-action-path:
     description: Optional path to a callback action executed after bumping the version
@@ -58,6 +58,7 @@ runs:
         echo "Computed branches: $HOTFIX_BRANCH and $PREPARE_BRANCH"
 
     - name: Check and create branches (base on tag)
+      id: base
       shell: bash
       env:
         TAG: ${{ inputs.tag }}
@@ -100,9 +101,11 @@ runs:
         git checkout -b "$HOTFIX_BRANCH" "$TAG"
         git_with_auth push origin "$HOTFIX_BRANCH"
         git checkout -b "$PREPARE_BRANCH" "$HOTFIX_BRANCH"
+        printf 'sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
         echo "Created branches: $HOTFIX_BRANCH and $PREPARE_BRANCH"
 
     - name: Bump patch version
+      id: bump
       uses: gardener/cc-utils/.github/actions/version@00522ef3e8504bc7be46394a239a390f112336f6 # 1.2883.0
       env:
         HOTFIX_BRANCH: ${{ steps.branches.outputs.hotfix-branch }}
@@ -113,31 +116,32 @@ runs:
         commit-message: Bump patch version to ${version} for hotfix
         callback-action-path: ${{ steps.stage-callback.outputs.callback-path }}
 
-    - name: Push prepare branch and create Pull Request
+    - name: Create remote preparation branch
+      shell: bash
+      env:
+        BASE_SHA: ${{ steps.base.outputs.sha }}
+        PREPARE_BRANCH: ${{ steps.branches.outputs.prepare-branch }}
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+          -f ref="refs/heads/$PREPARE_BRANCH" -f sha="$BASE_SHA" --silent
+
+    - name: Create signed hotfix preparation commit
+      uses: gardener/cc-utils/.github/actions/signed-commit@00522ef3e8504bc7be46394a239a390f112336f6 # 1.2883.0
+      with:
+        token: ${{ inputs.github-token }}
+        branch: ${{ steps.branches.outputs.prepare-branch }}
+        expected-head-oid: ${{ steps.base.outputs.sha }}
+        message: Bump patch version to ${{ steps.bump.outputs.version }} for hotfix
+
+    - name: Create Pull Request
       shell: bash
       env:
         HOTFIX_BRANCH: ${{ steps.branches.outputs.hotfix-branch }}
         PREPARE_BRANCH: ${{ steps.branches.outputs.prepare-branch }}
         GH_TOKEN: ${{ inputs.github-token }}
-        GITHUB_TOKEN: ${{ inputs.github-token }}
       run: |
         set -euo pipefail
-        BASIC_AUTH="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
-        AUTH_HEADER="AUTHORIZATION: basic $BASIC_AUTH"
-
-        echo "::add-mask::$GITHUB_TOKEN"
-        echo "::add-mask::$BASIC_AUTH"
-        echo "::add-mask::$AUTH_HEADER"
-
-        git_with_auth() {
-          GIT_CONFIG_COUNT=1 \
-          GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
-          GIT_CONFIG_VALUE_0="$AUTH_HEADER" \
-          git "$@"
-        }
-
-        git_with_auth push origin "$PREPARE_BRANCH"
-
         gh pr create \
           --base "$HOTFIX_BRANCH" \
           --head "$PREPARE_BRANCH" \
