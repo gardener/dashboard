@@ -20,14 +20,34 @@ It is possible to change the branding of the Gardener Dashboard when using the [
 | `productSlogan` | Slogan that is displayed under the product title and on the login page| `Universal Kubernetes at Scale` |
 | `productLogoUrl` | URL for the product logo. You can also use [data:](https://developer.mozilla.org/en-US/docs/web/http/basics_of_http/data_urls) scheme for development. For production it is recommended to provide static assets | `/static/assets/logo.svg` |
 | `teaserHeight` | Height of the teaser in the [GMainNavigation](../../frontend/src/components/GMainNavigation.vue) component | `200` |
-| `teaserTemplate` | Custom HTML template to replace to teaser content. Supports simple `{{ key }}` placeholders but does not evaluate JavaScript expressions or Lodash `<% %>` blocks. | refer to [GTeaser](../../frontend/src/components/GTeaser.vue) |
+| `teaserTemplate` | Custom HTML template to replace the teaser content. Uses the shared [template syntax](#template-syntax). | refer to [GTeaser](../../frontend/src/components/GTeaser.vue) |
 | `loginTeaserHeight` | Height of the login teaser in the [GLogin](../../frontend/src/layouts/GLogin.vue) component | `260` |
-| `loginTeaserTemplate` | Custom HTML template to replace to login teaser content. Supports simple `{{ key }}` placeholders but does not evaluate JavaScript expressions or Lodash `<% %>` blocks. | refer to [GLoginTeaser](../../frontend/src/components/GLoginTeaser.vue) |
+| `loginTeaserTemplate` | Custom HTML template to replace the login teaser content. Uses the shared [template syntax](#template-syntax). | refer to [GLoginTeaser](../../frontend/src/components/GLoginTeaser.vue) |
 | `loginFooterHeight` | Height of the login footer in the [GLogin](../../frontend/src/layouts/GLogin.vue) component | `24` |
-| `loginFooterTemplate` | Custom HTML template to replace to login footer content. Supports simple `{{ key }}` placeholders but does not evaluate JavaScript expressions or Lodash `<% %>` blocks. | refer to [GLoginFooter](../../frontend/src/components/GLoginFooter.vue) |
+| `loginFooterTemplate` | Custom HTML template to replace the login footer content. Uses the shared [template syntax](#template-syntax). | refer to [GLoginFooter](../../frontend/src/components/GLoginFooter.vue) |
 | `loginHints` | Links [`{ title: string; href: string; }`](https://vuetifyjs.com/en/api/v-breadcrumbs/#props-items) to product related sites shown below the login button  | `undefined` |
 | `oidcLoginTitle` | Title of tabstrip for loginType OIDC | `OIDC` |
 | `oidcLoginText` | Text show above the login button on the OIDC tabstrip | `Press Login to be redirected to`<br> `configured OpenID Connect Provider.` |
+
+All three branding templates provide the branding properties (for example, `productName`, `productTitle`, and `productSlogan`), except properties whose names end in `Template`.
+The login teaser and footer also provide `landingPageUrl`; the login teaser additionally provides `minHeight`.
+
+### Template Syntax
+
+Branding templates, `ticket.newIssue` fields, and `accessRestriction.noItemsText` use the same placeholder syntax.
+Use `{{ key }}` or `${ key }` to insert a value supplied by the setting. Whitespace around the key is ignored: `{{key}}`, `{{ key }}`, `${key}`, and `${ key }` are equivalent.
+
+For example, with `region` set to `eu-west-1`, both of the following templates render as `Region: eu-west-1`:
+
+```text
+Region: {{ region }}
+Region: ${ region }
+```
+
+Only direct lookups of supplied keys are supported. Values are converted to strings and unknown keys are printed as text.
+JavaScript expressions, function calls, loops, and Lodash-style `<% %>` blocks are not evaluated and remain plain text as well.
+
+Available keys are listed with each setting: [branding](#branding), [ticket templates](../../charts/gardener-dashboard/values.yaml), and [access-restriction messages](access-restrictions.md#no-access-restrictions-available).
 
 ## Vendor Branding
 
