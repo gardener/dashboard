@@ -1167,7 +1167,7 @@ const RAW_RUNTIME_STATE =
           ["semver", "npm:7.8.6"],\
           ["socket.io-client", "npm:4.8.4"],\
           ["splitpanes", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.1.2"],\
-          ["statuses", "npm:2.0.2"],\
+          ["statuses", "npm:3.0.0"],\
           ["symbol-tree", "npm:3.2.4"],\
           ["toidentifier", "npm:1.0.1"],\
           ["unplugin-fonts", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:2.1.0"],\
@@ -10860,6 +10860,13 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/statuses-npm-2.0.2-2d84c63b8c-a9947d98ad.zip/node_modules/statuses/",\
         "packageDependencies": [\
           ["statuses", "npm:2.0.2"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:3.0.0", {\
+        "packageLocation": "./.yarn/cache/statuses-npm-3.0.0-473e46a2e3-3c53bf7da9.zip/node_modules/statuses/",\
+        "packageDependencies": [\
+          ["statuses", "npm:3.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
