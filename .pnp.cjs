@@ -1180,7 +1180,7 @@ const RAW_RUNTIME_STATE =
           ["vitest-fetch-mock", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:0.4.5"],\
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.46"],\
           ["vue-eslint-parser", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:10.4.2"],\
-          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.6.0"],\
+          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.6.1"],\
           ["vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.3.5"]\
         ],\
         "linkType": "SOFT"\
@@ -4304,11 +4304,11 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:abe1bdd8d339de404b3523eb080a3d28cceae1ef3191489ccb2d0ff77938373851cb4ea54a17f0c8229de5933c2fa744a072fe624730e3c70f8b386985cec5c2#npm:3.1.4", {\
-        "packageLocation": "./.yarn/__virtual__/@vue-macros-common-virtual-63db57758d/0/cache/@vue-macros-common-npm-3.1.4-3ed73da886-e3b1fe994d.zip/node_modules/@vue-macros/common/",\
+      ["virtual:aa553d4145bd56fa4c8890f5e42317a6b804b44aff8d927bb5519ea4d99df6bdece38a31be59c598f429d7a2929791f13df506569aff844f5991d035e7b686c2#npm:3.1.4", {\
+        "packageLocation": "./.yarn/__virtual__/@vue-macros-common-virtual-f74d5350db/0/cache/@vue-macros-common-npm-3.1.4-3ed73da886-e3b1fe994d.zip/node_modules/@vue-macros/common/",\
         "packageDependencies": [\
           ["@types/vue", null],\
-          ["@vue-macros/common", "virtual:abe1bdd8d339de404b3523eb080a3d28cceae1ef3191489ccb2d0ff77938373851cb4ea54a17f0c8229de5933c2fa744a072fe624730e3c70f8b386985cec5c2#npm:3.1.4"],\
+          ["@vue-macros/common", "virtual:aa553d4145bd56fa4c8890f5e42317a6b804b44aff8d927bb5519ea4d99df6bdece38a31be59c598f429d7a2929791f13df506569aff844f5991d035e7b686c2#npm:3.1.4"],\
           ["@vue/compiler-sfc", "npm:3.5.46"],\
           ["ast-kit", "npm:2.2.0"],\
           ["local-pkg", "npm:1.2.1"],\
@@ -4687,7 +4687,7 @@ const RAW_RUNTIME_STATE =
           ["@vueuse/router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:15.1.0"],\
           ["@vueuse/shared", "virtual:bdb053147a594e968c0abd1495dc076bc02a0333365952bc813e83a084391a0f739bdafca0297ffaec8874f9cbc5ffadbbc58d25c645e02edef0bf4afafc0689#npm:15.1.0"],\
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.46"],\
-          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.6.0"]\
+          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.6.1"]\
         ],\
         "packagePeers": [\
           "@types/vue-router",\
@@ -13025,15 +13025,15 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["vue-router", [\
-      ["npm:5.6.0", {\
-        "packageLocation": "./.yarn/cache/vue-router-npm-5.6.0-ff22cc0c55-fb199ff8ec.zip/node_modules/vue-router/",\
+      ["npm:5.6.1", {\
+        "packageLocation": "./.yarn/cache/vue-router-npm-5.6.1-de6670c25e-60f497157d.zip/node_modules/vue-router/",\
         "packageDependencies": [\
-          ["vue-router", "npm:5.6.0"]\
+          ["vue-router", "npm:5.6.1"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.6.0", {\
-        "packageLocation": "./.yarn/__virtual__/vue-router-virtual-abe1bdd8d3/0/cache/vue-router-npm-5.6.0-ff22cc0c55-fb199ff8ec.zip/node_modules/vue-router/",\
+      ["virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.6.1", {\
+        "packageLocation": "./.yarn/__virtual__/vue-router-virtual-aa553d4145/0/cache/vue-router-npm-5.6.1-de6670c25e-60f497157d.zip/node_modules/vue-router/",\
         "packageDependencies": [\
           ["@pinia/colada", null],\
           ["@types/pinia", null],\
@@ -13041,7 +13041,7 @@ const RAW_RUNTIME_STATE =
           ["@types/vite", null],\
           ["@types/vue", null],\
           ["@types/vue__compiler-sfc", null],\
-          ["@vue-macros/common", "virtual:abe1bdd8d339de404b3523eb080a3d28cceae1ef3191489ccb2d0ff77938373851cb4ea54a17f0c8229de5933c2fa744a072fe624730e3c70f8b386985cec5c2#npm:3.1.4"],\
+          ["@vue-macros/common", "virtual:aa553d4145bd56fa4c8890f5e42317a6b804b44aff8d927bb5519ea4d99df6bdece38a31be59c598f429d7a2929791f13df506569aff844f5991d035e7b686c2#npm:3.1.4"],\
           ["@vue/compiler-sfc", null],\
           ["@vue/devtools-api", "npm:8.2.1"],\
           ["ast-walker-scope", "npm:0.10.0"],\
@@ -13061,7 +13061,7 @@ const RAW_RUNTIME_STATE =
           ["unplugin-utils", "npm:0.3.2"],\
           ["vite", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:7.3.8"],\
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.46"],\
-          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.6.0"]\
+          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.6.1"]\
         ],\
         "packagePeers": [\
           "@pinia/colada",\
