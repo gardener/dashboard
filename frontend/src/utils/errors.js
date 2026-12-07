@@ -6,7 +6,7 @@
 
 'use strict'
 
-import statuses from 'statuses'
+import { message as statusMessages } from 'statuses'
 import toIdentifier from 'toidentifier'
 
 import get from 'lodash/get'
@@ -32,7 +32,7 @@ export function createError (name, message, properties) {
   if (typeof name === 'number') {
     const statusCode = name
     err.statusCode = statusCode
-    name = toIdentifier(get(statuses, [message, statusCode], 'http'))
+    name = get(statusMessages, statusCode, 'http')
   }
   name = toIdentifier(name)
   if (!name.endsWith('Error')) {
