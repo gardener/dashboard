@@ -15,7 +15,10 @@ import {
 import express from 'express'
 import request from 'supertest'
 import logger from '../lib/logger/index.js'
-import { ErrorTemplate, requestLogger } from '../lib/middleware.js'
+import {
+  ErrorTemplate,
+  requestLogger,
+} from '../lib/middleware.js'
 
 describe('middleware', () => {
   describe('ErrorTemplate', () => {
