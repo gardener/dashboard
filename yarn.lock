@@ -861,7 +861,7 @@ __metadata:
     semver: "npm:^7.6.0"
     socket.io-client: "npm:^4.7.5"
     splitpanes: "npm:^4.0.0"
-    statuses: "npm:^2.0.1"
+    statuses: "npm:^3.0.0"
     symbol-tree: "npm:^3.2.4"
     toidentifier: "npm:^1.0.1"
     unplugin-fonts: "npm:^2.0.0"
@@ -8287,6 +8287,13 @@ __metadata:
   version: 2.0.2
   resolution: "statuses@npm:2.0.2"
   checksum: 10c0/a9947d98ad60d01f6b26727570f3bcceb6c8fa789da64fe6889908fe2e294d57503b14bf2b5af7605c2d36647259e856635cd4c49eab41667658ec9d0080ec3f
+  languageName: node
+  linkType: hard
+
+"statuses@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "statuses@npm:3.0.0"
+  checksum: 10c0/3c53bf7da963a2b3ff333e724e5e265c9bfdd50615673c3dd96b28a37b85da0a44cd7f27a1d38a8e3f0b76e88271d1b67a53ddedd7302f400d50dd8bf34df4cc
   languageName: node
   linkType: hard
 

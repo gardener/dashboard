@@ -8,7 +8,7 @@ import * as errors from '@/utils/errors'
 
 describe('utils', () => {
   describe('errors', () => {
-    const message = 'message'
+    const message = 'Request failed'
     const properties = { foo: 'bar' }
 
     let statusCode
@@ -66,6 +66,14 @@ describe('utils', () => {
         ...properties,
       })
       expect(errors.isGatewayTimeoutError(err)).toBe(true)
+    })
+
+    it('should use HttpError for an unknown HTTP status code', () => {
+      expect(errors.createError(599, message)).toMatchObject({
+        name: 'HttpError',
+        message,
+        statusCode: 599,
+      })
     })
 
     it('should create an abort error', () => {
