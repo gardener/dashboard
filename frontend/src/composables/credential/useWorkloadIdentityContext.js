@@ -45,6 +45,11 @@ export function createWorkloadIdentityContextComposable (options = {}) {
   } = {}) {
     isCreateMode.value = true
     const namespace = options.namespace ?? authzStore.namespace
+    const metadata = { name, namespace }
+    if (Object.keys(labels).length) {
+      metadata.labels = cloneDeep(labels)
+    }
+
     const targetSystem = {
       type: workloadIdentityConfig.targetSystemType,
     }
@@ -54,7 +59,7 @@ export function createWorkloadIdentityContextComposable (options = {}) {
     manifest.value = {
       apiVersion: API_VERSION,
       kind: 'WorkloadIdentity',
-      metadata: { name, namespace, ...(Object.keys(labels).length ? { labels: cloneDeep(labels) } : {}) },
+      metadata,
       spec: {
         audiences: cloneDeep(workloadIdentityConfig.audiencesDefault ?? ['']),
         targetSystem,

@@ -19,6 +19,12 @@ const DNS_WORKLOAD_IDENTITY_TARGET_SYSTEMS = new Map([
   ['azure-private-dns', 'azure'],
   ['google-clouddns', 'gcp'],
 ])
+const DEFAULT_IMMUTABLE_PROVIDER_FIELDS = ['apiVersion', 'kind']
+// Provider-specific fields mirror immutableOnEdit in the frontend vendor definitions.
+const IMMUTABLE_PROVIDER_FIELDS = new Map([
+  ['azure', [...DEFAULT_IMMUTABLE_PROVIDER_FIELDS, 'tenantID', 'subscriptionID']],
+  ['gcp', [...DEFAULT_IMMUTABLE_PROVIDER_FIELDS, 'projectID']],
+])
 
 export async function list ({ user, params }) {
   const client = user.client
@@ -105,7 +111,7 @@ export async function createInfra ({ user, params }) {
   const { binding } = params
   validateCredentialsBinding(binding)
 
-  const { namespace } = binding.metadata
+  const namespace = binding.metadata.namespace
   const bindings = client['security.gardener.cloud'].credentialsbindings
   const descriptor = resolveCredential(params, { optional: true })
   if (!descriptor) {
@@ -362,25 +368,21 @@ function descriptorForCredentialReference ({ apiVersion, kind }) {
 }
 
 function resolveCredential (params, { optional = false } = {}) {
-  const resources = []
-  if (params?.secret !== undefined) {
-    resources.push([credentialDescriptors.secret, params.secret])
-  }
-  if (params?.workloadIdentity !== undefined) {
-    resources.push([credentialDescriptors.workloadIdentity, params.workloadIdentity])
-  }
+  const hasSecret = params?.secret !== undefined
+  const hasWorkloadIdentity = params?.workloadIdentity !== undefined
 
-  if (resources.length > 1) {
+  if (hasSecret && hasWorkloadIdentity) {
     throw createError(422, 'Provide exactly one credential resource')
   }
-  if (resources.length === 0) {
+  if (!hasSecret && !hasWorkloadIdentity) {
     if (optional) {
       return undefined
     }
     throw createError(422, 'A credential resource is required')
   }
 
-  const [descriptor, resource] = resources[0]
+  const descriptor = hasSecret ? credentialDescriptors.secret : credentialDescriptors.workloadIdentity
+  const resource = hasSecret ? params.secret : params.workloadIdentity
   if (!resource || resource.kind !== descriptor.kind || resource.apiVersion !== descriptor.apiVersion) {
     throw createError(422, `${descriptor.key} must be ${descriptor.apiVersion}, Kind=${descriptor.kind}`)
   }
@@ -439,21 +441,13 @@ function validateWorkloadIdentityUpdate (current, draft) {
     throw createError(422, 'WorkloadIdentity subject cannot be changed')
   }
 
-  for (const field of immutableProviderFields(target?.type)) {
+  const immutableFields = IMMUTABLE_PROVIDER_FIELDS.get(target?.type) ?? DEFAULT_IMMUTABLE_PROVIDER_FIELDS
+  for (const field of immutableFields) {
     const original = _.get(target?.providerConfig, field)
     const updated = _.get(updatedTarget?.providerConfig, field)
     if (!_.isEqual(original, updated)) {
       throw createError(422, `WorkloadIdentity ${field} cannot be changed`)
     }
-  }
-}
-
-// Provider-specific fields mirror immutableOnEdit in the frontend vendor definitions.
-function immutableProviderFields (type) {
-  switch (type) {
-    case 'azure': return ['apiVersion', 'kind', 'tenantID', 'subscriptionID']
-    case 'gcp': return ['apiVersion', 'kind', 'projectID']
-    default: return ['apiVersion', 'kind']
   }
 }
 

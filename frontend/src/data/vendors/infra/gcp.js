@@ -1,5 +1,7 @@
 import get from 'lodash/get'
 
+const GCP_PROJECT_ID_PATTERN = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/
+
 export const projectDetail = {
   label: 'Project',
   valueFrom: {
@@ -25,7 +27,7 @@ export const serviceAccountField = {
     projectID: {
       type: 'hasObjectProp',
       key: 'project_id',
-      pattern: /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/,
+      pattern: GCP_PROJECT_ID_PATTERN,
     },
     type: {
       type: 'hasObjectProp',
@@ -46,7 +48,7 @@ export const workloadIdentityProjectField = {
   validators: {
     projectID: {
       type: 'regex',
-      pattern: /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/,
+      pattern: GCP_PROJECT_ID_PATTERN,
       message: 'Enter a valid Google Cloud project ID',
     },
   },
