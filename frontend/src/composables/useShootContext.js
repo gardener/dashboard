@@ -849,6 +849,7 @@ export function createShootContextComposable (options = {}) {
     allZones,
     defaultNodesCIDR,
     infrastructureBindings,
+    credential,
     sortedKubernetesVersions,
     kubernetesVersionIsNotLatestPatch,
     allPurposes,
@@ -879,7 +880,7 @@ export function createShootContextComposable (options = {}) {
     region,
     networkingNodes,
     cloudProfile,
-    infrastructureBinding,
+    credential,
     configStore,
   })
   const providerInfrastructureContext = computed(() => {

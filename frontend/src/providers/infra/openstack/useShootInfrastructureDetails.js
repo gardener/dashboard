@@ -6,8 +6,6 @@
 
 import { computed } from 'vue'
 
-import { useCloudProviderBinding } from '@/composables/credential/useCloudProviderBinding'
-
 import { useOpenStackConstraints } from '@/providers/infra/openstack/cloudProfile'
 import {
   bestMatchForString,
@@ -23,10 +21,9 @@ export function createOpenstackInfrastructureDetailsContext ({
   manifest,
   region,
   cloudProfile,
-  infrastructureBinding,
+  credential,
   configStore,
 }) {
-  const { credential } = useCloudProviderBinding(infrastructureBinding)
   const {
     useOpenStackFloatingPoolNames,
     useOpenStackLoadBalancerProviderNames,

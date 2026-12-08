@@ -170,7 +170,7 @@ export function createShootHelperComposable (shootItem, options = {}) {
 
   const kubernetesVersionIsNotLatestPatch = useKubernetesVersionIsNotLatestPatch(kubernetesVersion)
 
-  const { selfTerminationDays } = useCloudProviderBinding(infrastructureBinding)
+  const { credential, selfTerminationDays } = useCloudProviderBinding(infrastructureBinding)
 
   const allPurposes = computed(() => {
     if (some(addons.value, 'enabled')) {
@@ -214,6 +214,7 @@ export function createShootHelperComposable (shootItem, options = {}) {
     defaultNodesCIDR,
     infrastructureBindings,
     infrastructureBinding,
+    credential,
     sortedKubernetesVersions,
     kubernetesVersionIsNotLatestPatch,
     allPurposes,
