@@ -109,7 +109,7 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@apidevtools/json-schema-ref-parser", "virtual:a7cba7ab8243d6df77c17317f6f14c336e1935d9f56a54d29c1f5ae5f68ca1ae55043bc56d99f29703f008cf6e636d7c6e9aed5c5f9875b4cf5a17731e6d6536#npm:16.0.3"],\
           ["@types/json-schema", "npm:7.0.15"],\
-          ["js-yaml", "npm:5.5.0"],\
+          ["js-yaml", "npm:5.5.1"],\
           ["undici", "npm:8.14.1"]\
         ],\
         "packagePeers": [\
@@ -909,7 +909,7 @@ const RAW_RUNTIME_STATE =
           ["globals", "npm:13.24.0"],\
           ["ignore", "npm:5.3.2"],\
           ["import-fresh", "npm:3.3.1"],\
-          ["js-yaml", "npm:4.3.2"],\
+          ["js-yaml", "npm:4.3.3"],\
           ["minimatch", "npm:3.1.5"],\
           ["strip-json-comments", "npm:3.1.1"]\
         ],\
@@ -1046,7 +1046,7 @@ const RAW_RUNTIME_STATE =
           ["helmet", "npm:8.3.0"],\
           ["http-errors", "npm:2.0.1"],\
           ["jose", "npm:6.3.0"],\
-          ["js-yaml", "npm:5.5.0"],\
+          ["js-yaml", "npm:5.5.1"],\
           ["jsonwebtoken", "npm:9.0.3"],\
           ["lodash", "npm:4.18.1"],\
           ["lodash-es", "npm:4.18.1"],\
@@ -1093,7 +1093,7 @@ const RAW_RUNTIME_STATE =
           ["eslint", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:10.16.0"],\
           ["eslint-plugin-import-x", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:4.18.1"],\
           ["eslint-plugin-lodash", "virtual:faee47847dc7127a4fda44fca2035ae541a9af6260b1926ad890f5f677339c049ea62d6b398ffa233a226c0b5c370a517802e428d53b03a3356e9a04d51e8e42#npm:8.1.0"],\
-          ["js-yaml", "npm:5.5.0"],\
+          ["js-yaml", "npm:5.5.1"],\
           ["lodash-es", "npm:4.18.1"],\
           ["neostandard", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:0.14.1"],\
           ["vite", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:7.3.8"],\
@@ -1153,7 +1153,7 @@ const RAW_RUNTIME_STATE =
           ["eventemitter3", "npm:5.0.4"],\
           ["floating-vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.4.0"],\
           ["highlight.js", "npm:11.12.0"],\
-          ["js-yaml", "npm:5.5.0"],\
+          ["js-yaml", "npm:5.5.1"],\
           ["jsdom", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:30.1.3"],\
           ["jwt-decode", "npm:4.0.0"],\
           ["lodash", "npm:4.18.1"],\
@@ -1265,7 +1265,7 @@ const RAW_RUNTIME_STATE =
           ["eslint-plugin-lodash", "virtual:faee47847dc7127a4fda44fca2035ae541a9af6260b1926ad890f5f677339c049ea62d6b398ffa233a226c0b5c370a517802e428d53b03a3356e9a04d51e8e42#npm:8.1.0"],\
           ["eslint-plugin-security", "npm:4.2.1"],\
           ["gtoken", "npm:8.0.0"],\
-          ["js-yaml", "npm:5.5.0"],\
+          ["js-yaml", "npm:5.5.1"],\
           ["lodash-es", "npm:4.18.1"],\
           ["neostandard", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:0.14.1"],\
           ["vite", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:7.3.8"],\
@@ -6330,7 +6330,7 @@ const RAW_RUNTIME_STATE =
           ["imurmurhash", "npm:0.1.4"],\
           ["is-glob", "npm:4.0.3"],\
           ["is-path-inside", "npm:3.0.3"],\
-          ["js-yaml", "npm:4.3.2"],\
+          ["js-yaml", "npm:4.3.3"],\
           ["json-stable-stringify-without-jsonify", "npm:1.0.1"],\
           ["levn", "npm:0.4.1"],\
           ["lodash.merge", "npm:4.6.2"],\
@@ -8065,19 +8065,19 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["js-yaml", [\
-      ["npm:4.3.2", {\
-        "packageLocation": "./.yarn/cache/js-yaml-npm-4.3.2-d3b0efff68-dedd34c2e8.zip/node_modules/js-yaml/",\
+      ["npm:4.3.3", {\
+        "packageLocation": "./.yarn/cache/js-yaml-npm-4.3.3-5e3c0c8d01-263e4a8fbb.zip/node_modules/js-yaml/",\
         "packageDependencies": [\
           ["argparse", "npm:2.0.1"],\
-          ["js-yaml", "npm:4.3.2"]\
+          ["js-yaml", "npm:4.3.3"]\
         ],\
         "linkType": "HARD"\
       }],\
-      ["npm:5.5.0", {\
-        "packageLocation": "./.yarn/cache/js-yaml-npm-5.5.0-9105c02476-311619f44d.zip/node_modules/js-yaml/",\
+      ["npm:5.5.1", {\
+        "packageLocation": "./.yarn/cache/js-yaml-npm-5.5.1-1334f757a7-bfbb271056.zip/node_modules/js-yaml/",\
         "packageDependencies": [\
           ["argparse", "npm:3.0.3"],\
-          ["js-yaml", "npm:5.5.0"]\
+          ["js-yaml", "npm:5.5.1"]\
         ],\
         "linkType": "HARD"\
       }]\
