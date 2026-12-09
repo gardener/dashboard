@@ -1045,7 +1045,7 @@ const RAW_RUNTIME_STATE =
           ["fnv-plus", "npm:1.3.1"],\
           ["helmet", "npm:8.3.0"],\
           ["http-errors", "npm:2.0.1"],\
-          ["jose", "npm:6.2.19"],\
+          ["jose", "npm:6.3.0"],\
           ["js-yaml", "npm:5.5.0"],\
           ["jsonwebtoken", "npm:9.0.3"],\
           ["lodash", "npm:4.18.1"],\
@@ -8024,10 +8024,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["jose", [\
-      ["npm:6.2.19", {\
-        "packageLocation": "./.yarn/cache/jose-npm-6.2.19-5a256a78e0-7ec2af9b20.zip/node_modules/jose/",\
+      ["npm:6.3.0", {\
+        "packageLocation": "./.yarn/cache/jose-npm-6.3.0-15a9d12683-2aee88737a.zip/node_modules/jose/",\
         "packageDependencies": [\
-          ["jose", "npm:6.2.19"]\
+          ["jose", "npm:6.3.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -9652,7 +9652,7 @@ const RAW_RUNTIME_STATE =
       ["npm:6.9.1", {\
         "packageLocation": "./.yarn/cache/openid-client-npm-6.9.1-c6f8f98cc8-9a3c90e936.zip/node_modules/openid-client/",\
         "packageDependencies": [\
-          ["jose", "npm:6.2.19"],\
+          ["jose", "npm:6.3.0"],\
           ["oauth4webapi", "npm:3.8.9"],\
           ["openid-client", "npm:6.9.1"]\
         ],\
