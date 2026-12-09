@@ -368,7 +368,7 @@ NamespaceScoped.Writable = superclass => class extends NamespaceScoped.Creatable
     return this[http.request](url, setPatchType({ method, searchParams, json: body, signal, onWarning }, PatchType.STRATEGIC_MERGE))
   }
 
-  delete (namespace, name, { searchParams, signal, ...options } = {}) {
+  delete (namespace, name, { preconditions, searchParams, signal, ...options } = {}) {
     assertNamespace(namespace)
     assertName(name)
     assertSearchParams(searchParams)
@@ -376,8 +376,16 @@ NamespaceScoped.Writable = superclass => class extends NamespaceScoped.Creatable
     assertOptions(options)
     const method = 'delete'
     const url = namespaceScopedUrl(this.constructor.names, namespace, name)
-    searchParams = normalizeSearchParams(method, searchParams, options)
-    return this[http.request](url, { method, searchParams, signal })
+    const normalizedSearchParams = normalizeSearchParams(method, searchParams, options)
+    const request = { method, searchParams: normalizedSearchParams, signal }
+    if (preconditions) {
+      // The apiserver reads delete options from the body when one is present.
+      const effectiveOptions = searchParams == null ? options : Object.fromEntries(normalizedSearchParams)
+      request.json = createDeleteOptions(preconditions, effectiveOptions)
+      // Node closes HTTP/2 DELETE streams at the headers by default.
+      request.endStream = false
+    }
+    return this[http.request](url, request)
   }
 
   deleteCollection (namespace, { searchParams, signal, ...options } = {}) {
@@ -542,6 +550,30 @@ function normalizeSearchParams (method, searchParams, options) {
     return null
   }
   return normalizedSearchParams
+}
+
+function createDeleteOptions (preconditions, { dryRun, gracePeriodSeconds, propagationPolicy, orphanDependents }) {
+  const options = { apiVersion: 'v1', kind: 'DeleteOptions', preconditions }
+  if (dryRun !== undefined) {
+    const values = Array.isArray(dryRun) ? dryRun : [dryRun]
+    options.dryRun = values.map(String)
+  }
+  if (gracePeriodSeconds != null) {
+    const seconds = Number(gracePeriodSeconds)
+    if (!/^[+-]?\d+$/.test(String(gracePeriodSeconds)) || !Number.isSafeInteger(seconds)) {
+      throw new TypeError('The delete option "gracePeriodSeconds" must be a safe integer')
+    }
+    options.gracePeriodSeconds = seconds
+  }
+  if (propagationPolicy != null) {
+    options.propagationPolicy = String(propagationPolicy)
+  }
+  if (orphanDependents != null) {
+    // Kubernetes treats "0" and case-insensitive "false" as false.
+    const value = String(orphanDependents).toLowerCase()
+    options.orphanDependents = value !== '0' && value !== 'false'
+  }
+  return options
 }
 
 async function normalizeListResponse (response, Resource) {

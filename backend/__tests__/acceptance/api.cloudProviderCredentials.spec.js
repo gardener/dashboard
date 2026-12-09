@@ -263,11 +263,15 @@ describe('api', function () {
         kind: 'Secret',
         ...find(fixtures.secrets.list(namespace), { metadata: { name: 'secret1', namespace } }),
       }
+      secret.metadata.resourceVersion = '42'
       const params = {
         secret,
       }
 
-      mockRequest.mockImplementationOnce(fixtures.secrets.mocks.patch())
+      mockRequest.mockResolvedValueOnce({
+        ...secret,
+        metadata: { ...secret.metadata, resourceVersion: '43' },
+      })
 
       const res = await agent
         .post('/api/cloudprovidercredentials')
@@ -293,7 +297,7 @@ describe('api', function () {
         secret,
       }
 
-      mockRequest.mockImplementationOnce(fixtures.secrets.mocks.patch())
+      mockRequest.mockImplementationOnce(fixtures.secrets.mocks.get())
       mockRequest.mockImplementationOnce(fixtures.secrets.mocks.create())
 
       const res = await agent
