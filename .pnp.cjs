@@ -998,10 +998,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@fontsource/roboto", [\
-      ["npm:5.3.0", {\
-        "packageLocation": "./.yarn/cache/@fontsource-roboto-npm-5.3.0-b30c2964be-68420d2c66.zip/node_modules/@fontsource/roboto/",\
+      ["npm:5.3.1", {\
+        "packageLocation": "./.yarn/cache/@fontsource-roboto-npm-5.3.1-3d9763ac00-f16d810cf2.zip/node_modules/@fontsource/roboto/",\
         "packageDependencies": [\
-          ["@fontsource/roboto", "npm:5.3.0"]\
+          ["@fontsource/roboto", "npm:5.3.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -1114,7 +1114,7 @@ const RAW_RUNTIME_STATE =
           ["@codemirror/state", "npm:6.7.6"],\
           ["@codemirror/theme-one-dark", "npm:6.1.3"],\
           ["@codemirror/view", "npm:6.44.2"],\
-          ["@fontsource/roboto", "npm:5.3.0"],\
+          ["@fontsource/roboto", "npm:5.3.1"],\
           ["@gardener-dashboard/frontend", "workspace:frontend"],\
           ["@kyvg/vue3-notification", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.4.2"],\
           ["@lezer/common", "npm:1.5.7"],\
