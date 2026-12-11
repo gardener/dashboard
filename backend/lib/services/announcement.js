@@ -62,7 +62,6 @@ export async function read () {
   return createAnnouncementSnapshot(cache.getAnnouncementConfigMap())
 }
 
-// Format an informer snapshot without accessing Kubernetes.
 export function createAnnouncementSnapshot (configMap) {
   if (configMap) {
     return createAnnouncementResponse(configMap.data, configMap)

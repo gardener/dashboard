@@ -520,7 +520,6 @@ export const useConfigStore = defineStore('config', () => {
 
   async function saveAnnouncement (body) {
     const response = await api.patchAnnouncement(body)
-    // The save response never updates the banner; only synchronized snapshots do.
     return response.data
   }
 
