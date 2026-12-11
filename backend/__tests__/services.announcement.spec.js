@@ -24,6 +24,7 @@ beforeEach(() => {
   config.frontend.alert = { message: '**Legacy** <script>unsafe()</script>', identifier: 'v1' }
   configMap = { metadata: { resourceVersion: '1' }, data: { message: '', type: 'info', identifier: '' } }
   vi.spyOn(cache, 'getAnnouncementConfigMap').mockReturnValue(undefined)
+  vi.spyOn(cache, 'hasAnnouncementConfigMapSynced').mockReturnValue(true)
   getConfigMap = vi.spyOn(configmaps, 'get').mockResolvedValue(configMap)
   vi.spyOn(configmaps, 'create')
   vi.spyOn(configmaps, 'mergePatch')
@@ -64,6 +65,12 @@ it('does not replace an existing empty announcement with the legacy alert', asyn
   expect(userConfigMaps.create).not.toHaveBeenCalled()
   expect(await dispatcher.synchronize({}, 'announcements', ['dashboard-announcements'])).toEqual([result])
   expect(getConfigMap).not.toHaveBeenCalled()
+})
+
+it('does not report a missing ConfigMap before the cache has synchronized', async () => {
+  cache.hasAnnouncementConfigMapSynced.mockReturnValue(false)
+  await expect(announcement.read()).rejects.toMatchObject({ statusCode: 503 })
+  await expect(dispatcher.synchronize({}, 'announcements', ['dashboard-announcements'])).rejects.toMatchObject({ statusCode: 503 })
 })
 
 it('previews sanitized Markdown without accessing ConfigMaps', async () => {
