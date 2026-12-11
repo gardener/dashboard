@@ -78,6 +78,36 @@ branding:
 
 Providers omitted from the branding configuration retain their built-in visibility. Landscape operators must therefore explicitly hide every provider that should not be offered and update the configuration when support for additional providers is added.
 
+## Dashboard Announcements
+
+Open **User Settings → Global → Dashboard Announcement Configuration** to
+configure a banner for all dashboard users.
+
+- **Message:** Supports sanitized Markdown and basic HTML. Leave it empty to remove the banner.
+- **Severity:** Sets the banner's appearance.
+- **Dismissal identifier:** This key will be written to local storage to remember when a user closes the banner on that browser and not show the message again. Users who closed a banner won't see a new message published with the same identifier; change the identifier to show a new message to everyone.
+  Leave it empty if you want the banner to re-appear on every reload.
+
+Use **View Preview** to check the message without publishing, then **Publish** to
+save it. Users who have an active dashboard session will receive updates automatically.
+
+Announcements are stored in the `garden/dashboard-announcements` ConfigMap on the
+virtual garden cluster. Required permissions:
+
+- Backend ServiceAccount: `list` and `watch` on this ConfigMap.
+- Logged-in editor: `patch` on this ConfigMap, plus `create` on ConfigMaps in `garden` for the first save.
+
+If the ConfigMap is missing and the editor lacks `create` permission, Publish is
+disabled. Ask an administrator to initialize the ConfigMap, then reopen the editor.
+
+For gardener-operator deployments, grant backend read permissions to the virtual
+garden's `kube-system/gardener-dashboard` ServiceAccount separately from the Helm chart.
+
+### Migrating from `frontendConfig.alert`
+When the ConfigMap is missing, `frontendConfig.alert` remains the fallback. The
+editor prefills legacy values and shows a migration notice when a legacy message
+is set. Publish to save them, then remove the legacy setting from `frontendConfig.alert`. Dismissals of the legacy alert are not carried over, so users who closed it will see it once more; a legacy alert without an identifier is no longer remembered as dismissed. The legacy fallback will be removed in a later version.
+
 ## Colors
 Gardener Dashboard has been built with Vuetify. We use Vuetify's built-in [theming support](https://vuetifyjs.com/en/features/theme/) to centrally configure colors that are used throughout the web application.
 Colors can be configured for both light and dark themes. Configuration is done via the helm chart, see the respective theme section there. Colors can be specified as HTML color code (e.g. `#FF0000` for red) or by referencing a color (e.g `grey.darken3` or `shades.white`) from Vuetify's Material Design [Color Pack](https://vuetifyjs.com/en/styles/colors/#javascript-color-pack).
