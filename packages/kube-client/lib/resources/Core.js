@@ -48,7 +48,7 @@ class Pod extends mix(Core).with(NamespaceScoped, Readable, Observable, Writable
   }
 }
 
-class ConfigMap extends mix(Core).with(NamespaceScoped, Readable) {
+class ConfigMap extends mix(Core).with(NamespaceScoped, Readable, Observable, Writable) {
   static get names () {
     return {
       plural: 'configmaps',
