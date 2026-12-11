@@ -129,6 +129,24 @@ describe('watches', function () {
     vi.clearAllMocks()
   })
 
+  describe('announcements', function () {
+    it('emits only uid and type notifications for ConfigMap changes', function () {
+      const configMap = {
+        metadata: { namespace: 'garden', name: 'dashboard-announcements', uid: 'announcement-1' },
+        data: { message: 'Maintenance', type: 'warning' },
+      }
+      watches.announcements(io, informer)
+      informer.emit('add', configMap)
+      informer.emit('update', configMap)
+      informer.emit('delete', configMap)
+      expect(nsp.emit.mock.calls).toEqual([
+        ['announcements', { uid: 'announcement-1', type: 'ADDED' }],
+        ['announcements', { uid: 'announcement-1', type: 'MODIFIED' }],
+        ['announcements', { uid: 'announcement-1', type: 'DELETED' }],
+      ])
+    })
+  })
+
   describe('shoots', function () {
     const foobarUnhealthy = chain(foobar)
       .cloneDeep()

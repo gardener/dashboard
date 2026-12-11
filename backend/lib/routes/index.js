@@ -7,6 +7,7 @@
 import _ from 'lodash-es'
 import config from '../config/index.js'
 import configRoute from './config.js'
+import announcementRoute from './announcement.js'
 import infoRoute from './info.js'
 import openapiRoute from '../openapi/index.js'
 import userRoute from './user.js'
@@ -26,6 +27,7 @@ import terminalsRoute from './terminals.js'
 
 const routes = {
   '/config': configRoute,
+  '/announcement': announcementRoute,
   '/info': infoRoute,
   '/openapi': openapiRoute,
   '/user': userRoute,
