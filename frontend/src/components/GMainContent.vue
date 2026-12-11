@@ -10,12 +10,13 @@ SPDX-License-Identifier: Apache-2.0
       ref="contentRef"
       class="g-main__content"
     >
-      <g-alert-banner
-        class="g-main__alert"
-        :message="alertBannerMessage"
-        :type="alertBannerType"
-        :identifier="alertBannerIdentifier"
-      />
+      <div class="g-main__alert">
+        <g-alert-banner
+          :message="announcement?.messageHtml"
+          :type="announcement?.type || 'info'"
+          :identifier="announcement?.identifier ? `announcement.${announcement.identifier}` : undefined"
+        />
+      </div>
       <div
         ref="wrapRef"
         class="g-main__wrap"
@@ -43,9 +44,7 @@ import GAlertBanner from '@/components/GAlertBanner.vue'
 const { mainRect } = useLayout()
 const configStore = useConfigStore()
 const {
-  alertBannerMessage,
-  alertBannerType,
-  alertBannerIdentifier,
+  announcement,
 } = storeToRefs(configStore)
 
 // refs
@@ -94,6 +93,8 @@ provide('mainContainer', wrapRef)
 
 .g-main__content > .g-main__alert {
     flex: 0 0 auto;
+    max-height: 300px;
+    overflow-y: auto;
 }
 
 .g-main__wrap {
