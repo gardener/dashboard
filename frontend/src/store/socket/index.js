@@ -27,6 +27,7 @@ import { useSeedStore } from '../seed'
 import { useSeedStatStore } from '../seedStat'
 import { useManagedSeedStore } from '../managedSeed'
 import { useManagedSeedShootStore } from '../managedSeedShoot'
+import { useConfigStore } from '../config'
 
 import { createSocket } from './helper'
 
@@ -43,6 +44,7 @@ export const useSocketStore = defineStore('socket', () => {
   const seedStatStore = useSeedStatStore()
   const managedSeedStore = useManagedSeedStore()
   const managedSeedShootStore = useManagedSeedShootStore()
+  const configStore = useConfigStore()
 
   const state = reactive({
     id: null,
@@ -63,6 +65,7 @@ export const useSocketStore = defineStore('socket', () => {
   const synchronizing = new Map([
     ['shoots', false],
     ['projects', false],
+    ['announcements', false],
     ['seeds', false],
     ['seedstats', false],
     ['managedseeds', false],
@@ -79,6 +82,7 @@ export const useSocketStore = defineStore('socket', () => {
     seedStatStore,
     managedSeedStore,
     managedSeedShootStore,
+    configStore,
   })
 
   const id = computed(() => {

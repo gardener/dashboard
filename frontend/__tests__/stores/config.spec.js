@@ -10,6 +10,9 @@ import {
 } from 'pinia'
 
 import { useConfigStore } from '@/store/config'
+import { useSocketStore } from '@/store/socket'
+
+import { useApi } from '@/composables/useApi'
 
 import netlifyDns from '@/data/vendors/dns/netlify'
 
@@ -68,6 +71,85 @@ describe('stores', () => {
           }],
         },
       })
+    })
+
+    it('coalesces pending announcement refreshes after a failed synchronization', async () => {
+      let rejectFirst
+      const latest = { message: 'Latest' }
+      const synchronize = vi.spyOn(useSocketStore(), 'synchronize')
+        .mockReturnValueOnce(new Promise((resolve, reject) => {
+          rejectFirst = reject
+        }))
+        .mockResolvedValueOnce([latest])
+      try {
+        const pending = configStore.synchronizeAnnouncement()
+        await configStore.synchronizeAnnouncement()
+        await configStore.synchronizeAnnouncement()
+        expect(synchronize).toHaveBeenCalledTimes(1)
+        rejectFirst(new Error('Acknowledgement failed'))
+        await pending
+        expect(synchronize).toHaveBeenCalledTimes(2)
+        expect(synchronize).toHaveBeenLastCalledWith('announcements', ['dashboard-announcements'])
+        expect(configStore.announcement).toEqual(latest)
+      } finally {
+        synchronize.mockRestore()
+      }
+    })
+
+    it('retries a failed announcement synchronization without a pending event', async () => {
+      vi.useFakeTimers()
+      const socketStore = useSocketStore()
+      const latest = { message: 'Latest' }
+      vi.spyOn(socketStore, 'connected', 'get').mockReturnValue(true)
+      const synchronize = vi.spyOn(socketStore, 'synchronize')
+        .mockRejectedValueOnce(new Error('operation has timed out'))
+        .mockRejectedValueOnce(new Error('Internal Server Error'))
+        .mockResolvedValueOnce([latest])
+      try {
+        const pending = configStore.synchronizeAnnouncement()
+        await vi.runAllTimersAsync()
+        await pending
+        expect(synchronize).toHaveBeenCalledTimes(3)
+        expect(configStore.announcement).toEqual(latest)
+      } finally {
+        synchronize.mockRestore()
+        vi.useRealTimers()
+      }
+    })
+
+    it('does not retry when no announcement is configured', async () => {
+      const socketStore = useSocketStore()
+      const empty = { message: '', type: 'info', identifier: '', messageHtml: '', configMapExists: false }
+      vi.spyOn(socketStore, 'connected', 'get').mockReturnValue(true)
+      const synchronize = vi.spyOn(socketStore, 'synchronize').mockResolvedValue([empty])
+      try {
+        await configStore.synchronizeAnnouncement()
+        expect(synchronize).toHaveBeenCalledTimes(1)
+        expect(configStore.announcement).toEqual(empty)
+      } finally {
+        synchronize.mockRestore()
+      }
+    })
+
+    it('does not overwrite synchronized banner state with the save response', async () => {
+      let resolveSave
+      const patchAnnouncement = vi.spyOn(useApi(), 'patchAnnouncement').mockReturnValue(new Promise(resolve => {
+        resolveSave = resolve
+      }))
+      try {
+        const saved = { message: 'Saved', resourceVersion: '2' }
+        const latest = { message: 'Latest', resourceVersion: '3' }
+        const saving = configStore.saveAnnouncement(saved)
+        configStore.setAnnouncement(latest)
+        resolveSave({ data: saved })
+        expect(await saving).toEqual(saved)
+        expect(patchAnnouncement).toHaveBeenCalledWith(saved)
+        expect(configStore.announcement).toEqual(latest)
+        await configStore.$reset()
+        expect(configStore.announcement).toBeNull()
+      } finally {
+        patchAnnouncement.mockRestore()
+      }
     })
 
     it('applies documented overrides without replacing internal vendor metadata', () => {
