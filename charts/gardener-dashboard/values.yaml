@@ -335,10 +335,12 @@ global:
         # the throttle delay. This helps in dynamically adjusting the delay based on the
         # number of active clusters, thereby optimizing network traffic and resource usage.
         throttleDelayPerCluster: 10
+      # Deprecated: manage the banner in the dashboard under User Settings → Global → Dashboard Announcement Configuration.
+      # This alert is only used as a fallback while the garden/dashboard-announcements ConfigMap does not exist.
       # alert:
       #   type: error
       #   message: This is an **alert** banner
-      #   # identifer: alert-identifier # Optional. If not set, a hash of the alert.message will be used as identifier. The identifier is used to store the user's decision to not show the alert message with this identifier again.
+      #   # identifier: alert-identifier # Optional. Used to remember that a user closed the banner. If not set, the banner is shown again after a reload.
 
       # terminal:
       #   shortcuts:

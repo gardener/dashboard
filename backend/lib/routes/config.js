@@ -67,8 +67,8 @@ export async function sanitizeFrontendConfig (frontendConfig) {
   }
 
   const sanitizedFrontendConfig = _.cloneDeep(frontendConfig)
+  delete sanitizedFrontendConfig.alert
   const {
-    alert = {},
     costObjects = [],
     sla = {},
     addonDefinition = {},
@@ -82,8 +82,6 @@ export async function sanitizeFrontendConfig (frontendConfig) {
       controlPlaneHighAvailabilityHelp = {},
     } = {},
   } = sanitizedFrontendConfig
-
-  tasks.push(convertAndSanitize(alert, 'message'))
 
   for (const costObject of costObjects) {
     tasks.push(convertAndSanitize(costObject, 'description'))

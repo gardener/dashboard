@@ -50,6 +50,18 @@ export function canListProjects (user) {
   })
 }
 
+export function canPatchAnnouncement (user) {
+  return hasAuthorization(user, {
+    resourceAttributes: {
+      verb: 'patch',
+      group: '',
+      resource: 'configmaps',
+      namespace: 'garden',
+      name: 'dashboard-announcements',
+    },
+  })
+}
+
 export function canGetOpenAPI (user) {
   return hasAuthorization(user, {
     nonResourceAttributes: {

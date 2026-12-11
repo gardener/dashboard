@@ -36,6 +36,16 @@ describe('stores', () => {
       mockGetSubjectRules = vi.spyOn(api, 'getSubjectRules')
     })
 
+    it('checks create permission for ConfigMap creation in garden', async () => {
+      mockGetSubjectRules.mockResolvedValueOnce(createRulesResponse([{
+        apiGroups: [''],
+        resources: ['configmaps'],
+        verbs: ['create'],
+      }]))
+      await authzStore.fetchGardenRules()
+      expect(authzStore.canCreateConfigMapsInGarden).toBe(true)
+    })
+
     it('does not publish prepared rules until they are activated', async () => {
       mockGetSubjectRules
         .mockResolvedValueOnce(createRulesResponse([]))

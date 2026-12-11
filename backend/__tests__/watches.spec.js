@@ -129,6 +129,34 @@ describe('watches', function () {
     vi.clearAllMocks()
   })
 
+  describe('announcements', function () {
+    it('emits only uid and type notifications for ConfigMap changes', function () {
+      const configMap = {
+        metadata: { namespace: 'garden', name: 'dashboard-announcements', uid: 'announcement-1' },
+        data: { message: 'Maintenance', type: 'warning' },
+      }
+      informer.store = { size: 1, untilHasSynced: Promise.resolve() }
+      watches.announcements(io, informer)
+      informer.emit('add', configMap)
+      informer.emit('update', configMap)
+      informer.emit('delete', configMap)
+      expect(nsp.emit.mock.calls).toEqual([
+        ['announcements', { uid: 'announcement-1', type: 'ADDED' }],
+        ['announcements', { uid: 'announcement-1', type: 'MODIFIED' }],
+        ['announcements', { uid: 'announcement-1', type: 'DELETED' }],
+      ])
+    })
+
+    it('should notify clients when the initial sync finds no ConfigMap', async function () {
+      informer.store = { size: 0, untilHasSynced: Promise.resolve() }
+      watches.announcements(io, informer)
+      await informer.store.untilHasSynced
+      expect(nsp.emit.mock.calls).toEqual([
+        ['announcements', { type: 'SYNCED' }],
+      ])
+    })
+  })
+
   describe('shoots', function () {
     const foobarUnhealthy = chain(foobar)
       .cloneDeep()

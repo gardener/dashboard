@@ -134,6 +134,23 @@ SPDX-License-Identifier: Apache-2.0
                 </g-list-item-content>
               </g-list-item>
             </template>
+            <template v-if="authzStore.canManageAnnouncement">
+              <v-divider inset />
+              <g-list-item>
+                <g-list-item-content
+                  label="Dashboard Announcement Configuration"
+                  description="Configure a message to be displayed to all users as a banner"
+                />
+                <template #append>
+                  <v-btn
+                    icon="mdi-cog-outline"
+                    variant="text"
+                    aria-label="Manage dashboard announcement"
+                    @click="announcementDialog = true"
+                  />
+                </template>
+              </g-list-item>
+            </template>
           </g-list>
         </v-card>
       </v-col>
@@ -250,6 +267,10 @@ SPDX-License-Identifier: Apache-2.0
         </v-card>
       </v-col>
     </v-row>
+    <g-announcement-dialog
+      v-if="authzStore.canManageAnnouncement && announcementDialog"
+      @close="announcementDialog = false"
+    />
     <v-dialog
       v-if="authzStore.canViewLandscape"
       v-model="allProjectsDialog"
@@ -445,6 +466,8 @@ import { useAuthzStore } from '@/store/authz'
 import { useConfigStore } from '@/store/config'
 import { useLocalStorageStore } from '@/store/localStorage'
 
+import GAnnouncementDialog from '@/components/dialogs/GAnnouncementDialog.vue'
+
 import { useShootAdminKubeconfig } from '@/composables/useShootAdminKubeconfig'
 import {
   getEnabledOperationsViewExclusionReasons,
@@ -453,6 +476,7 @@ import {
 
 const localStorageStore = useLocalStorageStore()
 const allProjectsDialog = ref(false)
+const announcementDialog = ref(false)
 const showIgnoredTicketLabels = ref(false)
 const defaultClusterViewSettingsItem = ref()
 const clusterOperationsSettingsItem = ref()
@@ -470,6 +494,7 @@ const {
 
 const authzStore = useAuthzStore()
 const configStore = useConfigStore()
+
 const route = useRoute()
 const router = useRouter()
 const deepLinkedSetting = computed(() => {

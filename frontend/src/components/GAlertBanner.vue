@@ -5,14 +5,17 @@ SPDX-License-Identifier: Apache-2.0
 -->
 
 <template>
+  <!-- To avoid confusion we override the warning and error icons here
+  because the default error icon looks like a "close" button -->
   <v-alert
     v-model="alertVisible"
     class="alertBanner"
     :type="type"
+    :icon="icon"
     :color="color"
     :rounded="0"
     variant="flat"
-    closable
+    :closable="props.closable"
   >
     <slot name="message">
       <div
@@ -29,6 +32,8 @@ import {
   useSlots,
   toRef,
   toRefs,
+  ref,
+  watch,
 } from 'vue'
 
 import { useLocalStorageStore } from '@/store/localStorage'
@@ -37,7 +42,6 @@ import { transformHtml } from '@/utils'
 
 const slots = useSlots()
 
-// props
 const props = defineProps({
   message: { // alternatively, use message slot
     type: String,
@@ -55,15 +59,33 @@ const props = defineProps({
   transition: {
     type: String,
   },
+  closable: {
+    type: Boolean,
+    default: true,
+  },
 })
 
 const { type, color } = toRefs(props)
 const localStorageStore = useLocalStorageStore()
 const hiddenMessages = toRef(localStorageStore, 'hiddenMessages')
+const dismissed = ref(false)
 
-// computed
+watch(() => [props.message, props.type, props.identifier], () => {
+  dismissed.value = false
+})
+
 const hasMessage = computed(() => {
   return !!(slots.message || props.message)
+})
+const icon = computed(() => {
+  switch (type.value) {
+    case 'warning':
+      return 'mdi-alert'
+    case 'error':
+      return 'mdi-alert-circle'
+    default:
+      return undefined
+  }
 })
 const permanentlyHidden = computed({
   get () {
@@ -80,9 +102,10 @@ const permanentlyHidden = computed({
 })
 const alertVisible = computed({
   get () {
-    return hasMessage.value && !permanentlyHidden.value
+    return hasMessage.value && !dismissed.value && !permanentlyHidden.value
   },
   set (value) {
+    dismissed.value = !value
     if (!value) {
       permanentlyHidden.value = true
     }
@@ -90,3 +113,34 @@ const alertVisible = computed({
 })
 const messageHtml = computed(() => transformHtml(props.message))
 </script>
+
+<style lang="scss" scoped>
+.alertBanner {
+  grid-template-areas: "prepend content append close";
+  align-items: start;
+
+  :deep(.v-alert__content) {
+    align-self: start;
+  }
+}
+
+.alert-banner-message {
+  > :deep(:first-child) {
+    margin-top: 0;
+  }
+
+  > :deep(:last-child) {
+    margin-bottom: 0;
+  }
+
+  :deep(a) {
+    color: inherit !important;
+    text-decoration: underline !important;
+  }
+
+  :deep(a:hover),
+  :deep(a:hover .text-decoration-underline) {
+    text-decoration-thickness: 3px !important;
+  }
+}
+</style>

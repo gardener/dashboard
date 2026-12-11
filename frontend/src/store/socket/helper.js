@@ -22,6 +22,7 @@ export function createSocket (state, context) {
     seedStatStore,
     managedSeedStore,
     managedSeedShootStore,
+    configStore,
   } = context
 
   const socket = io({
@@ -120,7 +121,10 @@ export function createSocket (state, context) {
       logger.error('Failed to synchronize projects after reconnect: %s', err.message)
     })
     seedStatStore.synchronize()
+    configStore.synchronizeAnnouncement()
   })
+
+  socket.on('announcements', () => configStore.synchronizeAnnouncement())
 
   socket.on('disconnect', async reason => {
     const isSessionExpired = await authnStore.isExpired()

@@ -11,7 +11,10 @@ import {
 import { mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 
+import { useConfigStore } from '@/store/config'
+
 import GMainContent from '@/components/GMainContent.vue'
+import GAlertBanner from '@/components/GAlertBanner.vue'
 
 const { createVuetifyPlugin } = global.fixtures.helper
 
@@ -30,14 +33,18 @@ const TestComponent = defineComponent({
 describe('components', () => {
   describe('g-main-content', () => {
     it('includes the alert banner in the viewport-bounded content area', async () => {
+      const pinia = createPinia()
+      const configStore = useConfigStore(pinia)
+      configStore.setAnnouncement({ messageHtml: '<p>Maintenance</p>', type: 'warning', identifier: 'maintenance' })
       const wrapper = mount(TestComponent, {
         global: {
           plugins: [
             createVuetifyPlugin(),
-            createPinia(),
+            pinia,
           ],
           stubs: {
             GAlertBanner: {
+              props: ['message', 'type', 'identifier'],
               template: '<div class="alert-banner-stub" />',
             },
             RouterView: true,
@@ -48,10 +55,18 @@ describe('components', () => {
       await nextTick()
 
       const content = wrapper.get('.g-main__content')
-      const alertBanner = content.get('.alert-banner-stub')
+      const alertBanner = content.get('.g-main__alert')
       expect(content.element.style.height).toBe('calc(100vh - 64px)')
       expect(alertBanner.classes()).toContain('g-main__alert')
       expect(content.get('.g-main__wrap').exists()).toBe(true)
+      expect(wrapper.findComponent(GAlertBanner).props()).toEqual({
+        message: '<p>Maintenance</p>', type: 'warning', identifier: 'announcement.maintenance',
+      })
+      configStore.setAnnouncement({ messageHtml: '', identifier: '' })
+      await nextTick()
+      expect(wrapper.findComponent(GAlertBanner).props()).toEqual({
+        message: '', type: 'info', identifier: undefined,
+      })
     })
   })
 })
