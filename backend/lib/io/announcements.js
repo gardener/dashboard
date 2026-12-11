@@ -7,6 +7,5 @@
 import { read } from '../services/announcement.js'
 
 export async function synchronize () {
-  // This singleton always returns its current value, including the deletion fallback.
   return [await read()]
 }

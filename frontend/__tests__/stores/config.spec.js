@@ -73,7 +73,7 @@ describe('stores', () => {
       })
     })
 
-    it('coalesces pending announcement refreshes after a failed synchronization', async () => {
+    it('should sync again for updates that arrived during a failed sync', async () => {
       let rejectFirst
       const latest = { message: 'Latest' }
       const synchronize = vi.spyOn(useSocketStore(), 'synchronize')
@@ -96,7 +96,7 @@ describe('stores', () => {
       }
     })
 
-    it('retries a failed announcement synchronization without a pending event', async () => {
+    it('should retry on failure even if there is no update event', async () => {
       vi.useFakeTimers()
       const socketStore = useSocketStore()
       const latest = { message: 'Latest' }
@@ -117,7 +117,7 @@ describe('stores', () => {
       }
     })
 
-    it('does not retry when no announcement is configured', async () => {
+    it('should not retry when no announcement is configured', async () => {
       const socketStore = useSocketStore()
       const empty = { message: '', type: 'info', identifier: '', messageHtml: '', configMapExists: false }
       vi.spyOn(socketStore, 'connected', 'get').mockReturnValue(true)
@@ -131,7 +131,7 @@ describe('stores', () => {
       }
     })
 
-    it('does not overwrite synchronized banner state with the save response', async () => {
+    it('should not overwrite the banner on save', async () => {
       let resolveSave
       const patchAnnouncement = vi.spyOn(useApi(), 'patchAnnouncement').mockReturnValue(new Promise(resolve => {
         resolveSave = resolve
