@@ -135,6 +135,7 @@ describe('watches', function () {
         metadata: { namespace: 'garden', name: 'dashboard-announcements', uid: 'announcement-1' },
         data: { message: 'Maintenance', type: 'warning' },
       }
+      informer.store = { size: 1, untilHasSynced: Promise.resolve() }
       watches.announcements(io, informer)
       informer.emit('add', configMap)
       informer.emit('update', configMap)
@@ -143,6 +144,15 @@ describe('watches', function () {
         ['announcements', { uid: 'announcement-1', type: 'ADDED' }],
         ['announcements', { uid: 'announcement-1', type: 'MODIFIED' }],
         ['announcements', { uid: 'announcement-1', type: 'DELETED' }],
+      ])
+    })
+
+    it('should notify clients when the initial sync finds no ConfigMap', async function () {
+      informer.store = { size: 0, untilHasSynced: Promise.resolve() }
+      watches.announcements(io, informer)
+      await informer.store.untilHasSynced
+      expect(nsp.emit.mock.calls).toEqual([
+        ['announcements', { type: 'SYNCED' }],
       ])
     })
   })
