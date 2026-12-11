@@ -56,6 +56,9 @@ function getLegacyAnnouncementDefaults () {
 
 // Announcements are intentionally public to all authenticated dashboard users.
 export async function read () {
+  if (!cache.hasAnnouncementConfigMapSynced()) {
+    throw new httpErrors.ServiceUnavailable('Dashboard announcements are not synchronized yet')
+  }
   return createAnnouncementSnapshot(cache.getAnnouncementConfigMap())
 }
 
