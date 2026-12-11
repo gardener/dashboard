@@ -1043,7 +1043,7 @@ const RAW_RUNTIME_STATE =
           ["express-static-gzip", "npm:3.0.2"],\
           ["fast-json-patch", "npm:3.1.2"],\
           ["fnv-plus", "npm:1.3.1"],\
-          ["helmet", "npm:8.3.0"],\
+          ["helmet", "npm:8.3.1"],\
           ["http-errors", "npm:2.0.1"],\
           ["jose", "npm:6.3.0"],\
           ["js-yaml", "npm:5.5.1"],\
@@ -7609,10 +7609,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["helmet", [\
-      ["npm:8.3.0", {\
-        "packageLocation": "./.yarn/cache/helmet-npm-8.3.0-010a4aefcf-69f33ca716.zip/node_modules/helmet/",\
+      ["npm:8.3.1", {\
+        "packageLocation": "./.yarn/cache/helmet-npm-8.3.1-16b3c5cba8-206713452d.zip/node_modules/helmet/",\
         "packageDependencies": [\
-          ["helmet", "npm:8.3.0"]\
+          ["helmet", "npm:8.3.1"]\
         ],\
         "linkType": "HARD"\
       }]\
