@@ -125,6 +125,14 @@ const messageHtml = computed(() => transformHtml(props.message))
 }
 
 .alert-banner-message {
+  > :deep(:first-child) {
+    margin-top: 0;
+  }
+
+  > :deep(:last-child) {
+    margin-bottom: 0;
+  }
+
   :deep(a) {
     color: inherit !important;
     text-decoration: underline !important;
