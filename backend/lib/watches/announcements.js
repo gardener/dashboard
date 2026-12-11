@@ -15,4 +15,10 @@ export default (io, informer) => {
   informer.on('add', object => handleEvent('ADDED', object))
   informer.on('update', object => handleEvent('MODIFIED', object))
   informer.on('delete', object => handleEvent('DELETED', object))
+
+  informer.store.untilHasSynced.then(() => {
+    if (!informer.store.size) {
+      namespace.emit('announcements', { type: 'SYNCED' })
+    }
+  })
 }
