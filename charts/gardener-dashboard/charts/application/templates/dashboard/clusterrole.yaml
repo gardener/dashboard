@@ -68,6 +68,15 @@ rules:
 - apiGroups:
   - ""
   resources:
+  - configmaps
+  verbs:
+  - list
+  - watch
+  resourceNames:
+  - dashboard-announcements
+- apiGroups:
+  - ""
+  resources:
   - resourcequotas
   verbs:
   - list

@@ -115,6 +115,21 @@ exports[`gardener-dashboard > clusterrole > should render the template with defa
       "apiGroups": [
         "",
       ],
+      "resourceNames": [
+        "dashboard-announcements",
+      ],
+      "resources": [
+        "configmaps",
+      ],
+      "verbs": [
+        "list",
+        "watch",
+      ],
+    },
+    {
+      "apiGroups": [
+        "",
+      ],
       "resources": [
         "resourcequotas",
       ],
