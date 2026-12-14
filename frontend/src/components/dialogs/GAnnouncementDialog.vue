@@ -7,11 +7,11 @@ SPDX-License-Identifier: Apache-2.0
 <template>
   <g-dialog
     ref="dialog"
+    v-model:error-message="error"
     width="600"
     confirm-button-text="Publish"
     :cancel-button-text="saving ? '' : 'Cancel'"
-    :valid="!!draft && !saving && !cannotCreateAnnouncement"
-    :error-message="error"
+    :valid="!!draft && !saving"
     @dialog-closed="$emit('close')"
   >
     <template #caption>
@@ -77,27 +77,6 @@ SPDX-License-Identifier: Apache-2.0
             :closable="false"
           />
         </div>
-        <v-alert
-          v-if="cannotCreateAnnouncement"
-          type="warning"
-          icon="mdi-alert"
-          color="tonal-warning"
-          variant="tonal"
-          class="mt-4"
-        >
-          You do not have permission to create the announcement ConfigMap.
-          Ask an administrator to initialize it, then reopen this editor.
-        </v-alert>
-        <v-alert
-          v-else-if="hasLegacyAnnouncement"
-          type="warning"
-          icon="mdi-alert"
-          color="tonal-warning"
-          variant="tonal"
-          class="mt-4"
-        >
-          This announcement was loaded from legacy configuration. Click "Publish" to save it as a dashboard announcement.
-        </v-alert>
       </v-card-text>
     </template>
   </g-dialog>
@@ -105,14 +84,12 @@ SPDX-License-Identifier: Apache-2.0
 
 <script setup>
 import {
-  computed,
   onMounted,
   ref,
   watch,
 } from 'vue'
 
 import { useConfigStore } from '@/store/config'
-import { useAuthzStore } from '@/store/authz'
 
 import GDialog from '@/components/dialogs/GDialog.vue'
 import GAlertBanner from '@/components/GAlertBanner.vue'
@@ -122,7 +99,6 @@ import { useApi } from '@/composables/useApi'
 defineEmits(['close'])
 const dialog = ref()
 const draft = ref()
-const hasLegacyAnnouncement = ref(false)
 const saving = ref(false)
 const error = ref('')
 const previewHtml = ref('')
@@ -130,11 +106,6 @@ const previewLoading = ref(false)
 const previewError = ref('')
 const api = useApi()
 const store = useConfigStore()
-const authzStore = useAuthzStore()
-
-const cannotCreateAnnouncement = computed(() => {
-  return draft.value?.resourceVersion === '' && !authzStore.canCreateConfigMapsInGarden
-})
 
 watch(() => draft.value?.message, () => {
   previewHtml.value = ''
@@ -177,12 +148,11 @@ onMounted(async () => {
   })
   try {
     const response = await api.getAnnouncement()
-    hasLegacyAnnouncement.value = !response.data.configMapExists && Boolean(response.data.message)
     draft.value = {
       message: response.data.message,
       type: response.data.type,
       identifier: response.data.identifier,
-      resourceVersion: response.data.resourceVersion ?? '',
+      resourceVersion: response.data.resourceVersion,
     }
   } catch (err) {
     error.value = err.response?.data?.message || err.message

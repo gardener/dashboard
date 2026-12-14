@@ -221,10 +221,6 @@ export const useAuthzStore = defineStore('authz', () => {
     return canI(gardenStatus.value, 'patch', '', 'configmaps', 'dashboard-announcements')
   })
 
-  const canCreateConfigMapsInGarden = computed(() => {
-    return canI(gardenStatus.value, 'create', '', 'configmaps')
-  })
-
   const hasControlPlaneTerminalAccess = computed(() => {
     return configStore.isTerminalEnabled &&
       canCreateTerminals.value &&
@@ -352,7 +348,6 @@ export const useAuthzStore = defineStore('authz', () => {
     canCreateShootsViewerkubeconfigInGarden,
     canGetConfigMapsInGarden,
     canManageAnnouncement,
-    canCreateConfigMapsInGarden,
     isGardenInitial,
     hasRulesForNamespace,
     canGetCloudProviderCredentialsForNamespace,

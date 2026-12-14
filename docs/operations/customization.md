@@ -92,21 +92,24 @@ Use **View Preview** to check the message without publishing, then **Publish** t
 save it. Users who have an active dashboard session will receive updates automatically.
 
 Announcements are stored in the `garden/dashboard-announcements` ConfigMap on the
-virtual garden cluster. Required permissions:
+virtual garden cluster. The Helm chart and gardener-operator create it with an empty message.
+The dashboard never creates it; if it is missing, no banner is shown and a warning is logged.
 
-- Backend ServiceAccount: `list` and `watch` on this ConfigMap.
-- Logged-in editor: `patch` on this ConfigMap, plus `create` on ConfigMaps in `garden` for the first save.
+Required permissions:
 
-If the ConfigMap is missing and the editor lacks `create` permission, Publish is
-disabled. Ask an administrator to initialize the ConfigMap, then reopen the editor.
+- Backend ServiceAccount: `list` and `watch` on this ConfigMap (included in the Helm chart and gardener-operator).
+- Logged-in editor: `patch` on this ConfigMap.
 
-For gardener-operator deployments, grant backend read permissions to the virtual
-garden's `kube-system/gardener-dashboard` ServiceAccount separately from the Helm chart.
+If you deploy neither with the Helm chart nor with gardener-operator, create the ConfigMap once and
+grant the backend read permissions to the dashboard's ServiceAccount separately:
 
-### Migrating from `frontendConfig.alert`
-When the ConfigMap is missing, `frontendConfig.alert` remains the fallback. The
-editor prefills legacy values and shows a migration notice when a legacy message
-is set. Publish to save them, then remove the legacy setting from `frontendConfig.alert`. Dismissals of the legacy alert are not carried over, so users who closed it will see it once more; a legacy alert without an identifier is no longer remembered as dismissed. The legacy fallback will be removed in a later version.
+```sh
+kubectl -n garden create configmap dashboard-announcements \
+  --from-literal=message= --from-literal=type= --from-literal=identifier=
+```
+
+> [!NOTE]
+> The former `frontendConfig.alert` setting is no longer supported. Configure the banner as described above instead.
 
 ## Colors
 Gardener Dashboard has been built with Vuetify. We use Vuetify's built-in [theming support](https://vuetifyjs.com/en/features/theme/) to centrally configure colors that are used throughout the web application.

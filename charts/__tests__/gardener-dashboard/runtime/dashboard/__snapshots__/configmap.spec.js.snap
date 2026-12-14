@@ -65,29 +65,6 @@ exports[`gardener-dashboard > configmap > access restrictions > should render th
 }
 `;
 
-exports[`gardener-dashboard > configmap > alert > should render the template w/ \`alert.identifier\` 1`] = `
-{
-  "frontend": {
-    "alert": {
-      "identifier": "bar",
-      "message": "foo",
-      "type": "warning",
-    },
-  },
-}
-`;
-
-exports[`gardener-dashboard > configmap > alert > should render the template w/o \`alert.identifier\` 1`] = `
-{
-  "frontend": {
-    "alert": {
-      "message": "foo",
-      "type": "warning",
-    },
-  },
-}
-`;
-
 exports[`gardener-dashboard > configmap > avatarSource > should render the template with avatarSource 1`] = `
 {
   "frontend": {

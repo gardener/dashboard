@@ -93,7 +93,10 @@ provide('mainContainer', wrapRef)
 
 .g-main__content > .g-main__alert {
     flex: 0 0 auto;
-    max-height: 300px;
+}
+
+.g-main__alert .v-alert__content {
+    max-height: min(300px, 30vh);
     overflow-y: auto;
 }
 

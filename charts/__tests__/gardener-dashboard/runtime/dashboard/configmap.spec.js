@@ -443,50 +443,6 @@ describe('gardener-dashboard', function () {
       })
     })
 
-    describe('alert', function () {
-      it('should render the template w/o `alert.identifier`', async function () {
-        const values = {
-          global: {
-            dashboard: {
-              frontendConfig: {
-                alert: {
-                  message: 'foo',
-                  type: 'warning',
-                },
-              },
-            },
-          },
-        }
-        const documents = await renderTemplates(templates, values)
-        expect(documents).toHaveLength(1)
-        const [configMap] = documents
-        const config = yamlLoad(configMap.data['config.yaml'])
-        expect(pick(config, ['frontend.alert'])).toMatchSnapshot()
-      })
-
-      it('should render the template w/ `alert.identifier`', async function () {
-        const values = {
-          global: {
-            dashboard: {
-              frontendConfig: {
-                alert: {
-                  message: 'foo',
-                  type: 'warning',
-                  identifier: 'bar',
-                },
-              },
-            },
-          },
-        }
-        const documents = await renderTemplates(templates, values)
-        expect(documents).toHaveLength(1)
-        const [configMap] = documents
-        expect(configMap.metadata.name).toBe(name)
-        const config = yamlLoad(configMap.data['config.yaml'])
-        expect(pick(config, ['frontend.alert'])).toMatchSnapshot()
-      })
-    })
-
     describe('terminal shortcuts', function () {
       it('should render the template', async function () {
         const values = {

@@ -13,7 +13,11 @@ export default (io, informer) => {
   }
 
   informer.on('add', object => handleEvent('ADDED', object))
-  informer.on('update', object => handleEvent('MODIFIED', object))
+  informer.on('update', (object, oldObject) => {
+    if (object.metadata.resourceVersion !== oldObject?.metadata.resourceVersion) {
+      handleEvent('MODIFIED', object)
+    }
+  })
   informer.on('delete', object => handleEvent('DELETED', object))
 
   informer.store.untilHasSynced.then(() => {

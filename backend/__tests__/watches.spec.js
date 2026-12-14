@@ -132,13 +132,15 @@ describe('watches', function () {
   describe('announcements', function () {
     it('emits only uid and type notifications for ConfigMap changes', function () {
       const configMap = {
-        metadata: { namespace: 'garden', name: 'dashboard-announcements', uid: 'announcement-1' },
+        metadata: { namespace: 'garden', name: 'dashboard-announcements', uid: 'announcement-1', resourceVersion: '2' },
         data: { message: 'Maintenance', type: 'warning' },
       }
+      const oldConfigMap = { ...configMap, metadata: { ...configMap.metadata, resourceVersion: '1' } }
       informer.store = { size: 1, untilHasSynced: Promise.resolve() }
       watches.announcements(io, informer)
       informer.emit('add', configMap)
-      informer.emit('update', configMap)
+      informer.emit('update', configMap, configMap)
+      informer.emit('update', configMap, oldConfigMap)
       informer.emit('delete', configMap)
       expect(nsp.emit.mock.calls).toEqual([
         ['announcements', { uid: 'announcement-1', type: 'ADDED' }],

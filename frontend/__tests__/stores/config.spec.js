@@ -119,7 +119,7 @@ describe('stores', () => {
 
     it('should not retry when no announcement is configured', async () => {
       const socketStore = useSocketStore()
-      const empty = { message: '', type: 'info', identifier: '', messageHtml: '', configMapExists: false }
+      const empty = { message: '', type: 'info', identifier: '', messageHtml: '' }
       vi.spyOn(socketStore, 'connected', 'get').mockReturnValue(true)
       const synchronize = vi.spyOn(socketStore, 'synchronize').mockResolvedValue([empty])
       try {

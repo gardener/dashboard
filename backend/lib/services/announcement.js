@@ -6,7 +6,7 @@
 
 import httpErrors from 'http-errors'
 import cache from '../cache/index.js'
-import config from '../config/index.js'
+import logger from '../logger/index.js'
 import * as authorization from './authorization.js'
 import { createConverter } from '../markdown.js'
 
@@ -30,27 +30,33 @@ function validate (body) {
   }
 }
 
+let renderCache
+
+function renderMessageHtml (message, configMap) {
+  const resourceVersion = configMap?.metadata.resourceVersion
+  if (!resourceVersion) {
+    return converter.makeSanitizedHtml(message)
+  }
+  if (renderCache?.resourceVersion !== resourceVersion) {
+    const entry = { resourceVersion, promise: converter.makeSanitizedHtml(message) }
+    renderCache = entry
+    entry.promise.catch(() => {
+      if (renderCache === entry) {
+        renderCache = undefined
+      }
+    })
+  }
+  return renderCache.promise
+}
+
 async function createAnnouncementResponse (data, configMap) {
   const message = data?.message ?? ''
   return {
     message,
-    type: data?.type ?? 'info',
+    type: data?.type || 'info',
     identifier: data?.identifier ?? '',
-    messageHtml: await converter.makeSanitizedHtml(message),
+    messageHtml: await renderMessageHtml(message, configMap),
     resourceVersion: configMap?.metadata.resourceVersion,
-    configMapExists: Boolean(configMap),
-  }
-}
-
-function getLegacyAnnouncementDefaults () {
-  const alert = config.frontend?.alert
-  if (!alert?.message) {
-    return
-  }
-  return {
-    message: alert.message,
-    type: alert.type ?? 'error',
-    identifier: alert.identifier ?? '',
   }
 }
 
@@ -63,10 +69,10 @@ export async function read () {
 }
 
 export function createAnnouncementSnapshot (configMap) {
-  if (configMap) {
-    return createAnnouncementResponse(configMap.data, configMap)
+  if (!configMap) {
+    logger.warn('ConfigMap %s/%s not found (404)', namespace, name)
   }
-  return createAnnouncementResponse(getLegacyAnnouncementDefaults(), configMap)
+  return createAnnouncementResponse(configMap?.data, configMap)
 }
 
 export async function preview (options) {
@@ -83,13 +89,6 @@ export async function patch (options) {
   const configmaps = options.user.client.core.configmaps
   const data = { ...body }
   delete data.resourceVersion
-  if (body.resourceVersion === '') {
-    const created = await configmaps.create(namespace, {
-      metadata: { namespace, name },
-      data,
-    })
-    return createAnnouncementResponse(created.data, created)
-  }
   try {
     const updated = await configmaps.mergePatch(namespace, name, {
       metadata: { resourceVersion: body.resourceVersion },
@@ -97,7 +96,7 @@ export async function patch (options) {
     })
     return createAnnouncementResponse(updated.data, updated)
   } catch (err) {
-    if (err.statusCode === 404) {
+    if (err.statusCode === 404 && body.resourceVersion) {
       throw new httpErrors.Conflict('Announcement changed. Reload it before saving.')
     }
     throw err
