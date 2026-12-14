@@ -92,7 +92,7 @@ Use **View Preview** to check the message without publishing, then **Publish** t
 save it. Users who have an active dashboard session will receive updates automatically.
 
 Announcements are stored in the `garden/dashboard-announcements` ConfigMap on the
-virtual garden cluster. The Helm chart and gardener-operator create it with an empty message.
+virtual garden cluster. gardener-operator creates it with an empty message if it does not exist.
 The dashboard never creates it; if it is missing, no banner is shown and a warning is logged.
 
 The ConfigMap holds a YAML list under the `announcements` key. Every entry has its own
@@ -109,10 +109,10 @@ data:
 
 Required permissions:
 
-- Backend ServiceAccount: `list` and `watch` on this ConfigMap (included in the Helm chart and gardener-operator).
+- Backend ServiceAccount: `list` and `watch` on this ConfigMap (granted by gardener-operator).
 - Logged-in editor: `patch` on this ConfigMap.
 
-If you deploy neither with the Helm chart nor with gardener-operator, create the ConfigMap once and
+If you do not use gardener-operator, create the ConfigMap once and
 grant the backend read permissions to the dashboard's ServiceAccount separately:
 
 ```sh
