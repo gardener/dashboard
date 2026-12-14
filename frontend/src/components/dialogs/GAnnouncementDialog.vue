@@ -11,7 +11,7 @@ SPDX-License-Identifier: Apache-2.0
     width="600"
     confirm-button-text="Publish"
     :cancel-button-text="saving ? '' : 'Cancel'"
-    :valid="!!draft && !saving"
+    :valid="!!draft && !saving && !!draft.resourceVersion"
     @dialog-closed="$emit('close')"
   >
     <template #caption>
@@ -163,6 +163,9 @@ onMounted(async () => {
     draft.value = {
       announcements,
       resourceVersion: response.data.resourceVersion,
+    }
+    if (!draft.value.resourceVersion) {
+      error.value = 'The announcement ConfigMap does not exist. Ask an administrator to create it, then reopen this editor.'
     }
   } catch (err) {
     error.value = err.response?.data?.message || err.message
