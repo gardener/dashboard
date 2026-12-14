@@ -62,9 +62,14 @@ describe('announcement service', () => {
   })
 
   it('should render a sanitized preview', async () => {
-    const result = await announcement.preview({ body: { message: '**Bold** <script>unsafe()</script>' } })
+    const result = await announcement.preview({ user, body: { message: '**Bold** <script>unsafe()</script>' } })
     expect(result.messageHtml).toContain('<strong>Bold</strong>')
     expect(result.messageHtml).not.toContain('<script>')
+  })
+
+  it('should reject a preview without permission', async () => {
+    canPatch.mockResolvedValue(false)
+    await expect(announcement.preview({ user, body: { message: 'No' } })).rejects.toMatchObject({ statusCode: 403 })
   })
 
   it('should patch the ConfigMap with the editor version', async () => {

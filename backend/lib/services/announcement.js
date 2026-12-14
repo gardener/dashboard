@@ -118,6 +118,9 @@ export function createAnnouncementSnapshot (configMap) {
 
 export async function preview (options) {
   validateAnnouncement(options.body)
+  if (!await authorization.canPatchAnnouncement(options.user)) {
+    throw new httpErrors.Forbidden('You are not allowed to manage dashboard announcements')
+  }
   return { messageHtml: await converter.makeSanitizedHtml(options.body.message ?? '') }
 }
 

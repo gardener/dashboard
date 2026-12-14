@@ -9,7 +9,7 @@ import { metricsRoute } from '../middleware.js'
 const router = express.Router()
 router.route('/preview')
   .all(metricsRoute('announcement'))
-  .post(async (req, res) => res.send(await announcement.preview({ body: req.body })))
+  .post(async (req, res) => res.send(await announcement.preview({ user: req.user, body: req.body })))
 router.route('/')
   .all(metricsRoute('announcement'))
   .get(async (req, res) => res.send(await announcement.read()))
