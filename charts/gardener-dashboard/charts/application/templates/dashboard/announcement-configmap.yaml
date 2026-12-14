@@ -1,4 +1,4 @@
-{{- if .Values.global.dashboard.enabled }}
+{{- if and .Values.global.dashboard.enabled (not (lookup "v1" "ConfigMap" "garden" "dashboard-announcements")) }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
