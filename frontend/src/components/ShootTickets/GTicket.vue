@@ -7,19 +7,19 @@ SPDX-License-Identifier: Apache-2.0
 <template>
   <g-ticket-comment
     :comment="ticket"
-    :timeline="commentsForTicket?.length > 0 || !!ticket.metadata.closed_at"
-    :timeline-end="!commentsForTicket?.length && !!ticket.metadata.closed_at"
+    :timeline="hasComments || isClosed"
+    :timeline-end="!hasComments && isClosed"
     initial
   />
   <g-ticket-comment
     v-for="(comment, index) in commentsForTicket"
     :key="comment.metadata.id"
     :comment="comment"
-    :timeline="index !== commentsForTicket.length - 1 || !!ticket.metadata.closed_at"
-    :timeline-end="index === commentsForTicket.length - 1 && !!ticket.metadata.closed_at"
+    :timeline="index !== commentsForTicket.length - 1 || isClosed"
+    :timeline-end="index === commentsForTicket.length - 1 && isClosed"
   />
   <div
-    v-if="ticket.metadata.closed_at"
+    v-if="isClosed"
     class="my-2 ml-12"
   >
     <v-chip
@@ -89,6 +89,12 @@ export default {
     commentsForTicket () {
       const issueNumber = get(this.ticket, ['metadata', 'number'])
       return this.ticketCommentsByIssueNumber({ issueNumber })
+    },
+    hasComments () {
+      return this.commentsForTicket?.length > 0
+    },
+    isClosed () {
+      return !!this.ticket.metadata.closed_at
     },
     gitHubRepoUrl () {
       return get(this.ticketConfig, ['gitHubRepoUrl'])
