@@ -121,10 +121,10 @@ export async function getIssues ({ name, projectName } = {}) {
     searchIssues({ state: 'open', title }),
     closedIssuesLookbackDays > 0
       ? searchIssues({
-          state: 'closed',
-          title,
-          closedAfter: new Date(_.now() - closedIssuesLookbackDays * 24 * 60 * 60 * 1000).toISOString(),
-        })
+        state: 'closed',
+        title,
+        closedAfter: new Date(_.now() - closedIssuesLookbackDays * 24 * 60 * 60 * 1000).toISOString(),
+      })
       : [],
   ])
   return [...openIssues, ...closedIssues]
