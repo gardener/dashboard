@@ -22,13 +22,13 @@ describe('announcement service', () => {
   let configMap, userConfigMaps, user, canPatch
 
   beforeEach(() => {
-    configMap = { metadata: { resourceVersion: '1' }, data: { message: '', type: 'info', identifier: '' } }
+    configMap = { metadata: { resourceVersion: '1' }, data: { announcements: '- message: ""\n  type: ""\n  identifier: ""\n' } }
     vi.spyOn(cache, 'getAnnouncementConfigMap').mockReturnValue(undefined)
     vi.spyOn(cache, 'hasAnnouncementConfigMapSynced').mockReturnValue(true)
     vi.spyOn(configmaps, 'get')
     vi.spyOn(configmaps, 'mergePatch')
     userConfigMaps = {
-      mergePatch: vi.fn(async (_namespace, _name, body) => ({ ...configMap, data: { ...configMap.data, ...body.data } })),
+      mergePatch: vi.fn(async (_namespace, _name, body) => ({ metadata: { resourceVersion: '2' }, data: { ...configMap.data, ...body.data } })),
     }
     user = { client: { core: { configmaps: userConfigMaps } } }
     canPatch = vi.spyOn(authorization, 'canPatchAnnouncement').mockResolvedValue(true)
@@ -42,10 +42,7 @@ describe('announcement service', () => {
 
   it('should return an empty announcement when no ConfigMap exists', async () => {
     expect(await announcement.read()).toEqual({
-      message: '',
-      type: 'info',
-      identifier: '',
-      messageHtml: '',
+      announcements: [],
       resourceVersion: undefined,
     })
   })
@@ -53,6 +50,7 @@ describe('announcement service', () => {
   it('should read the ConfigMap', async () => {
     cache.getAnnouncementConfigMap.mockReturnValue(configMap)
     const result = await announcement.read()
+    expect(result.announcements).toEqual([{ message: '', type: 'info', identifier: '', messageHtml: '' }])
     expect(result.resourceVersion).toBe('1')
     expect(await dispatcher.synchronize({}, 'announcements', ['dashboard-announcements'])).toEqual([result])
   })
@@ -70,25 +68,28 @@ describe('announcement service', () => {
   })
 
   it('should patch the ConfigMap with the editor version', async () => {
-    const body = { message: 'Updated', resourceVersion: '1' }
-    expect((await announcement.patch({ user, body })).message).toBe(body.message)
+    const body = { announcements: [{ message: 'Updated', type: 'warning', identifier: 'a' }], resourceVersion: '1' }
+    const result = await announcement.patch({ user, body })
+    expect(result.announcements[0].message).toBe('Updated')
     expect(userConfigMaps.mergePatch).toHaveBeenCalledWith('garden', 'dashboard-announcements', {
-      metadata: { resourceVersion: '1' }, data: { message: body.message },
+      metadata: { resourceVersion: '1' },
+      data: { announcements: '- message: Updated\n  type: warning\n  identifier: a\n' },
     })
   })
 
   it('should return a conflict when the ConfigMap was deleted', async () => {
     userConfigMaps.mergePatch.mockRejectedValueOnce({ statusCode: 404 })
-    await expect(announcement.patch({ user, body: { message: 'Updated', resourceVersion: '1' } })).rejects.toMatchObject({ statusCode: 409 })
+    await expect(announcement.patch({ user, body: { announcements: [], resourceVersion: '1' } })).rejects.toMatchObject({ statusCode: 409 })
   })
 
   it('should reject invalid fields', async () => {
-    await expect(announcement.patch({ user, body: { message: 'New', resourceVersion: true } })).rejects.toMatchObject({ statusCode: 400 })
+    await expect(announcement.patch({ user, body: { announcements: [{ message: 'New' }], resourceVersion: true } })).rejects.toMatchObject({ statusCode: 400 })
+    await expect(announcement.patch({ user, body: { announcements: [{ message: 'New', messageHtml: '' }] } })).rejects.toMatchObject({ statusCode: 400 })
   })
 
   it('should reject writing without permission', async () => {
     canPatch.mockResolvedValue(false)
-    await expect(announcement.patch({ user, body: { message: 'No' } })).rejects.toMatchObject({ statusCode: 403 })
+    await expect(announcement.patch({ user, body: { announcements: [] } })).rejects.toMatchObject({ statusCode: 403 })
     expect(userConfigMaps.mergePatch).not.toHaveBeenCalled()
   })
 })

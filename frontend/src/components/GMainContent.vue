@@ -12,9 +12,11 @@ SPDX-License-Identifier: Apache-2.0
     >
       <div class="g-main__alert">
         <g-alert-banner
-          :message="announcement?.messageHtml"
-          :type="announcement?.type || 'info'"
-          :identifier="announcement?.identifier ? `announcement.${announcement.identifier}` : undefined"
+          v-for="(item, index) in announcement?.announcements"
+          :key="index"
+          :message="item.messageHtml"
+          :type="item.type || 'info'"
+          :identifier="item.identifier ? `announcement.${item.identifier}` : undefined"
         />
       </div>
       <div

@@ -11,7 +11,8 @@ metadata:
     app.kubernetes.io/instance: "{{ .Release.Name }}"
     app.kubernetes.io/managed-by: "{{ .Release.Service }}"
 data:
-  message: ""
-  type: ""
-  identifier: ""
+  announcements: |
+    - message: ""
+      type: ""
+      identifier: ""
 {{- end }}

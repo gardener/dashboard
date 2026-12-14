@@ -35,7 +35,7 @@ describe('components', () => {
     it('includes the alert banner in the viewport-bounded content area', async () => {
       const pinia = createPinia()
       const configStore = useConfigStore(pinia)
-      configStore.setAnnouncement({ messageHtml: '<p>Maintenance</p>', type: 'warning', identifier: 'maintenance' })
+      configStore.setAnnouncement({ announcements: [{ messageHtml: '<p>Maintenance</p>', type: 'warning', identifier: 'maintenance' }] })
       const wrapper = mount(TestComponent, {
         global: {
           plugins: [
@@ -62,7 +62,7 @@ describe('components', () => {
       expect(wrapper.findComponent(GAlertBanner).props()).toEqual({
         message: '<p>Maintenance</p>', type: 'warning', identifier: 'announcement.maintenance',
       })
-      configStore.setAnnouncement({ messageHtml: '', identifier: '' })
+      configStore.setAnnouncement({ announcements: [{ messageHtml: '', identifier: '' }] })
       await nextTick()
       expect(wrapper.findComponent(GAlertBanner).props()).toEqual({
         message: '', type: 'info', identifier: undefined,

@@ -95,6 +95,18 @@ Announcements are stored in the `garden/dashboard-announcements` ConfigMap on th
 virtual garden cluster. The Helm chart and gardener-operator create it with an empty message.
 The dashboard never creates it; if it is missing, no banner is shown and a warning is logged.
 
+The ConfigMap holds a YAML list under the `announcements` key. Every entry has its own
+message, severity and dismissal identifier. The settings dialog currently edits the first entry only,
+the banner shows all entries:
+
+```yaml
+data:
+  announcements: |
+    - message: Maintenance on **Friday**
+      type: warning # info (default), warning, error, success
+      identifier: maintenance-2026-12
+```
+
 Required permissions:
 
 - Backend ServiceAccount: `list` and `watch` on this ConfigMap (included in the Helm chart and gardener-operator).
@@ -105,7 +117,7 @@ grant the backend read permissions to the dashboard's ServiceAccount separately:
 
 ```sh
 kubectl -n garden create configmap dashboard-announcements \
-  --from-literal=message= --from-literal=type= --from-literal=identifier=
+  --from-literal=announcements='- {message: "", type: "", identifier: ""}'
 ```
 
 > [!NOTE]

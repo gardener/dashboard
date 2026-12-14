@@ -23,7 +23,7 @@ SPDX-License-Identifier: Apache-2.0
           Configure a message to be displayed as a banner to <strong>all dashboard users</strong>
         </p>
         <v-textarea
-          v-model="draft.message"
+          v-model="current.message"
           class="mb-4"
           label="Message"
           hint="Markdown and basic HTML are supported. Leave empty to remove the banner."
@@ -31,14 +31,14 @@ SPDX-License-Identifier: Apache-2.0
           :disabled="saving"
         />
         <v-select
-          v-model="draft.type"
+          v-model="current.type"
           class="mb-4"
           label="Severity"
           :items="['info', 'warning', 'error', 'success']"
           :disabled="saving"
         />
         <v-text-field
-          v-model="draft.identifier"
+          v-model="current.identifier"
           class="mb-4"
           label="Dismissal identifier (optional)"
           hint="Set an identifier to permanently hide the message on close.
@@ -49,7 +49,7 @@ SPDX-License-Identifier: Apache-2.0
         <v-btn
           variant="outlined"
           class="mt-4"
-          :disabled="saving || !draft.message"
+          :disabled="saving || !current.message"
           :loading="previewLoading"
           @click="updatePreview"
         >
@@ -73,7 +73,7 @@ SPDX-License-Identifier: Apache-2.0
           </div>
           <g-alert-banner
             :message="previewHtml"
-            :type="draft.type"
+            :type="current.type"
             :closable="false"
           />
         </div>
@@ -84,6 +84,7 @@ SPDX-License-Identifier: Apache-2.0
 
 <script setup>
 import {
+  computed,
   onMounted,
   ref,
   watch,
@@ -107,22 +108,25 @@ const previewError = ref('')
 const api = useApi()
 const store = useConfigStore()
 
-watch(() => draft.value?.message, () => {
+// the data model is a list, the editor handles the first announcement only for now
+const current = computed(() => draft.value?.announcements[0])
+
+watch(() => current.value?.message, () => {
   previewHtml.value = ''
   previewError.value = ''
 })
 
 async function updatePreview () {
-  const message = draft.value.message
+  const message = current.value.message
   previewLoading.value = true
   previewError.value = ''
   try {
     const response = await api.previewAnnouncement({ message })
-    if (draft.value.message === message) {
+    if (current.value.message === message) {
       previewHtml.value = response.data.messageHtml
     }
   } catch (err) {
-    if (draft.value.message === message) {
+    if (current.value.message === message) {
       previewError.value = err.response?.data?.message || err.message
     }
   } finally {
@@ -148,10 +152,16 @@ onMounted(async () => {
   })
   try {
     const response = await api.getAnnouncement()
+    const announcements = response.data.announcements.map(item => ({
+      message: item.message,
+      type: item.type,
+      identifier: item.identifier,
+    }))
+    if (!announcements.length) {
+      announcements.push({ message: '', type: 'info', identifier: '' })
+    }
     draft.value = {
-      message: response.data.message,
-      type: response.data.type,
-      identifier: response.data.identifier,
+      announcements,
       resourceVersion: response.data.resourceVersion,
     }
   } catch (err) {
