@@ -4,6 +4,8 @@ kind: ConfigMap
 metadata:
   name: dashboard-announcements
   namespace: garden
+  annotations:
+    helm.sh/hook: pre-install
   labels:
     app.kubernetes.io/name: gardener-dashboard
     app.kubernetes.io/component: dashboard
