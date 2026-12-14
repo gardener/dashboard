@@ -14,7 +14,7 @@ const {
   pageSize,
 } = config.gitHub || {}
 
-function searchIssues ({ state, title, since } = {}) {
+function searchIssues ({ state, title, closedAfter } = {}) {
   const q = [
     `repo:${owner}/${repo}`,
     'is:issue',
@@ -25,8 +25,8 @@ function searchIssues ({ state, title, since } = {}) {
   if (title) {
     q.push(`${title} in:title`)
   }
-  if (since) {
-    q.push(`closed:>${since}`)
+  if (closedAfter) {
+    q.push(`closed:>${closedAfter}`)
   }
   const options = octokit.rest.search.issuesAndPullRequests.endpoint.merge({
     q: q.join(' '),

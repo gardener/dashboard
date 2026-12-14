@@ -173,6 +173,29 @@ describe('api', function () {
       expect(closedIssues).toHaveLength(0)
     })
 
+    it('should not include closed issues when closedIssuesLookbackDays is negative', async () => {
+      const namespace = '_all'
+      const originalValue = config.gitHub.closedIssuesLookbackDays
+      try {
+        config.gitHub.closedIssuesLookbackDays = -1
+        mockListIssues.mockClear()
+        await tickets.loadIssues()
+
+        vi.spyOn(authorization, 'canListProjects').mockResolvedValueOnce(true)
+
+        const res = await agent
+          .get(`/api/namespaces/${namespace}/tickets`)
+          .set('cookie', await user.cookie)
+          .expect('content-type', /json/)
+          .expect(200)
+
+        expect(mockListIssues).toHaveBeenCalledTimes(1)
+        expect(res.body.issues.filter(issue => issue.metadata.state === 'closed')).toHaveLength(0)
+      } finally {
+        config.gitHub.closedIssuesLookbackDays = originalValue
+      }
+    })
+
     it('should only include open issues for a specific namespace when closedIssuesLookbackDays is 0', async () => {
       const namespace = 'garden-foo'
       vi.spyOn(authorization, 'canListProjects').mockResolvedValueOnce(true)

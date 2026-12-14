@@ -116,13 +116,18 @@ export async function getIssues ({ name, projectName } = {}) {
   if (name && projectName) {
     title = `[${projectName}/${name}]`
   }
-  const closedIssuesLookbackDays = config.gitHub.closedIssuesLookbackDays || 0
-  const closedTicketSince = new Date(_.now() - (closedIssuesLookbackDays * 3600 * 24 * 1000))
-
-  const openIssues = await searchIssues({ state: 'open', title })
-  const closedIssues = closedIssuesLookbackDays === 0 ? [] : await searchIssues({ state: 'closed', title, since: closedTicketSince.toISOString() })
-  const issues = openIssues.concat(closedIssues)
-  return Promise.all(issues)
+  const { closedIssuesLookbackDays } = config.gitHub
+  const [openIssues, closedIssues] = await Promise.all([
+    searchIssues({ state: 'open', title }),
+    closedIssuesLookbackDays > 0
+      ? searchIssues({
+          state: 'closed',
+          title,
+          closedAfter: new Date(_.now() - closedIssuesLookbackDays * 24 * 60 * 60 * 1000).toISOString(),
+        })
+      : [],
+  ])
+  return [...openIssues, ...closedIssues]
 }
 
 export async function loadIssues (...args) {
