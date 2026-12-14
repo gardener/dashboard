@@ -25,7 +25,7 @@ async function getFrontendConfig () {
   cachedFrontendConfigPromise = (async () => {
     try {
       const frontendConfig = await sanitizeFrontendConfig(config.frontend)
-      return addTicketLookbackDays(frontendConfig, config.gitHub?.closedIssuesLookbackDays)
+      return frontendConfig
     } catch (err) {
       cachedFrontendConfigPromise = undefined
       throw err
@@ -120,13 +120,6 @@ export async function sanitizeFrontendConfig (frontendConfig) {
 
   await Promise.all(tasks)
   return sanitizedFrontendConfig
-}
-
-export function addTicketLookbackDays (frontendConfig, closedIssuesLookbackDays) {
-  if (frontendConfig.ticket) {
-    frontendConfig.ticket.closedIssuesLookbackDays = closedIssuesLookbackDays ?? 0
-  }
-  return frontendConfig
 }
 
 export default router

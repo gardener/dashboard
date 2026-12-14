@@ -391,6 +391,9 @@ export default {
     if (!config.gitHub && _.has(config, ['frontend', 'ticket'])) {
       _.unset(config, ['frontend', 'ticket'])
     }
+    if (_.has(config, ['frontend', 'ticket'])) {
+      _.set(config, ['frontend', 'ticket', 'closedIssuesLookbackDays'], config.gitHub?.closedIssuesLookbackDays ?? 0)
+    }
 
     const avatarSource = _.get(config, ['frontend', 'avatarSource'])
     if (avatarSource) {
