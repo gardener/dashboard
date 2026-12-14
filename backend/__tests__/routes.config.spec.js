@@ -9,9 +9,7 @@ import {
   it,
   expect,
 } from 'vitest'
-import {
-  sanitizeFrontendConfig,
-} from '../lib/routes/config.js'
+import { sanitizeFrontendConfig } from '../lib/routes/config.js'
 
 describe('routes/config', () => {
   it('converts and sanitizes nested and legacy control plane HA help', async () => {
