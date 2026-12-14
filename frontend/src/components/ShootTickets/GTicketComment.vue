@@ -260,7 +260,7 @@ export default {
 
   .timeline {
     height: 20px;
-    border-left: solid 2px #bbb;
+    border-left: solid 2px rgba(var(--v-border-color), var(--v-border-opacity));
     margin-left: 69px;
     overflow: hidden;
     margin-top: -20px;
