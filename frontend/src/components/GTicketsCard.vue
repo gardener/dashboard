@@ -146,19 +146,18 @@ export default {
     ...mapState(useConfigStore, {
       ticketConfig: 'ticket',
     }),
-    openTickets () {
-      const tickets = this.ticketsByProjectAndName({
+    tickets () {
+      return this.ticketsByProjectAndName({
         projectName: this.shootProjectName,
         name: this.shootName,
-      }).filter(ticket => ticket.metadata.state === 'open')
-      return orderBy(tickets, ['metadata.state'], ['desc'])
+      })
+    },
+    openTickets () {
+      return this.tickets.filter(ticket => ticket.metadata.state === 'open')
     },
     closedTickets () {
-      const tickets = this.ticketsByProjectAndName({
-        projectName: this.shootProjectName,
-        name: this.shootName,
-      }).filter(ticket => ticket.metadata.state === 'closed')
-      return orderBy(tickets, ['metadata.state'], ['desc'])
+      const tickets = this.tickets.filter(ticket => ticket.metadata.state === 'closed')
+      return orderBy(tickets, ['metadata.closed_at'], ['desc'])
     },
     closedTicketsLookbackLabel () {
       const days = get(this.ticketConfig, ['closedIssuesLookbackDays'], 0)
