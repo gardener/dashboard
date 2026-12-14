@@ -16,7 +16,7 @@ SPDX-License-Identifier: Apache-2.0
     >
       <v-expansion-panel-title class="py-3 px-4">
         <g-external-link
-          class="ticket-summary__link position-relative mr-2"
+          class="ticket-link position-relative mr-2"
           :url="ticket.data.html_url"
           @click.stop
           @keydown.stop
@@ -59,7 +59,7 @@ export default {
 }
 </script>
 <style scoped>
-.ticket-summary__link {
+.ticket-link {
   z-index: 1;
 }
 </style>
