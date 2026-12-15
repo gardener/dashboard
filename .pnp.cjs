@@ -322,7 +322,7 @@ const RAW_RUNTIME_STATE =
           ["@codemirror/autocomplete", "npm:6.20.4"],\
           ["@codemirror/language", "npm:6.13.1"],\
           ["@codemirror/state", "npm:6.7.6"],\
-          ["@codemirror/view", "npm:6.44.2"],\
+          ["@codemirror/view", "npm:6.44.3"],\
           ["@lezer/common", "npm:1.5.7"]\
         ],\
         "linkType": "HARD"\
@@ -335,7 +335,7 @@ const RAW_RUNTIME_STATE =
           ["@codemirror/commands", "npm:6.11.2"],\
           ["@codemirror/language", "npm:6.13.1"],\
           ["@codemirror/state", "npm:6.7.6"],\
-          ["@codemirror/view", "npm:6.44.2"],\
+          ["@codemirror/view", "npm:6.44.3"],\
           ["@lezer/common", "npm:1.5.7"]\
         ],\
         "linkType": "HARD"\
@@ -364,7 +364,7 @@ const RAW_RUNTIME_STATE =
           ["@codemirror/language", "npm:6.13.1"],\
           ["@codemirror/state", "npm:6.7.6"],\
           ["@codemirror/streamparser", "npm:6.0.0"],\
-          ["@codemirror/view", "npm:6.44.2"],\
+          ["@codemirror/view", "npm:6.44.3"],\
           ["@lezer/common", "npm:1.5.7"],\
           ["@lezer/highlight", "npm:1.2.1"],\
           ["@lezer/lr", "npm:1.4.2"],\
@@ -379,7 +379,7 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@codemirror/search", "npm:6.7.3"],\
           ["@codemirror/state", "npm:6.7.6"],\
-          ["@codemirror/view", "npm:6.44.2"],\
+          ["@codemirror/view", "npm:6.44.3"],\
           ["crelt", "npm:1.0.6"]\
         ],\
         "linkType": "HARD"\
@@ -411,18 +411,18 @@ const RAW_RUNTIME_STATE =
           ["@codemirror/language", "npm:6.13.1"],\
           ["@codemirror/state", "npm:6.7.6"],\
           ["@codemirror/theme-one-dark", "npm:6.1.3"],\
-          ["@codemirror/view", "npm:6.44.2"],\
+          ["@codemirror/view", "npm:6.44.3"],\
           ["@lezer/highlight", "npm:1.2.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@codemirror/view", [\
-      ["npm:6.44.2", {\
-        "packageLocation": "./.yarn/cache/@codemirror-view-npm-6.44.2-046786e972-7f1ec7e22b.zip/node_modules/@codemirror/view/",\
+      ["npm:6.44.3", {\
+        "packageLocation": "./.yarn/cache/@codemirror-view-npm-6.44.3-24f4a8c2c7-e34c52cd71.zip/node_modules/@codemirror/view/",\
         "packageDependencies": [\
           ["@codemirror/state", "npm:6.7.6"],\
-          ["@codemirror/view", "npm:6.44.2"],\
+          ["@codemirror/view", "npm:6.44.3"],\
           ["crelt", "npm:1.0.6"],\
           ["style-mod", "npm:4.1.2"],\
           ["w3c-keyname", "npm:2.2.8"]\
@@ -1113,7 +1113,7 @@ const RAW_RUNTIME_STATE =
           ["@codemirror/search", "npm:6.7.3"],\
           ["@codemirror/state", "npm:6.7.6"],\
           ["@codemirror/theme-one-dark", "npm:6.1.3"],\
-          ["@codemirror/view", "npm:6.44.2"],\
+          ["@codemirror/view", "npm:6.44.3"],\
           ["@fontsource/roboto", "npm:5.3.0"],\
           ["@gardener-dashboard/frontend", "workspace:frontend"],\
           ["@kyvg/vue3-notification", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.4.2"],\
