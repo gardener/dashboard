@@ -103,7 +103,7 @@ function getTicketsForCluster (context, item) {
   } = context
 
   const metadata = get(item, ['metadata'], {})
-  return ticketStore.issues({
+  return ticketStore.openIssues({
     ...metadata,
     projectName: projectStore.projectNameByNamespace(metadata),
   })
@@ -210,7 +210,7 @@ export function getRawVal (context, item, column) {
     case SHOOT_ALL_TICKETS_IGNORED_FIELD:
       return areAllTicketsIgnored(context, item)
     case 'ticketLabels': {
-      const labels = ticketStore.labels({
+      const labels = ticketStore.openLabels({
         projectName: projectStore.projectNameByNamespace(metadata),
         name: metadata.name,
       })
@@ -227,7 +227,7 @@ export function getRawVal (context, item, column) {
     case 'workers':
       return item.spec.provider.workers?.length ?? 0
     case 'ticket':
-      return ticketStore.latestUpdated({
+      return ticketStore.latestOpenUpdated({
         projectName: projectStore.projectNameByNamespace(metadata),
         name: metadata.name,
       })

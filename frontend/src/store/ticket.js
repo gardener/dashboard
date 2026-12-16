@@ -114,6 +114,10 @@ export const useTicketStore = defineStore('ticket', () => {
     return get(issuesMap.value, [key], [])
   }
 
+  function openIssues ({ name, projectName }) {
+    return issues({ name, projectName }).filter(issue => issue.metadata.state === 'open')
+  }
+
   function comments ({ issueNumber }) {
     return get(issueComments.value, [issueNumber])
   }
@@ -122,9 +126,17 @@ export const useTicketStore = defineStore('ticket', () => {
     return head(issues({ name, projectName }))
   }
 
+  function latestOpenUpdated ({ name, projectName }) {
+    return head(openIssues({ name, projectName }))
+  }
+
   function labels ({ name, projectName }) {
     const key = issueKey(projectName, name)
     return get(labelsMap.value, [key], [])
+  }
+
+  function openLabels ({ name, projectName }) {
+    return uniqBy(flatMap(openIssues({ name, projectName }), 'data.labels'), 'id')
   }
 
   function receiveIssues (issues) {
@@ -176,9 +188,12 @@ export const useTicketStore = defineStore('ticket', () => {
   return {
     items,
     issues,
+    openIssues,
     comments,
     latestUpdated,
+    latestOpenUpdated,
     labels,
+    openLabels,
     receiveIssues,
     receiveComments,
     handleIssuesEvent,

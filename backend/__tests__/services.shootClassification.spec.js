@@ -52,7 +52,7 @@ describe('services/shootClassification', () => {
     config.frontend.ticket = { hideClustersWithLabels: ['suppress'] }
     cache.findProjectByNamespace.mockReturnValue({ metadata: { name: 'foo' } })
     cache.getTicketCache.mockReturnValue({
-      getIssuesForShoot: ({ projectName, name }) => projectName === 'foo'
+      getOpenIssuesForShoot: ({ projectName, name }) => projectName === 'foo'
         ? (ticketLabels[name] ?? []).map(labels => ({ data: { labels: labels.map(label => ({ name: label })) } }))
         : [],
     })

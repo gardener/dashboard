@@ -113,14 +113,14 @@ describe('services/seedstats', () => {
   ]
 
   const ticketCache = {
-    getIssuesForShoot: vi.fn(({ name, projectName }) =>
+    getOpenIssuesForShoot: vi.fn(({ name, projectName }) =>
       issues.filter(issue => issue.metadata.projectName === projectName && issue.metadata.name === name),
     ),
   }
 
   beforeEach(() => {
     vi.resetAllMocks()
-    ticketCache.getIssuesForShoot.mockImplementation(({ name, projectName }) =>
+    ticketCache.getOpenIssuesForShoot.mockImplementation(({ name, projectName }) =>
       issues.filter(issue => issue.metadata.projectName === projectName && issue.metadata.name === name),
     )
     config.frontend.ticket = {

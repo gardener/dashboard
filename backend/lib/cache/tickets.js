@@ -87,6 +87,11 @@ function init () {
     return Array.from(map.values())
   }
 
+  function getOpenIssuesForShoot ({ name, projectName }) {
+    return getIssuesForShoot({ name, projectName })
+      .filter(issue => issue.metadata.state === 'open')
+  }
+
   function getCommentsForIssueCache ({ issueNumber }) {
     if (!commentsForIssues.has(issueNumber)) {
       commentsForIssues.set(issueNumber, new Map())
@@ -229,6 +234,7 @@ function init () {
     getIssueNumbers,
     getIssueNumbersForNameAndProjectName,
     getIssuesForShoot,
+    getOpenIssuesForShoot,
     addOrUpdateIssue,
     addOrUpdateComment,
     removeIssue,

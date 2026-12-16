@@ -19,7 +19,7 @@ function timestamp (secondsFromNow = 0) {
   return new Date(Date.now() + secondsFromNow * 1000).toISOString().replace(/\.\d+Z$/, 'Z')
 }
 
-function createIssue ({ number, name = 'foo', projectName = 'test', updatedAt }) {
+function createIssue ({ number, name = 'foo', projectName = 'test', state = 'open', updatedAt }) {
   updatedAt = updatedAt || timestamp()
   return {
     number,
@@ -29,6 +29,7 @@ function createIssue ({ number, name = 'foo', projectName = 'test', updatedAt })
       updated_at: updatedAt,
       name,
       projectName,
+      state,
     },
   }
 }
@@ -302,6 +303,17 @@ describe('cache', function () {
         await cache.addOrUpdateIssue({ issue: updatedIssue })
         expect(cache.getIssuesForShoot({ projectName: 'test', name: 'foo' })).toEqual([secondIssue])
         expect(cache.getIssuesForShoot({ projectName: 'test', name: 'bar' })).toEqual([thirdIssue, updatedIssue])
+      })
+    })
+
+    describe('#getOpenIssuesForShoot', function () {
+      it('should return only open issues matching projectName and name', async function () {
+        const closedIssue = createIssue({ number: 4, state: 'closed' })
+        await cache.addOrUpdateIssue({ issue: closedIssue })
+
+        const result = cache.getOpenIssuesForShoot({ projectName: 'test', name: 'foo' })
+        expect(result).toEqual([firstIssue, secondIssue])
+        expect(emitSpy).toHaveBeenCalledTimes(1)
       })
     })
 

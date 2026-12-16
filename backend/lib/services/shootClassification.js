@@ -125,7 +125,7 @@ function getTicketsForShoot (shoot) {
 
   return cache
     .getTicketCache()
-    .getIssuesForShoot({ projectName, name: shootName })
+    .getOpenIssuesForShoot({ projectName, name: shootName })
 }
 
 function getProjectNameForShoot (shoot) {
