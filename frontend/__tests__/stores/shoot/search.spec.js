@@ -62,12 +62,14 @@ describe('Shoot search', () => {
     name,
     number,
     labels,
+    state = 'open',
   }) {
     return {
       metadata: {
         name,
         number,
         projectName: 'foo',
+        state,
         updated_at: '2026-01-01T00:00:00Z',
       },
       data: {
