@@ -16,7 +16,7 @@ SPDX-License-Identifier: Apache-2.0
           :key="index"
           :message="item.messageHtml"
           :type="item.type || 'info'"
-          :identifier="item.identifier ? `announcement.${item.identifier}` : undefined"
+          :identifier="getBannerIdentifier(item)"
         />
       </div>
       <div
@@ -43,11 +43,24 @@ import { useConfigStore } from '@/store/config'
 
 import GAlertBanner from '@/components/GAlertBanner.vue'
 
+import { hash } from '@/utils/crypto'
+
+import camelCase from 'lodash/camelCase'
+
 const { mainRect } = useLayout()
 const configStore = useConfigStore()
 const {
   announcement,
 } = storeToRefs(configStore)
+
+function getBannerIdentifier (item) {
+  if (!item.messageHtml) {
+    return undefined
+  }
+  const identifier = item.identifier ? camelCase(item.identifier) : hash(item.message)
+  // we prefix the identifier coming from the configuration so that they do not clash with our internal identifiers (e.g. for the shoot editor warning)
+  return `cfg.${identifier}`
+}
 
 // refs
 const mainRef = ref(null)

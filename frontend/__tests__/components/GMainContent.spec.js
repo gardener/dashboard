@@ -60,7 +60,7 @@ describe('components', () => {
       expect(alertBanner.classes()).toContain('g-main__alert')
       expect(content.get('.g-main__wrap').exists()).toBe(true)
       expect(wrapper.findComponent(GAlertBanner).props()).toEqual({
-        message: '<p>Maintenance</p>', type: 'warning', identifier: 'announcement.maintenance',
+        message: '<p>Maintenance</p>', type: 'warning', identifier: 'cfg.maintenance',
       })
       configStore.setAnnouncement({ announcements: [{ messageHtml: '', identifier: '' }] })
       await nextTick()

@@ -41,8 +41,7 @@ SPDX-License-Identifier: Apache-2.0
           v-model="current.identifier"
           class="mb-4"
           label="Dismissal identifier (optional)"
-          hint="Set an identifier to permanently hide the message on close.
-          If this is not set, the message will be shown after a reload."
+          hint="Users who closed this message won't see it again on that browser until the identifier changes. Leave empty to derive it from the message, so a changed message is shown again."
           persistent-hint
           :disabled="saving"
         />
