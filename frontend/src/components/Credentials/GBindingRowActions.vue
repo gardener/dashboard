@@ -7,10 +7,17 @@ SPDX-License-Identifier: Apache-2.0
 <template>
   <div class="d-flex justify-end">
     <g-action-button
-      v-if="canPatchCredentials && isSecretBinding && credentialUsageCount > 0"
+      v-if="hasWorkloadIdentity"
+      icon="mdi-information-outline"
+      tooltip="Workload Identity details"
+      @click="emit('details', binding)"
+    />
+    <g-action-button
+      v-if="isSecretBinding && credentialUsageCount > 0 && canMigrateSecretBinding(resourceName)"
       icon="mdi-key-change"
+      tooltip="Migrate SecretBinding"
       :disabled="isSharedBinding || isMarkedForDeletion"
-      @click="onMigrateSecretBinding"
+      @click="emit('migrate-secret-binding', binding)"
     >
       <template #tooltip>
         <p class="font-weight-bold">
@@ -22,79 +29,82 @@ SPDX-License-Identifier: Apache-2.0
       </template>
     </g-action-button>
     <g-action-button
-      v-if="canPatchCredentials"
+      v-if="canUpdateCredential(credentialKind, credentialName, { orphaned: isOrphanedBinding })"
       icon="mdi-pencil"
-      :disabled="isSharedBinding || hasOwnWorkloadIdentity || isMarkedForDeletion"
-      @click="onUpdate"
-    >
-      <template #tooltip>
-        <span v-if="isSharedBinding">You can only edit Secrets that are owned by you</span>
-        <span v-else-if="hasOwnWorkloadIdentity">The dashboard doesn't support editing credentials of type WorkloadIdentity</span>
-        <span v-else-if="isMarkedForDeletion">The Secret is already marked for deletion</span>
-        <span v-else>Edit Secret</span>
-      </template>
-    </g-action-button>
+      :disabled="Boolean(editDisabledReason)"
+      :tooltip="editDisabledReason || `Edit ${credentialLabel}`"
+      @click="emit('update', binding)"
+    />
     <g-action-button
-      v-if="canDeleteCredentials"
+      v-if="canDeleteCredentialBinding(resourceKind, resourceName)"
       icon="mdi-delete"
-      :disabled="credentialUsageCount > 0 || isSharedBinding || hasOwnWorkloadIdentity || isMarkedForDeletion"
-      @click="onDelete"
-    >
-      <template #tooltip>
-        <span v-if="hasOwnWorkloadIdentity">The dashboard doesn't support deleting credentials of type WorkloadIdentity</span>
-        <span v-else-if="credentialUsageCount > 0">You can only delete Secrets that are currently unused</span>
-        <span v-else-if="isSharedBinding">You can only delete Secrets that are owned by you</span>
-        <span v-else-if="isMarkedForDeletion">The Secret is already marked for deletion</span>
-        <span v-else-if="isOrphanedBinding">Delete orphaned {{ resourceKind }}</span>
-        <span v-else>Delete Secret</span>
-      </template>
-    </g-action-button>
+      :disabled="Boolean(deleteDisabledReason)"
+      :tooltip="deleteDisabledReason || (deleteBindingOnly ? 'Delete binding only' : `Delete ${credentialLabel} and binding`)"
+      @click="emit('delete', binding)"
+    />
   </div>
 </template>
 
 <script setup>
-import { storeToRefs } from 'pinia'
-import { toRef } from 'vue'
+import {
+  computed,
+  toRef,
+} from 'vue'
 
 import { useAuthzStore } from '@/store/authz'
 
 import GActionButton from '@/components/GActionButton.vue'
 
 import { useCloudProviderBinding } from '@/composables/credential/useCloudProviderBinding'
+import { credentialKindLabel } from '@/composables/credential/helper'
 
 const props = defineProps({
   binding: Object,
 })
-const binding = toRef(props, 'binding')
 
-const emit = defineEmits(['update', 'delete', 'migrateSecretBinding'])
+const emit = defineEmits(['details', 'update', 'delete', 'migrate-secret-binding'])
 
-const authzStore = useAuthzStore()
+const { canDeleteCredentialBinding, canMigrateSecretBinding, canUpdateCredential } = useAuthzStore()
 const {
-  canDeleteCredentials,
-  canPatchCredentials,
-} = storeToRefs(authzStore)
-
-const {
-  hasOwnWorkloadIdentity,
+  bindingsWithSameCredential,
+  credentialKind,
+  credentialName,
   credentialUsageCount,
+  hasWorkloadIdentity,
   isMarkedForDeletion,
-  isSharedBinding,
   isOrphanedBinding,
   isSecretBinding,
+  isSharedBinding,
   resourceKind,
-} = useCloudProviderBinding(binding)
+  resourceName,
+} = useCloudProviderBinding(toRef(props, 'binding'))
+const deleteBindingOnly = computed(() => isOrphanedBinding.value || bindingsWithSameCredential.value.length > 0)
 
-function onUpdate () {
-  emit('update', binding.value)
-}
+const credentialLabel = computed(() => credentialKindLabel(credentialKind.value))
 
-function onDelete () {
-  emit('delete', binding.value)
-}
+const editDisabledReason = computed(() => {
+  if (isSharedBinding.value) {
+    return 'Shared credentials are read-only'
+  }
+  if (isMarkedForDeletion.value) {
+    return 'Deletion is already in progress'
+  }
+  if (hasWorkloadIdentity.value && isOrphanedBinding.value) {
+    return 'The Workload Identity is unavailable'
+  }
+  return undefined
+})
 
-function onMigrateSecretBinding () {
-  emit('migrateSecretBinding', binding.value)
-}
-
+const deleteDisabledReason = computed(() => {
+  if (isSharedBinding.value) {
+    return 'Shared credentials are read-only'
+  }
+  if (isMarkedForDeletion.value) {
+    return 'The binding is already marked for deletion'
+  }
+  if (credentialUsageCount.value > 0) {
+    return 'Clusters still use this binding'
+  }
+  return undefined
+})
 </script>

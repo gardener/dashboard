@@ -168,6 +168,22 @@ describe('composables', () => {
       expect(manifest.spec).toMatchSnapshot()
     })
 
+    it('round-trips an infrastructure Workload Identity as a primary DNS reference', () => {
+      const identity = useCredentialStore().getWorkloadIdentity(
+        global.fixtures.credentials.workloadIdentities[0].metadata,
+      )
+      const { name } = identity.metadata
+      const reference = { apiVersion: identity.apiVersion, kind: identity.kind, name }
+      shootDns.dnsDomain = 'example.org'
+      shootDns.dnsPrimaryProviderType = 'aws-route53'
+      shootDns.dnsPrimaryProviderCredentialsRef = { apiVersion: 'v1', kind: 'Secret', name }
+      shootDns.dnsPrimaryProviderCredentialsRef = reference
+
+      expect(manifest.spec.dns.providers[0]).toMatchObject({ credentialsRef: reference })
+      expect(manifest.spec.dns.providers[0]).not.toHaveProperty('secretName')
+      expect(shootDns.dnsPrimaryProviderCredentialsRef).toEqual(reference)
+    })
+
     it('should add extension custom domain dns provider', () => {
       shootDns.dnsDomain = 'example.org'
       shootDns.dnsPrimaryProviderType = 'foo'

@@ -19,6 +19,8 @@ import GCredentials from '@/views/GCredentials.vue'
 import GCreateCredentialButton from '@/components/Credentials/GCreateCredentialButton.vue'
 import GCredentialDialogWrapper from '@/components/Credentials/GCredentialDialogWrapper.vue'
 
+import { useApi } from '@/composables/useApi'
+
 const { createVuetifyPlugin } = global.fixtures.helper
 
 const SlotStub = {
@@ -42,7 +44,7 @@ const VListItemStub = {
 describe('views', () => {
   describe('g-credentials', () => {
     let cloudProfileStore
-    let canCreateCredentialsSpy
+    let canCreateCredentialSpy
     let pinia
     let wrapper
 
@@ -86,7 +88,7 @@ describe('views', () => {
       setActivePinia(pinia)
       useConfigStore().setConfiguration(global.fixtures.config)
       cloudProfileStore = useCloudProfileStore()
-      canCreateCredentialsSpy = vi.spyOn(useAuthzStore(), 'canCreateCredentials', 'get').mockReturnValue(true)
+      canCreateCredentialSpy = vi.spyOn(useAuthzStore(), 'canCreateCredential').mockImplementation(kind => kind === 'Secret')
     })
 
     afterEach(() => {
@@ -99,10 +101,10 @@ describe('views', () => {
       })
     }
 
-    function dialogState ({ operation, vendorType, providerType, credential, binding }) {
+    function dialogState ({ operation, vendorType, providerType, credential, binding, credentialKind = 'Secret' }) {
       return {
         operation,
-        credentialKind: 'Secret',
+        credentialKind,
         vendorType,
         providerType,
         credential,
@@ -163,8 +165,115 @@ describe('views', () => {
       }))
     })
 
+    it('shows each provider once and opens the kind chooser for a provider that supports both', async () => {
+      canCreateCredentialSpy.mockReturnValue(true)
+      await mountComponent({ infraProviderTypes: ['aws', 'gcp'], dnsProviderTypes: ['aws-route53', 'google-clouddns'] })
+
+      const infraChoices = createButton('infra').findAllComponents(VListItemStub)
+      const dnsChoices = createButton('dns').findAllComponents(VListItemStub)
+      expect(infraChoices.map(choice => choice.text())).toEqual(['AWS', 'Google Cloud'])
+      expect(dnsChoices.map(choice => choice.text())).toEqual(['Amazon Route53', 'Google Cloud DNS'])
+      await infraChoices[0].trigger('click')
+
+      expect(wrapper.vm.dialogState).toMatchObject({
+        operation: 'create',
+        vendorType: 'infra',
+        providerType: 'aws',
+        credentialKind: undefined,
+      })
+
+      wrapper.findComponent(GCredentialDialogWrapper).vm.$emit('select-kind', 'WorkloadIdentity')
+      await wrapper.vm.$nextTick()
+      expect(wrapper.vm.dialogState).toEqual(dialogState({
+        operation: 'create',
+        vendorType: 'infra',
+        providerType: 'aws',
+        credentialKind: 'WorkloadIdentity',
+      }))
+    })
+
+    it('opens the kind chooser directly when there is one provider with both kinds', async () => {
+      canCreateCredentialSpy.mockReturnValue(true)
+      await mountComponent({ infraProviderTypes: ['aws'], dnsProviderTypes: [] })
+
+      expect(wrapper.find('[data-test="create-infra-credential-menu"]').exists()).toBe(false)
+      await wrapper.find('[data-test="create-infra-credential-button"]').trigger('click')
+      expect(wrapper.vm.dialogState).toMatchObject({
+        operation: 'create',
+        providerType: 'aws',
+        credentialKind: undefined,
+      })
+    })
+
+    it('opens the Secret form for a provider without Workload Identity support', async () => {
+      canCreateCredentialSpy.mockReturnValue(true)
+      await mountComponent({ infraProviderTypes: ['openstack'], dnsProviderTypes: [] })
+
+      await wrapper.find('[data-test="create-infra-credential-button"]').trigger('click')
+      expect(wrapper.vm.dialogState).toEqual(dialogState({
+        operation: 'create',
+        vendorType: 'infra',
+        providerType: 'openstack',
+      }))
+    })
+
+    it('requires permission to create the infrastructure binding in addition to the credential', async () => {
+      canCreateCredentialSpy.mockRestore()
+      vi.spyOn(useApi(), 'getSubjectRules').mockResolvedValueOnce({
+        data: {
+          resourceRules: [{
+            apiGroups: ['security.gardener.cloud'],
+            resources: ['workloadidentities'],
+            verbs: ['create'],
+          }],
+        },
+      })
+      await useAuthzStore().fetchRules('garden-test')
+      await mountComponent({ infraProviderTypes: ['aws'], dnsProviderTypes: ['aws-route53'] })
+
+      expect(wrapper.find('[data-test="create-infra-credential-button"]').exists()).toBe(false)
+      await wrapper.find('[data-test="create-dns-credential-button"]').trigger('click')
+      expect(wrapper.vm.dialogState).toEqual(dialogState({
+        operation: 'create',
+        vendorType: 'dns',
+        providerType: 'aws-route53',
+        credentialKind: 'WorkloadIdentity',
+      }))
+    })
+
+    it('derives the kind of an orphaned binding from its typed reference', async () => {
+      await mountComponent({ infraProviderTypes: ['aws'], dnsProviderTypes: [] })
+      const binding = {
+        kind: 'CredentialsBinding',
+        metadata: { name: 'orphaned-identity' },
+        provider: { type: 'aws' },
+        credentialsRef: { kind: 'WorkloadIdentity', name: 'orphaned-identity' },
+      }
+
+      wrapper.vm.onDetailsInfraBinding(binding)
+      expect(wrapper.vm.dialogState).toEqual(dialogState({
+        operation: 'details',
+        vendorType: 'infra',
+        providerType: 'aws',
+        binding,
+        credentialKind: 'WorkloadIdentity',
+      }))
+    })
+
+    it.each([
+      ['kind', ['secret', 'wlid']],
+      ['credentialUsageCount', ['wlid', 'secret']],
+    ])('sorts by %s using the unwrapped item values', async (key, order) => {
+      await mountComponent({ infraProviderTypes: ['aws'], dnsProviderTypes: [] })
+      const items = [
+        { credential: { kind: 'WorkloadIdentity', metadata: { name: 'wlid' } }, credentialKind: 'WorkloadIdentity', credentialUsageCount: 1 },
+        { credential: { kind: 'Secret', metadata: { name: 'secret' } }, credentialKind: 'Secret', credentialUsageCount: 2 },
+      ]
+      expect(wrapper.vm.sortItems(items, [{ key, order: 'asc' }], 'name').map(item => item.credential.metadata.name)).toEqual(order)
+    })
+
     it('preserves create authorization behavior', async () => {
-      canCreateCredentialsSpy.mockReturnValue(false)
+      canCreateCredentialSpy.mockReturnValue(false)
 
       await mountComponent({
         infraProviderTypes: ['aws'],

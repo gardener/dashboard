@@ -36,7 +36,7 @@ If you need to create more projects, expand the `Projects` list dropdown on the 
 
 ## Rotating Your Project's Secrets
 
-After rotating your Gardener credentials and updating the corresponding secret in Gardener, you also need to reconcile all the shoots so that they can start using the updated secret. Updating the secret on its own won't trigger shoot reconciliation and the shoot will use the old credentials until reconciliation, which is why you need to either trigger reconciliation or wait until it is performed in the next maintenance time window.
+See the project credentials guide for the Dashboard steps to update a Secret and reconcile its Shoots. [Rotate a Secret](credentials.md#rotate-a-secret)
 
 For more information, see [Credentials Rotation for Shoot Clusters](https://github.com/gardener/gardener/blob/master/docs/usage/shoot-operations/shoot_credentials_rotation.md#cloud-provider-keys).
 

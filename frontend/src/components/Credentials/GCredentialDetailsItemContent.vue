@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 -->
 
 <template>
-  <div>
+  <div :class="{ 'workload-identity-details': isWorkloadIdentity(credential) }">
     <g-list-item-content>
       <template #label>
         <span v-if="detailsTitle">Credential Details (</span>
@@ -39,8 +39,7 @@ import { mapActions } from 'pinia'
 import { useConfigStore } from '@/store/config'
 
 import {
-  secretDetails,
-  isSecret,
+  credentialDetails,
   isWorkloadIdentity,
 } from '@/composables/credential/helper'
 
@@ -75,35 +74,19 @@ export default {
             disabledText: true,
           },
         ]
-      } else if (isSecret(this.credential)) {
-        if (!this.vendorType || !this.providerType) {
-          return [
-            {
-              label: this.credential?.kind || 'Unknown',
-              value: 'Details not available',
-              disabledText: true,
-            },
-          ]
-        }
+      }
+      if (this.vendorType && this.providerType) {
         const providerConfig = this.vendorDetails({
           type: this.vendorType,
           name: this.providerType,
         })
-        const details = secretDetails({
-          secret: this.credential,
+        const details = credentialDetails({
+          credential: this.credential,
           providerConfig,
         })
         if (details) {
           return details
         }
-      } else if (isWorkloadIdentity(this.credential)) {
-        return [
-          {
-            label: 'WorkloadIdentity',
-            value: 'Details not available for credentials of type WorkloadIdentity',
-            disabledText: true,
-          },
-        ]
       }
       return [
         {
@@ -115,7 +98,14 @@ export default {
     },
   },
   methods: {
+    isWorkloadIdentity,
     ...mapActions(useConfigStore, ['vendorDetails']),
   },
 }
 </script>
+
+<style scoped>
+.workload-identity-details {
+  overflow-wrap: anywhere;
+}
+</style>

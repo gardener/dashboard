@@ -11,6 +11,7 @@ import {
 
 import { useAuthzStore } from '@/store/authz'
 import { useAuthnStore } from '@/store/authn'
+import { useCredentialStore } from '@/store/credential'
 
 import { useApi } from '@/composables/useApi'
 
@@ -81,6 +82,34 @@ describe('stores', () => {
       expect(authzStore.namespace).toBe('garden-source')
       expect(authzStore.canViewLandscape).toBe(false)
       expect(authzStore.canViewLandscapeForNamespace()).toBe(true)
+    })
+
+    it('checks deletion permission on bindings that reference a DNS Secret', async () => {
+      const namespace = 'garden-test'
+      const metadata = { name: 'dns', namespace }
+      const secret = { kind: 'Secret', metadata }
+      const credentialStore = useCredentialStore()
+      mockGetSubjectRules.mockResolvedValueOnce(createRulesResponse([{
+        apiGroups: [''],
+        resources: ['secrets'],
+        verbs: ['delete'],
+        resourceNames: ['dns'],
+      }]))
+      await authzStore.fetchRules(namespace)
+
+      const binding = {
+        kind: 'CredentialsBinding',
+        metadata: { name: 'binding', namespace },
+      }
+      credentialStore._setCredentials({
+        credentialsBindings: [{ ...binding, credentialsRef: { kind: 'Secret', name: 'dns' } }],
+      })
+      expect(authzStore.canDeleteDnsCredential(secret)).toBe(false)
+
+      credentialStore._setCredentials({
+        credentialsBindings: [{ ...binding, credentialsRef: { kind: 'WorkloadIdentity', name: 'dns' } }],
+      })
+      expect(authzStore.canDeleteDnsCredential(secret)).toBe(true)
     })
 
     describe('canViewLandscape', () => {

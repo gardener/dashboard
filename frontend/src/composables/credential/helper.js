@@ -14,6 +14,7 @@ import set from 'lodash/set'
 import filter from 'lodash/filter'
 import map from 'lodash/map'
 import omit from 'lodash/omit'
+import isPlainObject from 'lodash/isPlainObject'
 
 function isDetailValuePath (path) {
   return Array.isArray(path) &&
@@ -174,6 +175,24 @@ export function credentialKindSupported (vendor, kind) {
     return Boolean(vendor?.workloadIdentity && typeof vendor.workloadIdentity === 'object')
   }
   return false
+}
+
+export function credentialKindLabel (kind) {
+  return kind === 'WorkloadIdentity' ? 'Workload Identity' : kind
+}
+
+export function matchesWorkloadIdentityConfiguration (workloadIdentity, configuration) {
+  const target = workloadIdentity?.spec?.targetSystem
+  if (!configuration || !target || target.type !== configuration.targetSystemType) {
+    return false
+  }
+  const config = target.providerConfig
+  if (configuration.omitProviderConfig) {
+    return config === undefined
+  }
+  const defaults = configuration.providerConfigDefaults
+  return Boolean(isPlainObject(config) && config.apiVersion === defaults?.apiVersion &&
+    config.kind === defaults?.kind)
 }
 
 // Credentials
@@ -353,6 +372,12 @@ export function bindingCredentialKind (binding) {
     return binding?.credentialsRef?.kind
   }
   return undefined
+}
+
+export function bindingReferencesCredential (binding, { kind, namespace, name }) {
+  return bindingCredentialKind(binding) === kind &&
+    bindingCredentialNamespace(binding) === namespace &&
+    bindingCredentialName(binding) === name
 }
 
 export function isSharedBinding (binding) {

@@ -8,6 +8,9 @@ import { shallowMount } from '@vue/test-utils'
 
 import GCredentialDialogWrapper from '@/components/Credentials/GCredentialDialogWrapper'
 import GCredentialDialogDelete from '@/components/Credentials/GCredentialDialogDelete'
+import GCredentialKindDialog from '@/components/Credentials/GCredentialKindDialog.vue'
+import GWorkloadIdentityDialog from '@/components/Credentials/GWorkloadIdentityDialog.vue'
+import GWorkloadIdentityDetailsDialog from '@/components/Credentials/GWorkloadIdentityDetailsDialog.vue'
 import GSecretDialogGeneric from '@/components/Credentials/GSecretDialogGeneric'
 import GSecretDialogHelpAlicloud from '@/components/Credentials/GSecretDialogHelpAlicloud'
 import GSecretDialogHelpAws from '@/components/Credentials/GSecretDialogHelpAws'
@@ -86,6 +89,17 @@ describe('GCredentialDialogWrapper', () => {
     expect(await migrationDialog.__asyncLoader()).toBe(GSecretDialogMigration)
   })
 
+  it.each([
+    ['create', GWorkloadIdentityDialog],
+    ['edit', GWorkloadIdentityDialog],
+    ['details', GWorkloadIdentityDetailsDialog],
+    ['delete', GCredentialDialogDelete],
+  ])('routes Workload Identity %s to the correct dialog', async (operation, component) => {
+    const overrides = { operation, credentialKind: 'WorkloadIdentity' }
+    expect(await resolveDialog('aws', overrides).__asyncLoader()).toBe(component)
+    expect(resolveHelp('aws', overrides)).toBeUndefined()
+  })
+
   it('uses dedicated help only for Alibaba Cloud infrastructure', async () => {
     const alicloudHelp = resolveHelp('alicloud')
 
@@ -107,6 +121,22 @@ describe('GCredentialDialogWrapper', () => {
   it('does not add Secret help to non-form operations', () => {
     expect(resolveHelp('aws', { operation: 'delete' })).toBeUndefined()
     expect(resolveHelp('aws', { operation: 'migrate-secret-binding' })).toBeUndefined()
+  })
+
+  it('forwards the selected kind and keeps the dialog open for the form', async () => {
+    const wrapper = shallowMount(GCredentialDialogWrapper, {
+      props: {
+        dialogState: createDialogState('aws', { credentialKind: undefined }),
+      },
+    })
+
+    wrapper.getComponent(GCredentialKindDialog).vm.$emit('select-kind', 'WorkloadIdentity')
+    expect(wrapper.emitted('select-kind')).toEqual([['WorkloadIdentity']])
+    await wrapper.setProps({ dialogState: createDialogState('aws', { credentialKind: 'WorkloadIdentity' }) })
+    expect(wrapper.findComponent(GCredentialKindDialog).exists()).toBe(false)
+    expect(wrapper.vm.visibleDialogState).toBe(true)
+    expect(wrapper.emitted('dialog-closed')).toBeUndefined()
+    wrapper.unmount()
   })
 
   it('opens from dialog state and emits when the dialog closes', async () => {
