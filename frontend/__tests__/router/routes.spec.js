@@ -33,6 +33,7 @@ vi.mock('@/views/GSeedItemPlaceholder.vue', () => ({ default: {} }))
 vi.mock('@/views/GShootItemEditor.vue', () => ({ default: {} }))
 vi.mock('@/views/GAccount.vue', () => ({ default: {} }))
 vi.mock('@/views/GSettings.vue', () => ({ default: {} }))
+vi.mock('@/views/GAnnouncement.vue', () => ({ default: {} }))
 vi.mock('@/views/GMembers.vue', () => ({ default: {} }))
 vi.mock('@/views/GProjectList.vue', () => ({ default: {} }))
 vi.mock('@/views/GCredentials.vue', () => ({ default: {} }))
@@ -120,6 +121,14 @@ describe('router routes', () => {
     await router.push('/projects/+')
 
     expect(router.currentRoute.value.fullPath).toBe('/projects')
+  })
+
+  it('opens the hidden announcement route', async () => {
+    const { router } = createTestRouter()
+
+    await router.push('/settings/announcement')
+
+    expect(router.currentRoute.value.name).toBe('Announcement')
   })
 
   it.each([
