@@ -96,6 +96,7 @@ describe('services/seedstats', () => {
       metadata: {
         projectName: 'foo',
         name: 'hidden-ticket-shoot',
+        state: 'open',
       },
       data: {
         labels: [{ name: 'suppress' }],
@@ -105,6 +106,7 @@ describe('services/seedstats', () => {
       metadata: {
         projectName: 'foo',
         name: 'visible-ticket-shoot',
+        state: 'open',
       },
       data: {
         labels: [{ name: 'customer-visible' }],
@@ -113,14 +115,14 @@ describe('services/seedstats', () => {
   ]
 
   const ticketCache = {
-    getOpenIssuesForShoot: vi.fn(({ name, projectName }) =>
+    getIssuesForShoot: vi.fn(({ name, projectName }) =>
       issues.filter(issue => issue.metadata.projectName === projectName && issue.metadata.name === name),
     ),
   }
 
   beforeEach(() => {
     vi.resetAllMocks()
-    ticketCache.getOpenIssuesForShoot.mockImplementation(({ name, projectName }) =>
+    ticketCache.getIssuesForShoot.mockImplementation(({ name, projectName }) =>
       issues.filter(issue => issue.metadata.projectName === projectName && issue.metadata.name === name),
     )
     config.frontend.ticket = {

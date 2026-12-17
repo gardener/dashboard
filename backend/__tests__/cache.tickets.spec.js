@@ -306,17 +306,6 @@ describe('cache', function () {
       })
     })
 
-    describe('#getOpenIssuesForShoot', function () {
-      it('should return only open issues matching projectName and name', async function () {
-        const closedIssue = createIssue({ number: 4, state: 'closed' })
-        await cache.addOrUpdateIssue({ issue: closedIssue })
-
-        const result = cache.getOpenIssuesForShoot({ projectName: 'test', name: 'foo' })
-        expect(result).toEqual([firstIssue, secondIssue])
-        expect(emitSpy).toHaveBeenCalledTimes(1)
-      })
-    })
-
     describe('#getCommentsForIssue', function () {
       it('should return the all comments for the first issue', function () {
         const comments = cache.getCommentsForIssue({ issueNumber: 1 })
