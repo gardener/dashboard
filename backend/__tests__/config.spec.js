@@ -592,6 +592,32 @@ describe('config', function () {
         const env = { NODE_ENV: 'test' }
         const config = gardener.loadConfig(filename, { env })
         expect(config.frontend.ticket.avatarSource).toBe('github')
+        expect(config.frontend.ticket.closedIssuesLookbackDays).toBe(0)
+      })
+
+      it('should add the configured closed issues lookback to the ticket config', function () {
+        const filename = '/etc/gardener/config-ticket-lookback.yaml'
+
+        gardener.readConfig.mockReturnValueOnce({
+          apiServerUrl: 'https://api.example.com',
+          sessionSecret: 'secret',
+          websocketAllowedOrigins: ['*'],
+          gitHub: {
+            apiUrl: 'https://github.com',
+          },
+          frontend: {
+            ticket: {
+              gitHubRepoUrl: 'https://github.com/gardener/tickets',
+            },
+          },
+        })
+
+        const env = {
+          NODE_ENV: 'test',
+          CLOSED_ISSUES_LOOKBACK_DAYS: '30',
+        }
+        const config = gardener.loadConfig(filename, { env })
+        expect(config.frontend.ticket.closedIssuesLookbackDays).toBe(30)
       })
 
       it('should accept valid ticket avatarSource values including github', function () {

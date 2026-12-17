@@ -141,6 +141,16 @@ const configMappings = [
     configPath: 'websocketAllowedOrigins',
     type: 'Array',
   },
+  {
+    environmentVariableName: 'GITHUB_PAGESIZE',
+    configPath: 'gitHub.pageSize',
+    type: 'Integer',
+  },
+  {
+    environmentVariableName: 'CLOSED_ISSUES_LOOKBACK_DAYS',
+    configPath: 'gitHub.closedIssuesLookbackDays',
+    type: 'Integer',
+  },
 ]
 
 const MOST_RECENT_PAGINATED = 'mostRecentPaginated'
@@ -380,6 +390,9 @@ export default {
     _.set(config, ['frontend', 'unreachableSeeds', 'matchLabels'], config.unreachableSeeds?.matchLabels)
     if (!config.gitHub && _.has(config, ['frontend', 'ticket'])) {
       _.unset(config, ['frontend', 'ticket'])
+    }
+    if (_.has(config, ['frontend', 'ticket'])) {
+      _.set(config, ['frontend', 'ticket', 'closedIssuesLookbackDays'], config.gitHub?.closedIssuesLookbackDays ?? 0)
     }
 
     const avatarSource = _.get(config, ['frontend', 'avatarSource'])

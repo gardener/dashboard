@@ -96,6 +96,7 @@ describe('services/seedstats', () => {
       metadata: {
         projectName: 'foo',
         name: 'hidden-ticket-shoot',
+        state: 'open',
       },
       data: {
         labels: [{ name: 'suppress' }],
@@ -105,6 +106,7 @@ describe('services/seedstats', () => {
       metadata: {
         projectName: 'foo',
         name: 'visible-ticket-shoot',
+        state: 'open',
       },
       data: {
         labels: [{ name: 'customer-visible' }],

@@ -444,7 +444,7 @@ const showClusterAccessActionTitle = computed(() => {
 })
 
 const shootLastUpdatedTicket = computed(() => {
-  return ticketStore.latestUpdated({
+  return ticketStore.latestOpenUpdated({
     projectName: shootProjectName.value,
     name: shootName.value,
   })
@@ -459,7 +459,7 @@ const shootLastUpdatedTicketTimestamp = computed(() => {
 })
 
 const shootTicketLabels = computed(() => {
-  return ticketStore.labels({
+  return ticketStore.openLabels({
     projectName: shootProjectName.value,
     name: shootName.value,
   })

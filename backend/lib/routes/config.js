@@ -24,7 +24,8 @@ async function getFrontendConfig () {
   }
   cachedFrontendConfigPromise = (async () => {
     try {
-      return await sanitizeFrontendConfig(config.frontend)
+      const frontendConfig = await sanitizeFrontendConfig(config.frontend)
+      return frontendConfig
     } catch (err) {
       cachedFrontendConfigPromise = undefined
       throw err

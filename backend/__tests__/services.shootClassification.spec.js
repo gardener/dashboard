@@ -53,7 +53,7 @@ describe('services/shootClassification', () => {
     cache.findProjectByNamespace.mockReturnValue({ metadata: { name: 'foo' } })
     cache.getTicketCache.mockReturnValue({
       getIssuesForShoot: ({ projectName, name }) => projectName === 'foo'
-        ? (ticketLabels[name] ?? []).map(labels => ({ data: { labels: labels.map(label => ({ name: label })) } }))
+        ? (ticketLabels[name] ?? []).map(labels => ({ metadata: { state: 'open' }, data: { labels: labels.map(label => ({ name: label })) } }))
         : [],
     })
   })
@@ -80,6 +80,17 @@ describe('services/shootClassification', () => {
     ['a ticket without a hide label next to a hidden one', { name: 'partly-hidden' }, 0],
   ])('classifies %s', (_, options, bits) => {
     expect(exclusionBits(createShoot(options))).toBe(bits)
+  })
+
+  it('ignores closed tickets when evaluating hide labels', () => {
+    cache.getTicketCache.mockReturnValue({
+      getIssuesForShoot: () => [
+        { metadata: { state: 'open' }, data: { labels: [{ name: 'suppress' }] } },
+        { metadata: { state: 'closed' }, data: { labels: [{ name: 'customer-visible' }] } },
+      ],
+    })
+
+    expect(exclusionBits(createShoot())).toBe(FILTER_HIDE_TICKETS)
   })
 
   it.each([

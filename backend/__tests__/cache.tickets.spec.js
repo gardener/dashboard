@@ -19,7 +19,7 @@ function timestamp (secondsFromNow = 0) {
   return new Date(Date.now() + secondsFromNow * 1000).toISOString().replace(/\.\d+Z$/, 'Z')
 }
 
-function createIssue ({ number, name = 'foo', projectName = 'test', updatedAt }) {
+function createIssue ({ number, name = 'foo', projectName = 'test', state = 'open', updatedAt }) {
   updatedAt = updatedAt || timestamp()
   return {
     number,
@@ -29,6 +29,7 @@ function createIssue ({ number, name = 'foo', projectName = 'test', updatedAt })
       updated_at: updatedAt,
       name,
       projectName,
+      state,
     },
   }
 }
