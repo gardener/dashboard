@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
     class="mb-4"
   >
     <v-card
-      v-if="openTickets.length || closedTickets.length"
+      v-if="openTickets.length || closedTickets.length || closedTicketsEmptyMessage"
       class="overflow-hidden mb-4"
     >
       <g-toolbar title="Tickets" />
@@ -33,7 +33,7 @@ SPDX-License-Identifier: Apache-2.0
           </div>
           <g-ticket-list :tickets="openTickets" />
         </section>
-        <section v-if="closedTickets.length">
+        <section v-if="closedTickets.length || closedTicketsEmptyMessage">
           <div class="d-flex align-center ga-2 mb-2">
             <v-icon
               icon="mdi-check-circle-outline"
@@ -41,6 +41,7 @@ SPDX-License-Identifier: Apache-2.0
             />
             <span class="text-body-large">Closed</span>
             <v-chip
+              v-if="closedTickets.length"
               size="x-small"
               variant="tonal"
             >
@@ -53,7 +54,16 @@ SPDX-License-Identifier: Apache-2.0
               {{ closedTicketsLookbackLabel }}
             </span>
           </div>
-          <g-ticket-list :tickets="closedTickets" />
+          <g-ticket-list
+            v-if="closedTickets.length"
+            :tickets="closedTickets"
+          />
+          <div
+            v-else
+            class="text-medium-emphasis"
+          >
+            {{ closedTicketsEmptyMessage }}
+          </div>
         </section>
       </div>
       <v-divider />
@@ -166,6 +176,14 @@ export default {
       }
       const dayLabel = days === 1 ? 'day' : 'days'
       return `Last ${days} ${dayLabel}`
+    },
+    closedTicketsEmptyMessage () {
+      const days = get(this.ticketConfig, ['closedIssuesLookbackDays'], 0)
+      if (days <= 0) {
+        return ''
+      }
+      const dayLabel = days === 1 ? 'day' : 'days'
+      return `No closed tickets in the last ${days} ${dayLabel}.`
     },
     gitHubRepoUrl () {
       return get(this.ticketConfig, ['gitHubRepoUrl'])
