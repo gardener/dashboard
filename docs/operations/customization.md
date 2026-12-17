@@ -80,13 +80,14 @@ Providers omitted from the branding configuration retain their built-in visibili
 
 ## Dashboard Announcements
 
-Open **User Settings → Global → Dashboard Announcement Configuration** to
-configure a banner for all dashboard users.
+Open `/settings/announcement` on the dashboard (for example `https://dashboard.example.org/settings/announcement`)
+to configure a banner for all dashboard users. The page is intentionally not linked anywhere in the UI.
+It is only available to users who are allowed to `patch` the ConfigMap described below; everyone else gets a "not found" page.
 
 - **Message:** Supports sanitized Markdown and basic HTML. Leave it empty to remove the banner.
 - **Severity:** Sets the banner's appearance.
 - **Dismissal identifier:** This key will be written to local storage to remember when a user closes the banner on that browser and not show the message again. Users who closed a banner won't see a new message published with the same identifier; change the identifier to show a new message to everyone.
-  Leave it empty if you want the banner to re-appear on every reload.
+  Leave it empty to derive the identifier from the message text: the banner is then hidden once closed, and shown again whenever the message changes.
 
 Use **View Preview** to check the message without publishing, then **Publish** to
 save it. Users who have an active dashboard session will receive updates automatically.
@@ -96,7 +97,7 @@ virtual garden cluster. gardener-operator creates it with an empty message if it
 The dashboard never creates it; if it is missing, no banner is shown and a warning is logged.
 
 The ConfigMap holds a YAML list under the `announcements` key. Every entry has its own
-message, severity and dismissal identifier. The settings dialog currently edits the first entry only,
+message, severity and dismissal identifier. The editor currently edits the first entry only,
 the banner shows all entries:
 
 ```yaml
@@ -112,16 +113,9 @@ Required permissions:
 - Backend ServiceAccount: `list` and `watch` on this ConfigMap (granted by gardener-operator).
 - Logged-in editor: `patch` on this ConfigMap.
 
-If you do not use gardener-operator, create the ConfigMap once and
-grant the backend read permissions to the dashboard's ServiceAccount separately:
-
-```sh
-kubectl -n garden create configmap dashboard-announcements \
-  --from-literal=announcements='- {message: "", type: "", identifier: ""}'
-```
-
 > [!NOTE]
-> The former `frontendConfig.alert` setting is no longer supported. Configure the banner as described above instead.
+> The former `frontendConfig.alert` setting is no longer supported. To migrate an existing alert seamlessly,
+> create the `dashboard-announcements` ConfigMap containing the message **before** upgrading, then manage it at `/settings/announcement`.
 
 ## Colors
 Gardener Dashboard has been built with Vuetify. We use Vuetify's built-in [theming support](https://vuetifyjs.com/en/features/theme/) to centrally configure colors that are used throughout the web application.
