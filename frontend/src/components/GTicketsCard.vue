@@ -41,7 +41,7 @@ SPDX-License-Identifier: Apache-2.0
             />
             <span class="text-body-large">Closed</span>
             <v-chip
-              size="small"
+              size="x-small"
               variant="tonal"
             >
               {{ closedTickets.length }}
