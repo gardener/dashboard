@@ -126,7 +126,7 @@ function getTicketsForShoot (shoot) {
   return cache
     .getTicketCache()
     .getIssuesForShoot({ projectName, name: shootName })
-    .filter(ticket => ticket.metadata.state === 'open')
+    .filter(ticket => ticket.metadata?.state !== 'closed')
 }
 
 function getProjectNameForShoot (shoot) {
