@@ -24,7 +24,7 @@ SPDX-License-Identifier: Apache-2.0
             />
             <span class="text-body-large">Open</span>
             <v-chip
-              size="small"
+              size="x-small"
               variant="tonal"
               color="tonal-primary"
             >
