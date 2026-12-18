@@ -87,6 +87,20 @@ describe('composables', () => {
       expect(createShootManifest('aws')).toMatchSnapshot()
     })
 
+    it('keeps the selected Workload Identity-backed binding when initializing the Shoot editor from a manifest', () => {
+      const binding = useCredentialStore().infrastructureBindingList.find(item => item.credentialsRef?.kind === 'WorkloadIdentity')
+      createShootManifest('aws')
+      shootContextStore.infrastructureBinding = binding
+
+      const draft = shootContextStore.shootManifest
+      expect(draft.spec.credentialsBindingName).toBe(binding.metadata.name)
+      expect(draft.spec.secretBindingName).toBeUndefined()
+
+      shootContextStore.setShootManifest(draft)
+      expect(shootContextStore.infrastructureBinding).toEqual(binding)
+      expect(shootContextStore.shootManifest.spec.credentialsBindingName).toBe(binding.metadata.name)
+    })
+
     it('should select the only available infrastructure provider by default', () => {
       const cloudProfileStore = useCloudProfileStore()
       cloudProfileStore.setCloudProfiles(

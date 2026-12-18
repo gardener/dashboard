@@ -43,22 +43,8 @@ SPDX-License-Identifier: Apache-2.0
         variant="tonal"
         class="mx-6 mb-4"
       >
-        <p>
-          The Secret <code>{{ credentialName }}</code> is also referenced by
-        </p>
-        <v-chip
-          v-for="{ kind, metadata } in bindingsWithSameCredential"
-          :key="metadata.uid"
-          v-tooltip:top="kind"
-          class="mr-2"
-          size="small"
-          :prepend-icon="kind === 'SecretBinding' ? 'mdi-key' : 'mdi-key-outline'"
-        >
-          {{ metadata.name }}
-        </v-chip>
-        <p class="mt-2 mb-0">
-          Only this <code>{{ resourceKind }}</code> will be deleted. The Secret will be preserved.
-        </p>
+        Other bindings still reference the {{ credentialLabel }} <code>{{ credentialName }}</code>.
+        Deleting this binding keeps the {{ credentialLabel }} available to those bindings.
       </v-alert>
       <v-divider />
       <v-card-actions>
@@ -77,7 +63,7 @@ SPDX-License-Identifier: Apache-2.0
           :disabled="loading"
           @click="onDelete"
         >
-          Delete
+          {{ deleteLabel }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -100,6 +86,7 @@ import GToolbar from '@/components/GToolbar.vue'
 
 import { useCloudProviderBinding } from '@/composables/credential/useCloudProviderBinding'
 import { useDnsProviderCredential } from '@/composables/credential/useDnsProviderCredential'
+import { credentialKindLabel } from '@/composables/credential/helper'
 
 import { errorDetailsFromError } from '@/utils/error'
 
@@ -123,6 +110,7 @@ const composable = binding.value
 
 const {
   bindingsWithSameCredential,
+  credentialKind,
   credentialName,
   isOrphanedBinding,
   resourceKind,
@@ -134,12 +122,15 @@ const detailedErrorMessage = ref()
 const errorMessage = ref()
 const loading = ref(false)
 
-const preserveCredential = computed(() => {
-  return Boolean(binding.value && bindingsWithSameCredential?.value?.length)
-})
-
-const deletesCredentialWithBinding = computed(() => {
-  return Boolean(binding.value && !isOrphanedBinding?.value && !preserveCredential.value)
+const preserveCredential = computed(() => Boolean(bindingsWithSameCredential?.value.length))
+const deleteBindingOnly = computed(() => isOrphanedBinding?.value || preserveCredential.value)
+const deletesCredentialWithBinding = computed(() => binding.value && !deleteBindingOnly.value)
+const credentialLabel = computed(() => credentialKindLabel(credentialKind.value))
+const deleteLabel = computed(() => {
+  if (deletesCredentialWithBinding.value) {
+    return `Delete ${credentialLabel.value} and binding`
+  }
+  return binding.value ? 'Delete binding only' : `Delete ${credentialLabel.value}`
 })
 
 watch(visible, value => {
@@ -165,13 +156,13 @@ async function onDelete () {
         bindingKind: resourceKind.value,
         bindingNamespace: resourceNamespace.value,
         bindingName: resourceName.value,
-        preserveCredential: preserveCredential.value,
+        preserveCredential: deleteBindingOnly.value,
       })
     }
     visible.value = false
   } catch (err) {
     const details = errorDetailsFromError(err)
-    errorMessage.value = `Failed to delete ${binding.value ? 'credential binding' : 'Secret'}.`
+    errorMessage.value = `Failed to delete ${binding.value ? 'credential binding' : credentialLabel.value}.`
     detailedErrorMessage.value = details.detailedMessage
     logger.error(errorMessage.value, details.errorCode, details.detailedMessage, err)
   } finally {

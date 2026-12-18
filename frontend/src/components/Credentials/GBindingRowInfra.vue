@@ -51,6 +51,7 @@ SPDX-License-Identifier: Apache-2.0
       <g-binding-row-actions
         :binding="item.binding"
         @update="onUpdate"
+        @details="emit('detailsInfraBinding', $event)"
         @delete="onDelete"
         @migrate-secret-binding="onMigrateSecretBinding"
       />
@@ -95,7 +96,7 @@ const {
   headers,
 } = toRefs(props)
 
-const emit = defineEmits(['updateInfraBinding', 'deleteInfraBinding', 'migrateSecretBinding'])
+const emit = defineEmits(['detailsInfraBinding', 'updateInfraBinding', 'deleteInfraBinding', 'migrateSecretBinding'])
 
 const selectedHeaders = computed(() => {
   return mapTableHeader(headers.value, 'selected')

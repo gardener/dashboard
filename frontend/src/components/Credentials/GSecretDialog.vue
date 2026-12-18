@@ -5,143 +5,79 @@ SPDX-License-Identifier: Apache-2.0
  -->
 
 <template>
-  <v-dialog
+  <g-credential-form-dialog
     v-model="visible"
-    max-width="850"
-    scrollable
-    persistent
+    :title="title"
+    :submit-label="submitButtonText"
+    @submit="submit"
   >
-    <v-card>
-      <g-toolbar
-        prepend-icon="mdi-account-plus"
-        :title="title"
-      >
-        <template #append>
-          <v-btn
-            variant="text"
-            size="small"
-            icon="mdi-help"
-            :class="helpVisible ? 'toolbar-title text-toolbar' : 'toolbar text-toolbar-title'"
-            @click="helpVisible = !helpVisible"
-          />
-        </template>
-      </g-toolbar>
-      <v-card-text>
-        <div class="d-flex flex-row pa-3">
-          <div
-            ref="secretDetails"
-            class="d-flex flex-column flex-grow-1"
-          >
-            <form @submit.prevent="submit">
-              <div>
-                <template v-if="isCreateMode">
-                  <v-text-field
-                    ref="name"
-                    v-model.trim="name"
-                    color="primary"
-                    label="Secret Name"
-                    :error-messages="getErrorMessages(v$.name)"
-                    variant="underlined"
-                    @update:model-value="v$.name.$touch()"
-                    @blur="v$.name.$touch()"
-                  />
-                  <div
-                    v-if="!isDnsProvider"
-                    class="text-body-small text-medium-emphasis mb-4"
-                  >
-                    A <code>CredentialsBinding</code> referencing this Secret will be created automatically.
-                  </div>
-                </template>
-                <template v-else>
-                  <div class="text-title-large pb-4">
-                    {{ resourceName }} ({{ resourceKind }})
-                  </div>
-                </template>
-              </div>
-              <slot name="secret-slot" />
-            </form>
-            <g-message
-              v-model:message="errorMessage"
-              v-model:detailed-message="detailedErrorMessage"
-              class="mt-3"
-              color="error"
-            />
-          </div>
-          <v-slide-x-reverse-transition>
-            <div
-              v-if="helpVisible"
-              class="ml-6 help-container"
-              :style="helpContainerStyles"
-            >
-              <g-scroll-container class="help-content">
-                <slot name="help-slot" />
-              </g-scroll-container>
-            </div>
-          </v-slide-x-reverse-transition>
-        </div>
-      </v-card-text>
+    <form @submit.prevent="submit">
       <div>
-        <v-alert
-          v-if="!isCreateMode && isOrphanedBinding"
-          :value="true"
-          type="info"
-          color="tonal-primary"
-          variant="tonal"
-        >
-          The Secret <code>{{ credentialName }}</code> for this <code>Binding</code> does not exist anymore and will be re-created if you update the data.
-        </v-alert>
-        <v-alert
-          :model-value="!isCreateMode && credentialUsageCount > 0"
-          type="warning"
-          rounded="0"
-          class="mb-2"
-        >
-          <div>This <code>Secret</code> is used by {{ credentialUsageCount }} {{ credentialUsageCount === 1 ? 'cluster' : 'clusters' }}. The new <code>Secret</code> should be part of the same account as the one that gets replaced.</div>
-          <div>Clusters will only start using the new <code>Secret</code> after they are reconciled. Therefore, wait until all clusters using the <code>Secret</code> are reconciled before you disable the old <code>Secret</code> in your infrastructure account. Otherwise the clusters will no longer function.</div>
-        </v-alert>
-        <v-alert
-          :model-value="!isCreateMode && bindingsWithSameCredential?.length > 0"
-          type="info"
-          rounded="0"
-          class="mb-2"
-        >
-          <p>
-            This <code>Secret</code> is also referenced by
-          </p>
-          <v-chip
-            v-for="{ kind, metadata: { uid, name: bName }} in bindingsWithSameCredential"
-            :key="uid"
-            v-tooltip:top="kind"
-            class="mr-2"
-            size="small"
-            :prepend-icon="kind === 'SecretBinding' ? 'mdi-key' : 'mdi-key-outline'"
+        <template v-if="isCreateMode">
+          <v-text-field
+            ref="name"
+            v-model.trim="name"
+            color="primary"
+            label="Secret Name"
+            :error-messages="getErrorMessages(v$.name)"
+            variant="underlined"
+            @update:model-value="v$.name.$touch()"
+            @blur="v$.name.$touch()"
+          />
+          <div
+            v-if="!isDnsProvider"
+            class="text-body-small text-medium-emphasis mb-4"
           >
-            {{ bName }}
-          </v-chip>
-          <p class="mt-2">
-            Updating <code>Secret</code> data for this <code>{{ resourceKind }}</code> will also affect the other <code>Bindings</code> that reference this <code>Secret</code>.
-          </p>
-        </v-alert>
+            A <code>CredentialsBinding</code> referencing this Secret will be created automatically.
+          </div>
+        </template>
+        <template v-else>
+          <div class="text-title-large pb-4">
+            {{ resourceName }} ({{ resourceKind }})
+          </div>
+        </template>
       </div>
-      <v-divider />
-      <v-card-actions>
-        <v-spacer />
-        <v-btn
-          variant="text"
-          @click="cancel"
-        >
-          Cancel
-        </v-btn>
-        <v-btn
-          variant="text"
-          color="primary"
-          @click="submit"
-        >
-          {{ submitButtonText }}
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+      <slot name="secret-slot" />
+    </form>
+    <g-message
+      v-model:message="errorMessage"
+      v-model:detailed-message="detailedErrorMessage"
+      class="mt-3"
+      color="error"
+    />
+    <template #help>
+      <slot name="help-slot" />
+    </template>
+    <template #alerts>
+      <v-alert
+        v-if="!isCreateMode && isOrphanedBinding"
+        :value="true"
+        type="info"
+        color="tonal-primary"
+        variant="tonal"
+      >
+        The Secret <code>{{ credentialName }}</code> for this <code>Binding</code> does not exist anymore and will be re-created if you update the data.
+      </v-alert>
+      <v-alert
+        :model-value="!isCreateMode && credentialUsageCount > 0"
+        type="warning"
+        rounded="0"
+        class="mb-2"
+      >
+        <div>This <code>Secret</code> is used by {{ credentialUsageCount }} {{ credentialUsageCount === 1 ? 'cluster' : 'clusters' }}. The new <code>Secret</code> should be part of the same account as the one that gets replaced.</div>
+        <div>Clusters will only start using the new <code>Secret</code> after they are reconciled. Therefore, wait until all clusters using the <code>Secret</code> are reconciled before you disable the old <code>Secret</code> in your infrastructure account. Otherwise the clusters will no longer function.</div>
+      </v-alert>
+      <v-alert
+        :model-value="!isCreateMode && bindingsWithSameCredential?.length > 0"
+        type="info"
+        rounded="0"
+        class="mb-2"
+      >
+        Other bindings also reference the Secret <code>{{ credentialName }}</code>.
+        Saving your changes updates the Secret for every binding that uses it.
+      </v-alert>
+    </template>
+  </g-credential-form-dialog>
 </template>
 
 <script>
@@ -163,9 +99,8 @@ import { useCredentialStore } from '@/store/credential'
 import { useShootStore } from '@/store/shoot'
 import { useConfigStore } from '@/store/config'
 
-import GToolbar from '@/components/GToolbar.vue'
+import GCredentialFormDialog from '@/components/Credentials/GCredentialFormDialog.vue'
 import GMessage from '@/components/GMessage'
-import GScrollContainer from '@/components/GScrollContainer'
 
 import { useSecretContext } from '@/composables/credential/useSecretContext'
 import { useSecretBindingContext } from '@/composables/credential/useSecretBindingContext'
@@ -196,8 +131,7 @@ import kebapCase from 'lodash/kebabCase'
 export default {
   components: {
     GMessage,
-    GToolbar,
-    GScrollContainer,
+    GCredentialFormDialog,
   },
   inject: ['logger'],
   props: {
@@ -308,7 +242,6 @@ export default {
     return {
       errorMessage: undefined,
       detailedErrorMessage: undefined,
-      helpVisible: false,
     }
   },
   validations () {
@@ -359,17 +292,6 @@ export default {
         ? `Add new ${this.displayName} Secret`
         : `Replace ${this.displayName} Secret`
     },
-    helpContainerStyles () {
-      const detailsRef = this.$refs.secretDetails
-      let detailsHeight = 0
-      if (detailsRef) {
-        detailsHeight = detailsRef.getBoundingClientRect().height
-      }
-      return {
-        maxHeight: `${detailsHeight}px`,
-        maxWidth: '50%',
-      }
-    },
     displayName () {
       return this.vendorDisplayName({
         type: this.vendorType,
@@ -405,9 +327,6 @@ export default {
     ...mapActions(useConfigStore, ['vendorDisplayName']),
     hide () {
       this.visible = false
-    },
-    cancel () {
-      this.hide()
     },
     async submit () {
       if (this.secretValidations.$invalid) {
@@ -491,18 +410,3 @@ export default {
   },
 }
 </script>
-
-<style lang="scss" scoped>
-
-.help-container {
-  position: relative;
-  overflow: hidden;
-}
-
-.help-content {
-  height: 100%;
-  padding-right: 15px;
-  box-sizing: content-box;
-}
-
-</style>

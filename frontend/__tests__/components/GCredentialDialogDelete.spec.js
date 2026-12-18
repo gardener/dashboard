@@ -54,6 +54,8 @@ function mountDialog ({
   const composable = {
     bindingsWithSameCredential: ref(bindingsWithSameCredential),
     credentialName: ref(credentialName),
+    credentialKind: ref(binding?.credentialsRef?.kind ?? credential?.kind ?? 'Secret'),
+    credentialNamespace: ref(resourceNamespace),
     isOrphanedBinding: ref(isOrphanedBinding),
     resourceKind: ref(resourceKind),
     resourceName: ref(resourceName),
@@ -122,7 +124,7 @@ function credential () {
 
 function deleteButton (wrapper) {
   return wrapper.findAllComponents({ name: 'VBtn' })
-    .find(button => button.text() === 'Delete')
+    .find(button => button.text().startsWith('Delete'))
 }
 
 describe('GCredentialDialogDelete', () => {
@@ -137,7 +139,7 @@ describe('GCredentialDialogDelete', () => {
     ],
     [
       { binding: binding(), bindingsWithSameCredential: [binding('SecretBinding')] },
-      'Only this CredentialsBinding will be deleted. The Secret will be preserved.',
+      'Other bindings still reference the Secret test-secret. Deleting this binding keeps the Secret available to those bindings.',
     ],
     [
       { credential: credential() },

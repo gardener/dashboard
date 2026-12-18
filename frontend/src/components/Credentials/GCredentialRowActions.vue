@@ -7,68 +7,70 @@ SPDX-License-Identifier: Apache-2.0
 <template>
   <div class="d-flex justify-end">
     <g-action-button
-      v-if="canPatchCredentials"
-      icon="mdi-pencil"
-      :disabled="isWorkloadIdentity || isMarkedForDeletion"
-      @click="onUpdate"
-    >
-      <template #tooltip>
-        <span v-if="isWorkloadIdentity">The dashboard doesn't support editing credentials of type WorkloadIdentity</span>
-        <span v-else-if="isMarkedForDeletion">The Secret is already marked for deletion</span>
-        <span v-else>Edit Secret</span>
-      </template>
-    </g-action-button>
+      v-if="isWorkloadIdentity"
+      icon="mdi-information-outline"
+      tooltip="Workload Identity details"
+      @click="emit('details', credential)"
+    />
     <g-action-button
-      v-if="canDeleteCredentials"
+      v-if="canUpdateCredential(credentialKind, credentialName)"
+      icon="mdi-pencil"
+      :disabled="Boolean(editDisabledReason)"
+      :tooltip="editDisabledReason || `Edit ${credentialLabel}`"
+      @click="emit('update', credential)"
+    />
+    <g-action-button
+      v-if="canDeleteDnsCredential(credential)"
       icon="mdi-delete"
-      :disabled="credentialUsageCount > 0 || isWorkloadIdentity || isMarkedForDeletion"
-      @click="onDelete"
-    >
-      <template #tooltip>
-        <span v-if="isWorkloadIdentity">The dashboard doesn't support deleting credentials of type WorkloadIdentity</span>
-        <span v-else-if="credentialUsageCount > 0">You can only delete Secrets that are currently unused</span>
-        <span v-else-if="isMarkedForDeletion">The Secret is already marked for deletion</span>
-        <span v-else>Delete Secret</span>
-      </template>
-    </g-action-button>
+      :disabled="Boolean(deleteDisabledReason)"
+      :tooltip="deleteDisabledReason || `Delete ${credentialLabel}`"
+      @click="emit('delete', credential)"
+    />
   </div>
 </template>
 
 <script setup>
-import { storeToRefs } from 'pinia'
-import { toRef } from 'vue'
+import {
+  computed,
+  toRef,
+} from 'vue'
 
 import { useAuthzStore } from '@/store/authz'
 
 import GActionButton from '@/components/GActionButton.vue'
 
 import { useDnsProviderCredential } from '@/composables/credential/useDnsProviderCredential'
+import { credentialKindLabel } from '@/composables/credential/helper'
 
 const props = defineProps({
   credential: Object,
 })
-const credential = toRef(props, 'credential')
 
-const emit = defineEmits(['update', 'delete'])
+const emit = defineEmits(['details', 'update', 'delete'])
 
-const authzStore = useAuthzStore()
-const {
-  canDeleteCredentials,
-  canPatchCredentials,
-} = storeToRefs(authzStore)
-
+const { canDeleteDnsCredential, canUpdateCredential } = useAuthzStore()
 const {
   isWorkloadIdentity,
+  credentialKind,
+  credentialName,
   credentialUsageCount,
   isMarkedForDeletion,
-} = useDnsProviderCredential(credential)
+} = useDnsProviderCredential(toRef(props, 'credential'))
 
-function onUpdate () {
-  emit('update', credential.value)
-}
-
-function onDelete () {
-  emit('delete', credential.value)
-}
-
+const credentialLabel = computed(() => credentialKindLabel(credentialKind.value))
+const editDisabledReason = computed(() => {
+  if (isMarkedForDeletion.value) {
+    return 'Deletion is already in progress'
+  }
+  return undefined
+})
+const deleteDisabledReason = computed(() => {
+  if (isMarkedForDeletion.value) {
+    return 'Deletion is already in progress'
+  }
+  if (credentialUsageCount.value > 0) {
+    return 'Clusters still use this credential'
+  }
+  return undefined
+})
 </script>

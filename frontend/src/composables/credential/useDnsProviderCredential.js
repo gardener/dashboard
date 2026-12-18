@@ -104,5 +104,6 @@ export const useDnsProviderCredential = (credential, options = {}) => {
     isMarkedForDeletion,
     isWorkloadIdentity,
     providerType,
+    providerConfig,
   }
 }

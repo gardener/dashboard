@@ -42,6 +42,7 @@ SPDX-License-Identifier: Apache-2.0
       <g-credential-row-actions
         :credential="item.credential"
         @update="onUpdate"
+        @details="emit('detailsDnsCredential', $event)"
         @delete="onDelete"
       />
     </td>
@@ -83,7 +84,7 @@ const {
   headers,
 } = toRefs(props)
 
-const emit = defineEmits(['updateDnsCredential', 'deleteDnsCredential'])
+const emit = defineEmits(['detailsDnsCredential', 'updateDnsCredential', 'deleteDnsCredential'])
 
 const selectedHeaders = computed(() => mapTableHeader(headers.value, 'selected'))
 

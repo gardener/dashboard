@@ -48,7 +48,10 @@ SPDX-License-Identifier: Apache-2.0
           :binding="item"
         />
       </template>
-      <template #append-item>
+      <template
+        v-if="canAddSecret"
+        #append-item
+      >
         <v-divider class="mb-2" />
         <v-btn
           text
@@ -77,8 +80,10 @@ import {
 import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 
+import { useAuthzStore } from '@/store/authz'
 import { useProjectStore } from '@/store/project'
 import { useCredentialStore } from '@/store/credential'
+import { useConfigStore } from '@/store/config'
 
 import GCredentialDialogWrapper from '@/components/Credentials/GCredentialDialogWrapper'
 import GCredentialName from '@/components/Credentials/GCredentialName'
@@ -88,6 +93,7 @@ import { useProjectCostObject } from '@/composables/useProjectCostObject'
 import { useCloudProviderEntityList } from '@/composables/credential/useCloudProviderEntityList'
 import { useCloudProviderBinding } from '@/composables/credential/useCloudProviderBinding'
 import { useDnsProviderCredential } from '@/composables/credential/useDnsProviderCredential'
+import { credentialKindSupported } from '@/composables/credential/helper'
 
 import {
   withParams,
@@ -139,6 +145,12 @@ export default {
   ],
   setup (props) {
     const projectStore = useProjectStore()
+    const authzStore = useAuthzStore()
+    const configStore = useConfigStore()
+    const canAddSecret = computed(() => {
+      const vendor = configStore.vendorDetails({ type: props.vendorType, name: props.providerType })
+      return credentialKindSupported(vendor, 'Secret') && authzStore.canCreateCredential('Secret', props.vendorType)
+    })
     const projectItem = toRef(projectStore, 'project')
     const {
       costObjectsSettingEnabled,
@@ -174,6 +186,7 @@ export default {
       costObjectErrorMessage,
       costObject,
       cloudProviderEntityList,
+      canAddSecret,
       isSharedBinding,
       selfTerminationDays,
       isDnsProvider,
@@ -197,7 +210,7 @@ export default {
     )
 
     return {
-      internalValue: withFieldName('Secret', {
+      internalValue: withFieldName('Credential', {
         required,
         requiresCostObjectIfEnabled: withMessage(
           'A Cost Object is required. Go to the ADMINISTRATION page to edit the project and set the Cost Object.',
@@ -223,7 +236,7 @@ export default {
     },
     credentialHint () {
       if (this.selfTerminationDays) {
-        return `The selected secret has an associated quota that will cause the cluster to self terminate after ${this.selfTerminationDays} days`
+        return `The selected credential has an associated quota that will cause the cluster to self terminate after ${this.selfTerminationDays} days`
       }
       return undefined
     },
