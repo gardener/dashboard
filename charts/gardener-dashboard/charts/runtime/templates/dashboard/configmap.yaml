@@ -277,14 +277,6 @@ data:
       {{- if .Values.global.dashboard.frontendConfig.seedCandidateDeterminationStrategy }}
       seedCandidateDeterminationStrategy: {{ .Values.global.dashboard.frontendConfig.seedCandidateDeterminationStrategy }}
       {{- end }}
-      {{- if .Values.global.dashboard.frontendConfig.alert }}
-      alert:
-        type: {{ .Values.global.dashboard.frontendConfig.alert.type }}
-        message: {{ .Values.global.dashboard.frontendConfig.alert.message }}
-        {{- if .Values.global.dashboard.frontendConfig.alert.identifier }}
-        identifier: {{ .Values.global.dashboard.frontendConfig.alert.identifier }}
-        {{- end }}
-      {{- end }}
       {{- if .Values.global.dashboard.frontendConfig.costObjects }}
       costObjects:
       {{- range .Values.global.dashboard.frontendConfig.costObjects }}

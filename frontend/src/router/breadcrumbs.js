@@ -39,6 +39,14 @@ export function settingsBreadcrumbs () {
   ]
 }
 
+export function announcementBreadcrumbs () {
+  return [
+    {
+      title: 'Dashboard Announcement',
+    },
+  ]
+}
+
 export function membersBreadcrumbs () {
   return [
     {

@@ -216,6 +216,12 @@ export default {
   getCloudProfiles () {
     return cache.getCloudProfiles()
   },
+  getAnnouncementConfigMap () {
+    return cache.get('announcements')?.find({ metadata: { namespace: 'garden', name: 'dashboard-announcements' } })
+  },
+  hasAnnouncementConfigMapSynced () {
+    return cache.get('announcements')?.hasSynced === true
+  },
   getQuotas () {
     return cache.getQuotas()
   },

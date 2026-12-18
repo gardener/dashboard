@@ -14,11 +14,13 @@ import {
 } from 'vue'
 import { useBrowserLocation } from '@vueuse/core'
 
+import { useSocketStore } from '@/store/socket'
+import { getBackoffDuration } from '@/store/socket/helper'
+
 import { useApi } from '@/composables/useApi'
 import { useLogger } from '@/composables/useLogger'
 
 import { isValidMaintenanceHours } from '@/utils'
-import { hash } from '@/utils/crypto'
 import knownInfraVendors from '@/data/vendors/infra'
 import knownDNSVendors from '@/data/vendors/dns'
 import knownMachineImageVendors from '@/data/vendors/machineImage'
@@ -26,7 +28,6 @@ import knownMachineImageVendors from '@/data/vendors/machineImage'
 import map from 'lodash/map'
 import get from 'lodash/get'
 import isEmpty from 'lodash/isEmpty'
-import camelCase from 'lodash/camelCase'
 import find from 'lodash/find'
 import uniq from 'lodash/uniq'
 import pick from 'lodash/pick'
@@ -34,6 +35,14 @@ import filter from 'lodash/filter'
 import sortBy from 'lodash/sortBy'
 
 const logger = useLogger()
+
+const maxAnnouncementRetries = 3
+const announcementBackoff = {
+  min: 1000,
+  max: 20_000,
+  factor: 2,
+  jitter: 0.5,
+}
 
 const configurableVendorProperties = [
   'displayName',
@@ -164,13 +173,12 @@ export const useConfigStore = defineStore('config', () => {
   const browserLocation = useBrowserLocation()
 
   const state = ref(null)
+  const announcement = ref(null)
+  let synchronizingAnnouncement = false
+  let announcementRefreshRequested = false
 
   const isInitial = computed(() => {
     return state.value === null
-  })
-
-  const alert = computed(() => {
-    return state.value?.alert
   })
 
   const avatarSource = computed(() => {
@@ -407,28 +415,6 @@ export const useConfigStore = defineStore('config', () => {
     return experimental.value?.throttleDelayPerCluster ?? 10
   })
 
-  const alertBannerMessage = computed(() => {
-    return alert.value?.message
-  })
-
-  const alertBannerType = computed(() => {
-    return alert.value?.type ?? 'error'
-  })
-
-  const alertBannerIdentifier = computed(() => {
-    if (!alertBannerMessage.value) {
-      return
-    }
-    let identifier = alert.value?.identifier
-    if (identifier) {
-      identifier = camelCase(identifier)
-    } else {
-      identifier = hash(alertBannerMessage.value)
-    }
-    // we prefix the identifier coming from the configuration so that they do not clash with our internal identifiers (e.g. for the shoot editor warning)
-    return `cfg.${identifier}`
-  })
-
   const costObjectsSettings = computed(() => {
     const costObjects = state.value?.costObjects
     if (!costObjects) {
@@ -474,14 +460,72 @@ export const useConfigStore = defineStore('config', () => {
       themes: {},
       ...response.data,
     })
+    fetchAnnouncement()
+  }
+
+  async function fetchAnnouncement () {
+    try {
+      const response = await api.getAnnouncement()
+      if (announcement.value === null) {
+        setAnnouncement(response.data)
+      }
+    } catch (err) {
+      logger.error('Failed to fetch dashboard announcement: %s', err.message)
+    }
   }
 
   function setConfiguration (value) {
     state.value = value
   }
 
+  function setAnnouncement (value) {
+    announcement.value = value
+  }
+
+  async function requestAnnouncement (retries = 0) {
+    const socketStore = useSocketStore()
+    try {
+      return await socketStore.synchronize('announcements', ['dashboard-announcements'])
+    } catch (err) {
+      if (retries >= maxAnnouncementRetries || !socketStore.connected) {
+        throw err
+      }
+      logger.warn('Retrying dashboard announcement synchronization: %s', err.message)
+      const delay = getBackoffDuration({ ...announcementBackoff, attempts: retries })
+      await new Promise(resolve => setTimeout(resolve, delay))
+      return requestAnnouncement(retries + 1)
+    }
+  }
+
+  async function synchronizeAnnouncement () {
+    announcementRefreshRequested = true
+    if (synchronizingAnnouncement) {
+      return
+    }
+    synchronizingAnnouncement = true
+    try {
+      while (announcementRefreshRequested) {
+        announcementRefreshRequested = false
+        try {
+          const items = await requestAnnouncement()
+          setAnnouncement(items[0])
+        } catch (err) {
+          logger.error('Failed to synchronize dashboard announcement: %s', err.message)
+        }
+      }
+    } finally {
+      synchronizingAnnouncement = false
+    }
+  }
+
+  async function saveAnnouncement (body) {
+    const response = await api.patchAnnouncement(body)
+    return response.data
+  }
+
   async function $reset () {
     state.value = null
+    announcement.value = null
   }
 
   function purposeRequiresHibernationSchedule (purpose) {
@@ -596,7 +640,6 @@ export const useConfigStore = defineStore('config', () => {
   return {
     isInitial,
     appVersion,
-    alert,
     avatarSource,
     accessRestriction,
     sla,
@@ -643,15 +686,16 @@ export const useConfigStore = defineStore('config', () => {
     isShootForceDeletionEnabled,
     isOidcObservabilityUrlsEnabled,
     throttleDelayPerCluster,
-    alertBannerMessage,
-    alertBannerType,
-    alertBannerIdentifier,
     costObjectsSettings,
     sortedDnsProviderTypeList,
     unreachableSeeds,
     purposeRequiresHibernationSchedule,
     isShootHasNoHibernationScheduleWarning,
     fetchConfig,
+    setAnnouncement,
+    synchronizeAnnouncement,
+    saveAnnouncement,
+    announcement,
     setConfiguration,
     conditionForType,
     vendorDetails,

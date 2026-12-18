@@ -23,6 +23,7 @@ import GSeedItemPlaceholder from '@/views/GSeedItemPlaceholder.vue'
 import GShootItemEditor from '@/views/GShootItemEditor.vue'
 import GAccount from '@/views/GAccount.vue'
 import GSettings from '@/views/GSettings.vue'
+import GAnnouncement from '@/views/GAnnouncement.vue'
 
 import { isProjectPending } from '@/composables/useProjectItem'
 
@@ -31,6 +32,7 @@ import {
   newProjectBreadcrumbs,
   accountBreadcrumbs,
   settingsBreadcrumbs,
+  announcementBreadcrumbs,
   shootListBreadcrumbs,
   seedListBreadcrumbs,
   seedItemBreadcrumbs,
@@ -80,6 +82,7 @@ export function createRoutes () {
       homeRoute(''),
       accountRoute('account'),
       settingsRoute('settings'),
+      announcementRoute('settings/announcement'),
       seedListRoute('seeds'),
       seedItemHierarchy('seeds/:name'),
       projectsRoute('projects'),
@@ -346,6 +349,23 @@ export function createRoutes () {
       component: GSettings,
       meta: {
         breadcrumbs: settingsBreadcrumbs,
+      },
+    }
+  }
+
+  // Intentionally not linked in the UI, see docs/operations/customization.md
+  function announcementRoute (path) {
+    return {
+      path,
+      name: 'Announcement',
+      component: GAnnouncement,
+      meta: {
+        title: 'Dashboard Announcement',
+        breadcrumbs () {
+          return authzStore.canManageAnnouncement
+            ? announcementBreadcrumbs()
+            : notFoundBreadcrumbs()
+        },
       },
     }
   }

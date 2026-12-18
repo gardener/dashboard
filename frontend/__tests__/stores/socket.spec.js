@@ -21,6 +21,8 @@ vi.mock('socket.io-client', async () => {
   const mockSocket = new EventEmitter()
   Object.assign(mockSocket, {
     connected: false,
+    timeout: vi.fn().mockReturnThis(),
+    emitWithAck: vi.fn().mockResolvedValue({ statusCode: 200, items: [] }),
     connect: vi.fn(() => {
       mockSocket.connected = true
       mockSocket.active = true
@@ -60,6 +62,10 @@ describe('store', () => {
       mockSocket.active = false
       mockSocket.connect.mockClear()
       mockSocket.disconnect.mockClear()
+      mockSocket.emitWithAck.mockReset().mockResolvedValue({
+        statusCode: 200,
+        items: [],
+      })
       authnStore = useAuthnStore()
       mockEnsureValidToken = vi.spyOn(authnStore, 'ensureValidToken').mockImplementation(noop)
       mockSignout = vi.spyOn(authnStore, 'signout').mockImplementation(noop)

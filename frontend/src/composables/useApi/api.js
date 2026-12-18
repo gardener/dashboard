@@ -58,6 +58,18 @@ export function getConfiguration () {
   return getResource('/api/config')
 }
 
+export function getAnnouncement () {
+  return getResource('/api/announcement')
+}
+
+export function patchAnnouncement (body) {
+  return callResourceMethod('/api/announcement', body)
+}
+
+export function previewAnnouncement (body) {
+  return callResourceMethod('/api/announcement/preview', body)
+}
+
 /* Credentials */
 export function invokeCloudProviderCredentialMethod (method, params) {
   return callResourceMethod('/api/cloudprovidercredentials', {
@@ -451,6 +463,9 @@ export function getResourceQuotas ({ namespace }) {
 
 export default {
   getConfiguration,
+  getAnnouncement,
+  patchAnnouncement,
+  previewAnnouncement,
   getCloudProviderCredentials,
   createDnsProviderCredential,
   createInfraProviderCredential,

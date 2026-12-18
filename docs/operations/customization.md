@@ -78,6 +78,17 @@ branding:
 
 Providers omitted from the branding configuration retain their built-in visibility. Landscape operators must therefore explicitly hide every provider that should not be offered and update the configuration when support for additional providers is added.
 
+## Dashboard Announcements
+
+Open `/settings/announcement` to configure a banner for all dashboard users. The page is not linked in the UI and shows "not found" if a user doesn't have permission to edit the annoucment.
+
+- **Message:** Supports sanitized Markdown and basic HTML. Leave it empty to remove the banner.
+- **Severity:** Sets the banner's appearance.
+- **Dismissal identifier:** Remembers in local storage that a user closed the banner. Change it to show a new message to everyone. If empty, it will be set to a hash of the message, so a changed message will be shown again.
+
+> [!NOTE]
+> The former `frontendConfig.alert` setting is no longer supported. To migrate an existing alert, create the `dashboard-announcements` ConfigMap with the message before upgrading.
+
 ## Colors
 Gardener Dashboard has been built with Vuetify. We use Vuetify's built-in [theming support](https://vuetifyjs.com/en/features/theme/) to centrally configure colors that are used throughout the web application.
 Colors can be configured for both light and dark themes. Configuration is done via the helm chart, see the respective theme section there. Colors can be specified as HTML color code (e.g. `#FF0000` for red) or by referencing a color (e.g `grey.darken3` or `shades.white`) from Vuetify's Material Design [Color Pack](https://vuetifyjs.com/en/styles/colors/#javascript-color-pack).

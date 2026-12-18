@@ -106,6 +106,7 @@ class LifecycleHooks {
       // seedmanagement.gardener
       managedseeds: seedManagementResources.managedseeds.informer('garden', undefined, reflectorOptionsFor(seedManagementResources.managedseeds)),
       // core
+      announcements: coreResources.configmaps.informer('garden', { fieldSelector: 'metadata.name=dashboard-announcements' }, reflectorOptionsFor(coreResources.configmaps)),
       resourcequotas: coreResources.resourcequotas.informerAllNamespaces(undefined, reflectorOptionsFor(coreResources.resourcequotas)),
     }
 

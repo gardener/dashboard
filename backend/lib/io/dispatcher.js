@@ -10,6 +10,7 @@ import {
   synchronize as synchronizeShoots,
 } from './shoots.js'
 import { synchronize as synchronizeProjects } from './projects.js'
+import { synchronize as synchronizeAnnouncements } from './announcements.js'
 import {
   subscribe as subscribeProjectStats,
   unsubscribe as unsubscribeProjectStats,
@@ -72,6 +73,10 @@ function synchronize (socket, key, ...args) {
       const [uids] = args
       assertArray(uids)
       return synchronizeProjects(socket, uids)
+    }
+    case 'announcements': {
+      assertArray(args[0])
+      return synchronizeAnnouncements()
     }
     case 'projectstats': {
       const [uids] = args

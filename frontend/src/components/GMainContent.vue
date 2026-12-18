@@ -10,12 +10,15 @@ SPDX-License-Identifier: Apache-2.0
       ref="contentRef"
       class="g-main__content"
     >
-      <g-alert-banner
-        class="g-main__alert"
-        :message="alertBannerMessage"
-        :type="alertBannerType"
-        :identifier="alertBannerIdentifier"
-      />
+      <div class="g-main__alert">
+        <g-alert-banner
+          v-for="(item, index) in announcement?.announcements"
+          :key="index"
+          :message="item.messageHtml"
+          :type="item.type || 'info'"
+          :identifier="getBannerIdentifier(item)"
+        />
+      </div>
       <div
         ref="wrapRef"
         class="g-main__wrap"
@@ -40,13 +43,24 @@ import { useConfigStore } from '@/store/config'
 
 import GAlertBanner from '@/components/GAlertBanner.vue'
 
+import { hash } from '@/utils/crypto'
+
+import camelCase from 'lodash/camelCase'
+
 const { mainRect } = useLayout()
 const configStore = useConfigStore()
 const {
-  alertBannerMessage,
-  alertBannerType,
-  alertBannerIdentifier,
+  announcement,
 } = storeToRefs(configStore)
+
+function getBannerIdentifier (item) {
+  if (!item.messageHtml) {
+    return undefined
+  }
+  const identifier = item.identifier ? camelCase(item.identifier) : hash(item.message)
+  // we prefix the identifier coming from the configuration so that they do not clash with our internal identifiers (e.g. for the shoot editor warning)
+  return `cfg.${identifier}`
+}
 
 // refs
 const mainRef = ref(null)
@@ -94,6 +108,13 @@ provide('mainContainer', wrapRef)
 
 .g-main__content > .g-main__alert {
     flex: 0 0 auto;
+    max-height: min(300px, 30vh);
+    overflow-y: auto;
+}
+
+.g-main__alert .v-alert__content {
+    max-height: min(200px, 20vh);
+    overflow-y: auto;
 }
 
 .g-main__wrap {

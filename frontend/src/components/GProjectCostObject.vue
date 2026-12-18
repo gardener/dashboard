@@ -100,3 +100,9 @@ const rules = {
 const v$ = useVuelidate(rules, { costObject, costObjectType })
 
 </script>
+
+<style lang="scss" scoped>
+.alert-banner-message :deep(p) {
+  display: inline !important;
+}
+</style>

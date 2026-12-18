@@ -1,0 +1,20 @@
+{{- if and .Values.global.dashboard.enabled (not (lookup "v1" "ConfigMap" "garden" "dashboard-announcements")) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-announcements
+  namespace: garden
+  annotations:
+    helm.sh/hook: pre-install
+  labels:
+    app.kubernetes.io/name: gardener-dashboard
+    app.kubernetes.io/component: dashboard
+    helm.sh/chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
+    app.kubernetes.io/instance: "{{ .Release.Name }}"
+    app.kubernetes.io/managed-by: "{{ .Release.Service }}"
+data:
+  announcements: |
+    - message: ""
+      type: ""
+      identifier: ""
+{{- end }}
