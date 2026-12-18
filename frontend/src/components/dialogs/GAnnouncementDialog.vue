@@ -41,7 +41,7 @@ SPDX-License-Identifier: Apache-2.0
           v-model="current.identifier"
           class="mb-4"
           label="Dismissal identifier (optional)"
-          hint="Users who closed this message won't see it again on that browser until the identifier changes. Leave empty to derive it from the message, so a changed message is shown again."
+          hint="Remembered in local storage when a user dismisses the banner. If dismissed, the banner hidden until this identifier changes. Defaults to a hash of the banner text."
           persistent-hint
           :disabled="saving"
         />
