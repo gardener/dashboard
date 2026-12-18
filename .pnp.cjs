@@ -1152,7 +1152,7 @@ const RAW_RUNTIME_STATE =
           ["eslint-plugin-vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:10.12.1"],\
           ["eventemitter3", "npm:5.0.4"],\
           ["floating-vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.4.0"],\
-          ["highlight.js", "npm:11.12.0"],\
+          ["highlight.js", "npm:11.13.0"],\
           ["js-yaml", "npm:5.6.0"],\
           ["jsdom", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:30.1.3"],\
           ["jwt-decode", "npm:4.0.0"],\
@@ -7618,10 +7618,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["highlight.js", [\
-      ["npm:11.12.0", {\
-        "packageLocation": "./.yarn/cache/highlight.js-npm-11.12.0-f11263cd78-c62ebfad12.zip/node_modules/highlight.js/",\
+      ["npm:11.13.0", {\
+        "packageLocation": "./.yarn/cache/highlight.js-npm-11.13.0-9bdfe795f0-ea37bb45b0.zip/node_modules/highlight.js/",\
         "packageDependencies": [\
-          ["highlight.js", "npm:11.12.0"]\
+          ["highlight.js", "npm:11.13.0"]\
         ],\
         "linkType": "HARD"\
       }]\
