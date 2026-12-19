@@ -1067,7 +1067,7 @@ const RAW_RUNTIME_STATE =
           ["remark-github", "npm:12.0.0"],\
           ["remark-parse", "npm:11.0.0"],\
           ["remark-rehype", "npm:11.1.2"],\
-          ["sanitize-html", "npm:2.18.2"],\
+          ["sanitize-html", "npm:2.19.0"],\
           ["semver", "npm:7.8.6"],\
           ["set-cookie-parser", "npm:3.2.3"],\
           ["socket.io", "npm:4.8.4"],\
@@ -8266,11 +8266,11 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["launder", [\
-      ["npm:1.7.2", {\
-        "packageLocation": "./.yarn/cache/launder-npm-1.7.2-37e14534ca-833f6c8d26.zip/node_modules/launder/",\
+      ["npm:1.7.3", {\
+        "packageLocation": "./.yarn/cache/launder-npm-1.7.3-7a61554ab8-63ffafe4a8.zip/node_modules/launder/",\
         "packageDependencies": [\
           ["dayjs", "npm:1.11.23"],\
-          ["launder", "npm:1.7.2"]\
+          ["launder", "npm:1.7.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -9775,15 +9775,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["parse-srcset", [\
-      ["npm:1.0.2", {\
-        "packageLocation": "./.yarn/cache/parse-srcset-npm-1.0.2-8acc142245-2f268e3d11.zip/node_modules/parse-srcset/",\
-        "packageDependencies": [\
-          ["parse-srcset", "npm:1.0.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["parse5", [\
       ["npm:8.0.1", {\
         "packageLocation": "./.yarn/cache/parse5-npm-8.0.1-c29b7b9dbc-c3c1c5aab5.zip/node_modules/parse5/",\
@@ -10497,16 +10488,15 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["sanitize-html", [\
-      ["npm:2.18.2", {\
-        "packageLocation": "./.yarn/cache/sanitize-html-npm-2.18.2-52f275eb16-3ee90656d1.zip/node_modules/sanitize-html/",\
+      ["npm:2.19.0", {\
+        "packageLocation": "./.yarn/cache/sanitize-html-npm-2.19.0-3e21836602-1f5e21064e.zip/node_modules/sanitize-html/",\
         "packageDependencies": [\
           ["escape-string-regexp", "npm:4.0.0"],\
           ["htmlparser2", "npm:12.0.0"],\
           ["is-plain-object", "npm:5.1.0"],\
-          ["launder", "npm:1.7.2"],\
-          ["parse-srcset", "npm:1.0.2"],\
+          ["launder", "npm:1.7.3"],\
           ["postcss", "npm:8.5.32"],\
-          ["sanitize-html", "npm:2.18.2"]\
+          ["sanitize-html", "npm:2.19.0"]\
         ],\
         "linkType": "HARD"\
       }]\
