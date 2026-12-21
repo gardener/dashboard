@@ -1171,7 +1171,7 @@ const RAW_RUNTIME_STATE =
           ["symbol-tree", "npm:3.2.4"],\
           ["toidentifier", "npm:1.0.1"],\
           ["unplugin-fonts", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:2.1.0"],\
-          ["url-template", "npm:3.1.1"],\
+          ["url-template", "npm:3.3.0"],\
           ["uuid", "npm:14.0.1"],\
           ["vite", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:7.3.8"],\
           ["vite-plugin-compression", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:0.5.1"],\
@@ -11691,10 +11691,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["url-template", [\
-      ["npm:3.1.1", {\
-        "packageLocation": "./.yarn/cache/url-template-npm-3.1.1-c5e02eae33-0947f49786.zip/node_modules/url-template/",\
+      ["npm:3.3.0", {\
+        "packageLocation": "./.yarn/cache/url-template-npm-3.3.0-b98fb4f7a8-64d4fa9a7d.zip/node_modules/url-template/",\
         "packageDependencies": [\
-          ["url-template", "npm:3.1.1"]\
+          ["url-template", "npm:3.3.0"]\
         ],\
         "linkType": "HARD"\
       }]\
