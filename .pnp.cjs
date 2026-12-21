@@ -342,17 +342,17 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@codemirror/lang-yaml", [\
-      ["npm:6.1.3", {\
-        "packageLocation": "./.yarn/cache/@codemirror-lang-yaml-npm-6.1.3-60a9433698-ed09b77ca1.zip/node_modules/@codemirror/lang-yaml/",\
+      ["npm:6.1.4", {\
+        "packageLocation": "./.yarn/cache/@codemirror-lang-yaml-npm-6.1.4-41fe1adc29-fd88830443.zip/node_modules/@codemirror/lang-yaml/",\
         "packageDependencies": [\
           ["@codemirror/autocomplete", "npm:6.20.4"],\
-          ["@codemirror/lang-yaml", "npm:6.1.3"],\
+          ["@codemirror/lang-yaml", "npm:6.1.4"],\
           ["@codemirror/language", "npm:6.13.1"],\
           ["@codemirror/state", "npm:6.7.6"],\
           ["@lezer/common", "npm:1.5.7"],\
           ["@lezer/highlight", "npm:1.2.1"],\
           ["@lezer/lr", "npm:1.4.2"],\
-          ["@lezer/yaml", "npm:1.0.3"]\
+          ["@lezer/yaml", "npm:1.1.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -1108,7 +1108,7 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@codemirror/autocomplete", "npm:6.20.4"],\
           ["@codemirror/commands", "npm:6.11.2"],\
-          ["@codemirror/lang-yaml", "npm:6.1.3"],\
+          ["@codemirror/lang-yaml", "npm:6.1.4"],\
           ["@codemirror/language", "npm:6.13.1"],\
           ["@codemirror/search", "npm:6.7.3"],\
           ["@codemirror/state", "npm:6.7.6"],\
@@ -1717,13 +1717,13 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@lezer/yaml", [\
-      ["npm:1.0.3", {\
-        "packageLocation": "./.yarn/cache/@lezer-yaml-npm-1.0.3-30ba8f36a4-cef3d0c0a2.zip/node_modules/@lezer/yaml/",\
+      ["npm:1.1.0", {\
+        "packageLocation": "./.yarn/cache/@lezer-yaml-npm-1.1.0-f3e026af80-30be798dd5.zip/node_modules/@lezer/yaml/",\
         "packageDependencies": [\
           ["@lezer/common", "npm:1.5.7"],\
           ["@lezer/highlight", "npm:1.2.1"],\
           ["@lezer/lr", "npm:1.4.2"],\
-          ["@lezer/yaml", "npm:1.0.3"]\
+          ["@lezer/yaml", "npm:1.1.0"]\
         ],\
         "linkType": "HARD"\
       }]\
