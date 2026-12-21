@@ -238,8 +238,8 @@ export default {
       dnsPrimaryProviderType: withFieldName('Primary DNS Provider Type', {
         required: withMessage('Provider type is required if a cluster domain is defined', requiredIf(this.isNewCluster && !!this.dnsDomain)),
       }),
-      primaryDnsProviderCredential: withFieldName('Primary DNS Provider Secret', {
-        required: withMessage('Provider secret is required if a cluster domain is defined', requiredIf(this.isNewCluster && !!this.dnsDomain)),
+      primaryDnsProviderCredential: withFieldName('Primary DNS Provider Credential', {
+        required: withMessage('Provider credential is required if a cluster domain is defined', requiredIf(this.isNewCluster && !!this.dnsDomain)),
       }),
       dnsDomain: withFieldName('Custom Cluster Domain', {
         required: withMessage('If cluster domain is enabled, you need to define a cluster domain', requiredIf(this.customDomainEnabled)),

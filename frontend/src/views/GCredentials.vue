@@ -38,7 +38,6 @@ SPDX-License-Identifier: Apache-2.0
             @keyup.esc="infraCredentialFilter = ''"
           />
           <g-create-credential-button
-            v-if="canCreateCredentials"
             vendor-type="infra"
             :provider-types="sortedInfraProviderTypeList"
             @select="onAddInfraBinding"
@@ -91,6 +90,7 @@ SPDX-License-Identifier: Apache-2.0
             :highlighted="isHighlightedBinding(item.binding)"
             :headers="infraCredentialTableHeaders"
             @update-infra-binding="onUpdateInfraBinding"
+            @details-infra-binding="onDetailsInfraBinding"
             @delete-infra-binding="onDeleteInfraBinding"
             @migrate-secret-binding="onMigrateSecretBinding"
           />
@@ -135,7 +135,6 @@ SPDX-License-Identifier: Apache-2.0
             @keyup.esc="dnsCredentialFilter = ''"
           />
           <g-create-credential-button
-            v-if="canCreateCredentials"
             vendor-type="dns"
             :provider-types="dnsProviderTypes"
             @select="onAddDnsCredential"
@@ -179,6 +178,7 @@ SPDX-License-Identifier: Apache-2.0
             :highlighted="isHighlightedCredential(item.credential)"
             :headers="dnsCredentialTableHeaders"
             @update-dns-credential="onUpdateDnsCredential"
+            @details-dns-credential="onDetailsDnsCredential"
             @delete-dns-credential="onDeleteDnsCredential"
           />
         </template>
@@ -193,6 +193,7 @@ SPDX-License-Identifier: Apache-2.0
 
     <g-credential-dialog-wrapper
       :dialog-state="dialogState"
+      @select-kind="onSelectCredentialKind"
       @dialog-closed="onDialogClosed"
     />
   </v-container>
@@ -200,6 +201,7 @@ SPDX-License-Identifier: Apache-2.0
 
 <script>
 import {
+  mapActions,
   mapState,
   mapWritableState,
   storeToRefs,
@@ -216,6 +218,7 @@ import {
 import { useCloudProfileStore } from '@/store/cloudProfile'
 import { useGardenerExtensionStore } from '@/store/gardenerExtension'
 import { useCredentialStore } from '@/store/credential'
+import { useConfigStore } from '@/store/config'
 import { useAuthzStore } from '@/store/authz'
 import { useShootStore } from '@/store/shoot'
 import { useLocalStorageStore } from '@/store/localStorage'
@@ -235,6 +238,8 @@ import {
   isCredentialsBinding,
   credentialProviderType,
   bindingProviderType,
+  bindingCredentialKind,
+  workloadIdentitySearchValues,
 } from '@/composables/credential/helper'
 import { useTwoTableLayout } from '@/composables/useTwoTableLayout'
 
@@ -321,10 +326,7 @@ export default {
   computed: {
     ...mapState(useCloudProfileStore, ['sortedInfraProviderTypeList']),
     ...mapState(useGardenerExtensionStore, ['dnsProviderTypes']),
-    ...mapState(useAuthzStore, [
-      'namespace',
-      'canCreateCredentials',
-    ]),
+    ...mapState(useAuthzStore, ['namespace']),
     ...mapState(useShootStore, ['shootList']),
     ...mapWritableState(useLocalStorageStore, [
       'infraCredentialSelectedColumns',
@@ -455,6 +457,7 @@ export default {
   },
   watch: {
     namespace () {
+      this.onDialogClosed()
       this.reset()
     },
     highlightedCredentialUid: {
@@ -477,6 +480,7 @@ export default {
     },
   },
   methods: {
+    ...mapActions(useConfigStore, ['vendorDetails']),
     computeItem (resource) {
       const refResource = toRef(resource)
       let composable
@@ -508,25 +512,32 @@ export default {
         providerType: unref(providerType),
       }
     },
-    openCredentialDialog ({ operation, vendorType, providerType, credential, binding }) {
+    openCredentialDialog ({ operation, vendorType, providerType, credential, binding, credentialKind }) {
       this.dialogState = {
         operation,
-        credentialKind: 'Secret',
+        credentialKind: credentialKind ?? credential?.kind ?? bindingCredentialKind(binding),
         vendorType,
         providerType,
         credential,
         binding,
       }
     },
-    onAddInfraBinding (providerType) {
-      this.openCredentialDialog({ operation: 'create', vendorType: 'infra', providerType })
+    onAddInfraBinding (providerType, credentialKind) {
+      this.openCredentialDialog({ operation: 'create', vendorType: 'infra', providerType, credentialKind })
     },
-    onAddDnsCredential (providerType) {
-      this.openCredentialDialog({ operation: 'create', vendorType: 'dns', providerType })
+    onAddDnsCredential (providerType, credentialKind) {
+      this.openCredentialDialog({ operation: 'create', vendorType: 'dns', providerType, credentialKind })
+    },
+    onSelectCredentialKind (credentialKind) {
+      this.dialogState = { ...this.dialogState, credentialKind }
     },
     onUpdateInfraBinding (binding) {
       const providerType = bindingProviderType(binding)
       this.openCredentialDialog({ operation: 'edit', vendorType: 'infra', providerType, binding })
+    },
+    onDetailsInfraBinding (binding) {
+      const providerType = bindingProviderType(binding)
+      this.openCredentialDialog({ operation: 'details', vendorType: 'infra', providerType, binding })
     },
     onDeleteInfraBinding (binding) {
       const providerType = bindingProviderType(binding)
@@ -539,6 +550,10 @@ export default {
     onUpdateDnsCredential (credential) {
       const providerType = credentialProviderType(credential)
       this.openCredentialDialog({ operation: 'edit', vendorType: 'dns', providerType, credential })
+    },
+    onDetailsDnsCredential (credential) {
+      const providerType = credentialProviderType(credential)
+      this.openCredentialDialog({ operation: 'details', vendorType: 'dns', providerType, credential })
     },
     onDeleteDnsCredential (credential) {
       const providerType = credentialProviderType(credential)
@@ -575,7 +590,7 @@ export default {
       const sortBy = sortByObj.key
       const sortOrder = sortByObj.order
 
-      return orderBy(items, [item => this.getRawVal(item, sortBy), secondSortCriteria], [sortOrder, 'asc'])
+      return orderBy(items, [item => this.getRawVal(item, sortBy), item => this.getRawVal(item, secondSortCriteria)], [sortOrder, 'asc'])
     },
     getRawVal (item, column) {
       const {
@@ -593,9 +608,9 @@ export default {
         case 'dnsProvider':
           return item.providerType
         case 'kind':
-          return `${(binding ?? credential).kind} (${credentialKind.value})`
+          return `${(binding ?? credential).kind} (${credentialKind})`
         case 'credentialUsageCount':
-          return credentialUsageCount.value
+          return credentialUsageCount
       }
     },
     disableCustomKeySort (tableHeaders) {
@@ -616,15 +631,20 @@ export default {
         credential,
         binding,
         providerType,
+        credentialKind,
       } = item
 
+      const identityValues = credential?.kind === 'WorkloadIdentity'
+        ? workloadIdentitySearchValues(credential, this.vendorDetails({ type: binding ? 'infra' : 'dns', name: providerType }))
+        : []
       const detailValues = map(credentialDetails, 'value')
       const values = [
         (binding ?? credential).metadata.name,
         providerType,
-        credential?.kind,
+        credentialKind,
         binding?.kind,
         ...detailValues,
+        ...identityValues,
       ]
 
       return values.some(value => {

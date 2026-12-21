@@ -2,6 +2,7 @@ import {
   projectDetail,
   serviceAccountField,
   gcpWorkloadIdentity,
+  workloadIdentityProjectField,
   validateGcpProviderConfig,
 } from '../infra/gcp'
 
@@ -36,6 +37,18 @@ export default {
   },
   workloadIdentity: {
     ...gcpWorkloadIdentity,
+    fields: gcpWorkloadIdentity.fields.map(field => {
+      if (field !== workloadIdentityProjectField) {
+        return field
+      }
+      return {
+        ...field,
+        validators: {
+          ...field.validators,
+          required: { type: 'required', message: 'Enter the Google Cloud project ID' },
+        },
+      }
+    }),
     validateProviderConfig: config => validateGcpProviderConfig(config, { requireProjectID: true }),
     help: `
       <p>Enter the project that contains your DNS zones. For JWT Audience, use the value your OIDC provider accepts in the token. For Federation Provider Audience, copy <code>audience</code> from the downloaded credential configuration.</p>

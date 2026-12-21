@@ -5,9 +5,16 @@ SPDX-License-Identifier: Apache-2.0
  -->
 
 <template>
+  <g-credential-kind-dialog
+    v-if="dialogState?.operation === 'create' && !dialogState.credentialKind"
+    v-model="visibleDialogState"
+    :provider-type="dialogState.providerType"
+    :vendor-type="dialogState.vendorType"
+    @select-kind="$emit('select-kind', $event)"
+  />
   <component
     :is="resolvedComponent"
-    v-if="dialogState"
+    v-else-if="dialogState"
     v-model="visibleDialogState"
     :credential="dialogState.credential"
     :binding="dialogState.binding"
@@ -29,31 +36,40 @@ SPDX-License-Identifier: Apache-2.0
 <script>
 import { defineAsyncComponent } from 'vue'
 
+import GCredentialKindDialog from '@/components/Credentials/GCredentialKindDialog.vue'
+
 const OpenstackDialog = defineAsyncComponent(() => import('@/components/Credentials/GSecretDialogOpenstack'))
 const GdchDnsDialog = defineAsyncComponent(() => import('@/components/Credentials/GSecretDialogGdchDns'))
 const GenericDialog = defineAsyncComponent(() => import('@/components/Credentials/GSecretDialogGeneric'))
+const WorkloadIdentityDialog = defineAsyncComponent(() => import('@/components/Credentials/GWorkloadIdentityDialog'))
+const WorkloadIdentityDetailsDialog = defineAsyncComponent(() => import('@/components/Credentials/GWorkloadIdentityDetailsDialog'))
 const DeleteDialog = defineAsyncComponent(() => import('@/components/Credentials/GCredentialDialogDelete'))
 const MigrationDialog = defineAsyncComponent(() => import('@/components/Credentials/GSecretDialogMigration'))
 const AlicloudHelp = defineAsyncComponent(() => import('@/components/Credentials/GSecretDialogHelpAlicloud'))
 const AwsHelp = defineAsyncComponent(() => import('@/components/Credentials/GSecretDialogHelpAws'))
 
 export default {
+  components: { GCredentialKindDialog },
   props: {
     dialogState: { type: Object, required: false },
   },
-  emits: ['dialog-closed'],
+  emits: ['dialog-closed', 'select-kind'],
   data () {
     return { visibleDialogState: false }
   },
   computed: {
     resolvedComponent () {
-      const { operation, providerType } = this.dialogState ?? {}
+      const { operation, credentialKind, providerType } = this.dialogState ?? {}
 
       if (operation === 'delete') {
         return DeleteDialog
       }
       if (operation === 'migrate-secret-binding') {
         return MigrationDialog
+      }
+
+      if (credentialKind === 'WorkloadIdentity') {
+        return operation === 'details' ? WorkloadIdentityDetailsDialog : WorkloadIdentityDialog
       }
 
       switch (providerType) {

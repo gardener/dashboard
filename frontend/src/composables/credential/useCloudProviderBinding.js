@@ -26,6 +26,7 @@ import {
   bindingCredentialKind as _credentialKind,
   credentialDetails as _credentialDetails,
   bindingProviderType as _bindingProviderType,
+  bindingReferencesCredential,
 } from './helper'
 
 import filter from 'lodash/filter'
@@ -172,29 +173,17 @@ export const useCloudProviderBinding = (binding, options = {}) => {
   })
 
   const bindingsWithSameCredential = computed(() => {
-    const currentUid = binding.value?.metadata.uid
-    const currentRef = bindingCredentialRef.value
-    const currentKind = credentialKind.value
-
-    if (!currentRef) {
+    if (!bindingCredentialRef.value) {
       return []
     }
 
-    return filter(infrastructureBindingList.value, other => {
-      if (other.metadata.uid === currentUid) {
-        return false
-      }
-      if (!_isSecretBinding(other) && !_isCredentialsBinding(other)) {
-        return false
-      }
-      const otherRef = _bindingCredentialRef(other)
-      const otherKind = _credentialKind(other)
-      const selectedKind = currentKind ?? 'Secret'
-
-      return _credentialNamespace(other) === credentialNamespace.value &&
-        otherRef.name === currentRef.name &&
-        otherKind === selectedKind
-    })
+    const reference = {
+      kind: credentialKind.value,
+      namespace: credentialNamespace.value,
+      name: credentialName.value,
+    }
+    const candidates = hasWorkloadIdentity.value ? credentialStore.credentialsBindingList : infrastructureBindingList.value
+    return candidates.filter(other => other.metadata.uid !== resourceUid.value && bindingReferencesCredential(other, reference))
   })
 
   const credentialsBindingNamesForSecretBinding = computed(() => {
@@ -238,6 +227,7 @@ export const useCloudProviderBinding = (binding, options = {}) => {
     isMarkedForDeletion,
     hasWorkloadIdentity,
     providerType,
+    providerConfig,
 
     // References & resolved credential
     bindingCredentialRef,

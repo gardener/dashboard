@@ -14,11 +14,13 @@ import {
 } from 'vue'
 
 import { useApi } from '@/composables/useApi'
+import { bindingReferencesCredential } from '@/composables/credential/helper'
 
 import { canI } from '@/utils'
 
 import { useConfigStore } from './config'
 import { useAuthnStore } from './authn'
+import { useCredentialStore } from './credential'
 import { useProjectStore } from './project'
 
 const GARDEN_NAMESPACE = 'garden'
@@ -102,17 +104,59 @@ export const useAuthzStore = defineStore('authz', () => {
     return canGetCloudProviderCredentialsForNamespace(currentNamespace.value)
   })
 
-  const canCreateCredentials = computed(() => {
-    return canI(status.value, 'create', '', 'secrets') && canI(status.value, 'create', 'security.gardener.cloud', 'workloadidentities')
-  })
+  function canAccessCredential (verb, kind, name) {
+    switch (kind) {
+      case 'Secret':
+        return canI(status.value, verb, '', 'secrets', name)
+      case 'SecretBinding':
+        return canI(status.value, verb, 'core.gardener.cloud', 'secretbindings', name)
+      case 'CredentialsBinding':
+        return canI(status.value, verb, 'security.gardener.cloud', 'credentialsbindings', name)
+      case 'WorkloadIdentity':
+        return canI(status.value, verb, 'security.gardener.cloud', 'workloadidentities', name)
+      default:
+        return false
+    }
+  }
 
-  const canPatchCredentials = computed(() => {
-    return canI(status.value, 'patch', '', 'secrets') && canI(status.value, 'patch', 'security.gardener.cloud', 'workloadidentities')
-  })
+  function canCreateCredential (kind, vendorType) {
+    return canAccessCredential('create', kind) &&
+      (vendorType === 'dns' || canAccessCredential('create', 'CredentialsBinding'))
+  }
 
-  const canDeleteCredentials = computed(() => {
-    return canI(status.value, 'delete', '', 'secrets') && canI(status.value, 'delete', 'security.gardener.cloud', 'workloadidentities')
-  })
+  function canUpdateCredential (kind, name, { orphaned = false } = {}) {
+    if (kind === 'Secret' && orphaned) {
+      return canAccessCredential('get', kind, name) && canAccessCredential('create', kind)
+    }
+
+    // Saving a WorkloadIdentity reads the current object before updating it.
+    return canAccessCredential('update', kind, name) &&
+      (kind !== 'WorkloadIdentity' || canAccessCredential('get', kind, name))
+  }
+
+  function canDeleteDnsCredential (credential) {
+    const kind = credential?.kind
+    const name = credential?.metadata?.name
+    const allowed = canAccessCredential('delete', kind, name)
+    if (!allowed || kind !== 'Secret') {
+      return allowed
+    }
+
+    // The DNS Secret delete endpoint also cleans up old Dashboard-created bindings.
+    const { credentialsBindingList, secretBindingList } = useCredentialStore()
+    const reference = { kind, name, namespace: credential.metadata?.namespace }
+    return [...credentialsBindingList, ...secretBindingList]
+      .filter(binding => bindingReferencesCredential(binding, reference))
+      .every(binding => canAccessCredential('delete', binding.kind, binding.metadata.name))
+  }
+
+  function canDeleteCredentialBinding (kind, name) {
+    return canAccessCredential('get', kind, name) && canAccessCredential('delete', kind, name)
+  }
+
+  function canMigrateSecretBinding (name) {
+    return canAccessCredential('create', 'CredentialsBinding') && canAccessCredential('get', 'SecretBinding', name)
+  }
 
   const canCreateShootsAdminkubeconfig = computed(() => {
     return canI(status.value, 'create', 'core.gardener.cloud', 'shoots/adminkubeconfig')
@@ -318,11 +362,13 @@ export const useAuthzStore = defineStore('authz', () => {
     canDeleteShoots,
     canPatchShootsBinding,
     canGetCloudProviderCredentials,
-    canCreateCredentials,
+    canCreateCredential,
+    canUpdateCredential,
+    canDeleteDnsCredential,
+    canDeleteCredentialBinding,
+    canMigrateSecretBinding,
     canCreateShootsAdminkubeconfig,
     canCreateShootsViewerkubeconfig,
-    canPatchCredentials,
-    canDeleteCredentials,
     canCreateTokenRequest,
     canCreateServiceAccounts,
     canPatchServiceAccounts,
