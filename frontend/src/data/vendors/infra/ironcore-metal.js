@@ -11,7 +11,10 @@ export default {
       valueFrom: { key: ['spec', 'audiences'] },
     }],
     help: `
-      <p>Use the audience your operator configured for the Metal API. The operator sets up trust for Gardener's issuer, permissions and the Metal namespace.</p>
+      <ul class="pl-4">
+        <li>Use the audience your operator configured for the Metal API.</li>
+        <li>The operator sets up trust for Gardener's issuer, permissions and the Metal namespace.</li>
+      </ul>
     `,
   },
 }

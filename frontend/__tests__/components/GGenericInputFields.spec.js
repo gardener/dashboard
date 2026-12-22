@@ -419,14 +419,18 @@ describe('GGenericInputField', () => {
     expect(wrapper.findComponent(TextFieldStub).props('errorMessages')).toEqual(errors)
   })
 
-  it('allows an empty GCP infrastructure project ID in the generated input', async () => {
+  it.each([
+    ['', ['Enter the Google Cloud project ID']],
+    ['Bad-Project', ['Enter a valid Google Cloud project ID']],
+    ['my-project', []],
+  ])('validates the GCP WorkloadIdentity project ID %s', async (modelValue, errors) => {
     const wrapper = mountInputField({
       field: workloadIdentityProjectField,
-      modelValue: '',
+      modelValue,
     })
 
     await wrapper.find('input').trigger('blur')
-    expect(wrapper.findComponent(TextFieldStub).props('errorMessages')).toEqual([])
+    expect(wrapper.findComponent(TextFieldStub).props('errorMessages')).toEqual(errors)
   })
 
   it('hides sensitive structured fields by default and toggles their visibility', async () => {

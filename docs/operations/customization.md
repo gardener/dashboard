@@ -90,7 +90,7 @@ credentialTypeDescriptions:
     Follow our landscape's [credential rotation policy](https://example.org/rotation).
 ```
 
-The Dashboard displays each configured description below its built-in explanation.
+The Dashboard displays each configured description below its built-in summary.
 
 ## Colors
 Gardener Dashboard has been built with Vuetify. We use Vuetify's built-in [theming support](https://vuetifyjs.com/en/features/theme/) to centrally configure colors that are used throughout the web application.

@@ -14,12 +14,19 @@ SPDX-License-Identifier: Apache-2.0
     :submit-label="submitLabel"
     @submit="submit"
   >
-    <g-workload-identity-details
-      v-if="savedIdentity"
-      :workload-identity="savedIdentity"
-      :configuration="configuration"
-      show-next-steps
-    />
+    <template v-if="savedIdentity">
+      <v-alert
+        type="info"
+        variant="tonal"
+        class="mb-4"
+      >
+        You can view this information again using the <strong>Details</strong> button on the Credentials page.
+      </v-alert>
+      <g-workload-identity-details
+        :workload-identity="savedIdentity"
+        :configuration="configuration"
+      />
+    </template>
     <form
       v-else-if="ready"
       @submit.prevent="submit"

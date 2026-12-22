@@ -17,8 +17,10 @@ import { useCredentialStore } from '@/store/credential'
 
 import GCopyBtn from '@/components/GCopyBtn.vue'
 import GMessage from '@/components/GMessage.vue'
+import GWorkloadIdentityDetailsDialog from '@/components/Credentials/GWorkloadIdentityDetailsDialog.vue'
 import GWorkloadIdentityDialog from '@/components/Credentials/GWorkloadIdentityDialog.vue'
 
+import { safeHtml } from '@/directives/safeHtml'
 import { azureWorkloadIdentity } from '@/data/vendors/infra/azure'
 
 const { createVuetifyPlugin } = fixtures.helper
@@ -73,7 +75,7 @@ function azureIdentity () {
   }
 }
 
-async function mountDialog (props = {}) {
+async function mountDialog (props = {}, component = GWorkloadIdentityDialog) {
   const pinia = createTestingPinia({ stubActions: false })
   useAuthzStore(pinia)._setNamespace('garden-test')
   useConfigStore(pinia).setConfiguration(fixtures.config)
@@ -87,12 +89,12 @@ async function mountDialog (props = {}) {
   vi.spyOn(store, 'fetchCredentials')
   vi.spyOn(store, 'updateDnsCredential').mockResolvedValue(undefined)
 
-  const wrapper = mount(GWorkloadIdentityDialog, {
+  const wrapper = mount(component, {
     props: { modelValue: true, vendorType: 'dns', providerType: 'aws-route53', ...props },
     global: {
       plugins: [pinia, createVuetifyPlugin()],
       provide: { logger: { error: vi.fn() } },
-      directives: { safeHtml: () => {} },
+      directives: { safeHtml },
       stubs: {
         VDialog: Slot,
         VCard: Slot,
@@ -152,6 +154,18 @@ describe('GWorkloadIdentityDialog', () => {
         'arn:aws:iam::123456789012:role/gardener',
       ])
     expect(wrapper.get('details pre').text()).toContain('kind: WorkloadIdentityConfig')
+    expect(wrapper.text()).toContain('You can view this information again using the Details button')
+    expect(wrapper.findAll('.markdown li').map(item => item.text())).toContain('Use an IAM role with the Route 53 permissions in the provider guide.')
+  })
+
+  it('shows the provider setup instructions when reopening Details', async () => {
+    const { wrapper } = await mountDialog({ providerType: 'azure-dns', credential: azureIdentity() }, GWorkloadIdentityDetailsDialog)
+
+    const helpSection = wrapper.findAll('details').at(-1)
+    expect(helpSection.get('summary').text()).toBe('Provider help')
+    expect(helpSection.element.open).toBe(false)
+    expect(wrapper.findAll('.markdown li').map(item => item.text())).toContain('Grant its service principal the DNS Zone Contributor role at the scope required by the DNS provider.')
+    expect(wrapper.findAllComponents(GCopyBtn).map(button => button.props('clipboardText'))).toContain('exact-subject-with-uid-1')
   })
 
   it('creates a typed CredentialsBinding and omits provider configuration for Local', async () => {
@@ -208,19 +222,32 @@ describe('GWorkloadIdentityDialog', () => {
   })
 
   it.each([
-    ['infra', 'gcp', true],
-    ['dns', 'google-clouddns', false],
-  ])('requires a GCP project ID only for DNS (%s)', async (vendorType, providerType, canSave) => {
+    ['infra', 'gcp'],
+    ['dns', 'google-clouddns'],
+  ])('requires a valid GCP project ID for %s', async (vendorType, providerType) => {
     const { wrapper, store } = await mountDialog({ vendorType, providerType })
     await input(wrapper, 'Workload Identity name').setValue('gcp-identity')
     await input(wrapper, 'JWT audience').setValue('jwt-audience')
     await input(wrapper, 'Federation Provider Audience').setValue('//iam.googleapis.com/provider')
     await click(wrapper, 'Create Workload Identity')
 
-    expect(store.createInfraCredential).toHaveBeenCalledTimes(canSave ? 1 : 0)
+    expect(store.createInfraCredential).not.toHaveBeenCalled()
     expect(store.createDnsCredential).not.toHaveBeenCalled()
-    const projectIdInput = wrapper.element.querySelector('[aria-label="Project ID"]')
-    expect(projectIdInput?.dataset.error).toBe(canSave ? undefined : 'Enter the Google Cloud project ID')
+    expect(input(wrapper, 'Project ID').element.dataset.error).toBe('Enter the Google Cloud project ID')
+
+    await input(wrapper, 'Project ID').setValue('Bad-Project')
+    await click(wrapper, 'Create Workload Identity')
+
+    expect(store.createInfraCredential).not.toHaveBeenCalled()
+    expect(store.createDnsCredential).not.toHaveBeenCalled()
+    expect(input(wrapper, 'Project ID').element.dataset.error).toBe('Enter a valid Google Cloud project ID')
+
+    await input(wrapper, 'Project ID').setValue('my-project')
+    await click(wrapper, 'Create Workload Identity')
+
+    const createCredential = vendorType === 'infra' ? store.createInfraCredential : store.createDnsCredential
+    expect(createCredential).toHaveBeenCalledTimes(1)
+    expect(createCredential.mock.lastCall[0].workloadIdentity.spec.targetSystem.providerConfig.projectID).toBe('my-project')
   })
 
   it('edits the cached identity and preserves the subject, metadata, immutable values, and unknown fields', async () => {

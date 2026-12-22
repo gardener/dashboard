@@ -2,8 +2,6 @@ import {
   projectDetail,
   serviceAccountField,
   gcpWorkloadIdentity,
-  workloadIdentityProjectField,
-  validateGcpProviderConfig,
 } from '../infra/gcp'
 
 export default {
@@ -37,23 +35,14 @@ export default {
   },
   workloadIdentity: {
     ...gcpWorkloadIdentity,
-    fields: gcpWorkloadIdentity.fields.map(field => {
-      if (field !== workloadIdentityProjectField) {
-        return field
-      }
-      return {
-        ...field,
-        validators: {
-          ...field.validators,
-          required: { type: 'required', message: 'Enter the Google Cloud project ID' },
-        },
-      }
-    }),
-    validateProviderConfig: config => validateGcpProviderConfig(config, { requireProjectID: true }),
     help: `
-      <p>Enter the project that contains your DNS zones. For JWT Audience, use the value your OIDC provider accepts in the token. For Federation Provider Audience, copy <code>audience</code> from the downloaded credential configuration.</p>
-      <p>Grant the federated principal or impersonated service account permission to list zones and manage records. If you use impersonation, enter its URL and grant the principal the Workload Identity User role on the service account.</p>
-      <p><a href="https://github.com/gardener/gardener-extension-shoot-dns-service/blob/master/docs/usage/workloadidentity/gcp.md">Google Cloud DNS with Workload Identity</a></p>
+      <ul class="pl-4">
+        <li>Use the project that contains your DNS zones.</li>
+        <li>Configure provider trust with Gardener's issuer, the exact subject from <code>status.sub</code> and the configured JWT audiences.</li>
+        <li>For Federation Provider Audience, use <code>audience</code> from the downloaded credential configuration.</li>
+        <li>Grant the federated principal or impersonated service account permission to list zones and manage records. For impersonation, also grant the principal the Workload Identity User role on the service account and specify its impersonation URL.</li>
+      </ul>
+      <p class="mt-2"><a href="https://github.com/gardener/gardener-extension-shoot-dns-service/blob/master/docs/usage/workloadidentity/gcp.md">Google Cloud DNS with Workload Identity</a></p>
     `,
   },
 }

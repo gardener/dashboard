@@ -141,14 +141,14 @@ describe('useWorkloadIdentityContext', () => {
     expect(context.workloadIdentityManifest.value.spec.targetSystem).toEqual({ type: 'local' })
   })
 
-  it.each([{}, { projectID: '' }])('allows an optional infrastructure project ID but requires one for Cloud DNS with %j', project => {
+  it.each([{}, { projectID: '' }])('requires a GCP project ID for infrastructure and Cloud DNS with %j', project => {
     const context = createWorkloadIdentityContextComposable({ authzStore })
     const infraConfig = gcp.workloadIdentity
     const dnsConfig = googleCloudDns.workloadIdentity
     context.createWorkloadIdentityManifest({ workloadIdentityConfig: infraConfig })
     context.setWorkloadIdentityFieldValues(infraConfig.fields, { ...project, credentialsAudience: 'provider-audience' })
     expect(context.workloadIdentityManifest.value.spec.targetSystem.providerConfig).not.toHaveProperty('projectID')
-    expect(context.validateProviderConfig(infraConfig)).toEqual([])
+    expect(context.validateProviderConfig(infraConfig)).toEqual(['GCP Project ID is required'])
     expect(context.validateProviderConfig(dnsConfig)).toEqual(['GCP Project ID is required'])
 
     const existing = context.workloadIdentityManifest.value
@@ -156,7 +156,7 @@ describe('useWorkloadIdentityContext', () => {
     context.setWorkloadIdentityManifest(existing)
     context.audiences.value = ['updated-audience']
 
-    expect(context.validateProviderConfig(infraConfig)).toEqual([])
+    expect(context.validateProviderConfig(infraConfig)).toEqual(['GCP Project ID is required'])
     expect(context.validateProviderConfig(dnsConfig)).toEqual(['GCP Project ID is required'])
     expect(context.workloadIdentityManifest.value.spec).toEqual({
       ...existing.spec,

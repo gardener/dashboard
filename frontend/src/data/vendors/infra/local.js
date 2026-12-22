@@ -11,7 +11,9 @@ export default {
       valueFrom: { key: ['spec', 'audiences'] },
     }],
     help: `
-      <p>For Gardener's local development setup, use the default audience <code>provider-local</code>.</p>
+      <ul class="pl-4">
+        <li>For Gardener's local development setup, use the default audience <code>provider-local</code>.</li>
+      </ul>
     `,
   },
 }

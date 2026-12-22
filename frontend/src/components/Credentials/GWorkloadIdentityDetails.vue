@@ -48,20 +48,26 @@ SPDX-License-Identifier: Apache-2.0
         <pre class="detail-value bg-surface-variant rounded pa-3 mt-2">{{ providerConfigYaml }}</pre>
       </details>
     </div>
-    <template v-if="showNextSteps">
-      <v-alert
-        type="info"
-        variant="tonal"
-        class="my-4"
-      >
-        Configure the provider to trust your landscape's Gardener issuer, the exact subject and the audiences above.
-      </v-alert>
+    <v-alert
+      type="info"
+      variant="tonal"
+      class="mt-4"
+    >
+      To use this Workload Identity, configure trust with your provider using your landscape's Gardener issuer
+      and the exact subject and audiences shown above. Grant the identity the required provider permissions.
+    </v-alert>
+    <details
+      v-if="helpHtml"
+      class="mt-4"
+    >
+      <summary class="text-label-medium py-2">
+        Provider help
+      </summary>
       <div
-        v-if="helpHtml"
         v-safe-html="helpHtml"
-        class="markdown"
+        class="markdown mt-2 pl-4"
       />
-    </template>
+    </details>
   </div>
 </template>
 
@@ -81,7 +87,6 @@ import get from 'lodash/get'
 const props = defineProps({
   workloadIdentity: { type: Object, required: true },
   configuration: Object,
-  showNextSteps: Boolean,
 })
 
 const target = computed(() => props.workloadIdentity.spec?.targetSystem)

@@ -7,6 +7,7 @@
 import { createPinia } from 'pinia'
 import {
   enableAutoUnmount,
+  flushPromises,
   mount,
 } from '@vue/test-utils'
 
@@ -57,6 +58,16 @@ describe('GCredentialKindDialog', () => {
     expect(wrapper.emitted('select-kind')).toEqual([['Secret']])
   })
 
+  it('opens the information popover without changing the selected credential type', async () => {
+    const wrapper = mountChooser()
+    const infoButton = wrapper.get('button[aria-label="More information about Secret"]')
+    await infoButton.trigger('click')
+    await flushPromises()
+
+    expect(document.body.textContent).toContain('Gardener stores it in a Kubernetes Secret.')
+    expect(wrapper.get('input[value="WorkloadIdentity"]').element.checked).toBe(true)
+  })
+
   it('appends descriptions received from the config API to both default descriptions', async () => {
     const wrapper = mountChooser()
     vi.spyOn(useApi(), 'getConfiguration').mockResolvedValueOnce({
@@ -74,9 +85,9 @@ describe('GCredentialKindDialog', () => {
     expect(link.text()).toContain('credential guide')
     expect(link.attributes('target')).toBe('_blank')
     const [workloadIdentityDescription, secretDescription] = wrapper.findAll('.credential-description')
-    expect(workloadIdentityDescription.text()).toContain('Gardener authenticates to your cloud provider with short-lived tokens')
+    expect(wrapper.text()).toContain('Authenticate with short-lived tokens through federation.')
     expect(workloadIdentityDescription.text()).toContain('Read our credential guide')
-    expect(secretDescription.text()).toContain('You manage the lifetime and rotation of the provider credentials.')
+    expect(wrapper.text()).toContain('Store provider credentials and manage their rotation.')
     expect(secretDescription.text()).toContain('Follow our credential rotation policy.')
 
     link.element.focus()

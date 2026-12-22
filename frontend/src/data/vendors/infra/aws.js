@@ -77,10 +77,12 @@ export const awsWorkloadIdentity = {
     valueFrom: { key: ['spec', 'targetSystem', 'providerConfig', 'roleARN'] },
   }],
   help: `
-    <p>Register Gardener's issuer as an IAM OIDC identity provider. Find the issuer URL in the <code>gardener-info</code> ConfigMap in the Garden cluster.</p>
-    <p>Enter the ARN of an IAM role with the permissions in the provider guide. Use an audience unique to this trust relationship and match it in the OIDC provider and the role's trust policy.</p>
-    <p>After creation, use the full subject from <code>status.sub</code>, including its UID, to restrict which identity can assume the role.</p>
-    <p><a href="https://github.com/gardener/gardener-extension-provider-aws/blob/master/docs/usage/usage.md#aws-workload-identity-federation">AWS Workload Identity Federation</a></p>
+    <ul class="pl-4">
+      <li>Register Gardener's issuer as an IAM OIDC identity provider. Find the issuer URL in the <code>gardener-info</code> ConfigMap in the Garden cluster.</li>
+      <li>Use an IAM role with the permissions in the provider guide. Use an audience unique to this trust relationship and match it in the OIDC provider and the role's trust policy.</li>
+      <li>Use the full subject from <code>status.sub</code>, including its UID, to restrict which identity can assume the role.</li>
+    </ul>
+    <p class="mt-2"><a href="https://github.com/gardener/gardener-extension-provider-aws/blob/master/docs/usage/usage.md#aws-workload-identity-federation">AWS Workload Identity Federation</a></p>
   `,
 }
 

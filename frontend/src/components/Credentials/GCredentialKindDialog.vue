@@ -21,7 +21,7 @@ SPDX-License-Identifier: Apache-2.0
       hide-details
     >
       <v-radio
-        v-for="{ kind, description } in choices"
+        v-for="{ kind, summary, help, description } in choices"
         :key="kind"
         :value="kind"
         color="primary"
@@ -33,9 +33,32 @@ SPDX-License-Identifier: Apache-2.0
           </span>
         </template>
         <template #description>
+          <div class="d-flex align-center ga-1">
+            <span>{{ summary }}</span>
+            <v-menu
+              location="bottom"
+              :max-width="360"
+            >
+              <template #activator="{ props: activatorProps }">
+                <v-btn
+                  v-bind="activatorProps"
+                  :aria-label="`More information about ${credentialKindLabel(kind)}`"
+                  icon="mdi-information-outline"
+                  variant="text"
+                  density="compact"
+                  size="x-small"
+                  color="action-button"
+                />
+              </template>
+              <v-card>
+                <v-card-text>{{ help }}</v-card-text>
+              </v-card>
+            </v-menu>
+          </div>
           <div
+            v-if="description"
             v-safe-html="description"
-            class="credential-description"
+            class="credential-description mt-1"
           />
         </template>
       </v-radio>
@@ -73,21 +96,15 @@ const providerName = computed(() => vendorDisplayName({ type: props.vendorType, 
 const choices = computed(() => [
   {
     kind: 'WorkloadIdentity',
-    description: transformHtml(`
-      <p>Gardener authenticates to your cloud provider with <strong>short-lived tokens</strong> through federation.
-      This reduces the need to store and rotate long-lived provider keys.</p>
-      <p>After creating the identity, configure provider trust and grant the required permissions using the subject and audiences shown in the Dashboard.</p>
-      ${configStore.credentialTypeDescriptions.workloadIdentity ?? ''}
-    `),
+    summary: 'Authenticate with short-lived tokens through federation.',
+    help: 'This reduces the need to store and rotate long-lived provider keys. After creating the identity, configure provider trust and grant the required permissions using the subject and audiences shown in the Dashboard.',
+    description: transformHtml(configStore.credentialTypeDescriptions.workloadIdentity),
   },
   {
     kind: 'Secret',
-    description: transformHtml(`
-      <p>Use an existing provider credential, such as an access key or service account key.
-      Gardener stores it in a Kubernetes Secret.</p>
-      <p>You manage the lifetime and rotation of the provider credentials.</p>
-      ${configStore.credentialTypeDescriptions.secret ?? ''}
-    `),
+    summary: 'Store provider credentials and manage their rotation.',
+    help: 'Use an existing provider credential, such as an access key or service account key. Gardener stores it in a Kubernetes Secret. You manage the lifetime and rotation of the provider credentials.',
+    description: transformHtml(configStore.credentialTypeDescriptions.secret),
   },
 ])
 </script>

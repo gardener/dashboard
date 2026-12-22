@@ -46,6 +46,7 @@ export const workloadIdentityProjectField = {
   immutableOnEdit: true,
   omitWhenEmpty: true,
   validators: {
+    required: { type: 'required', message: 'Enter the Google Cloud project ID' },
     projectID: {
       type: 'regex',
       pattern: GCP_PROJECT_ID_PATTERN,
@@ -63,7 +64,7 @@ const GCP_CREDENTIAL_KEYS = new Set([
   'service_account_impersonation_url',
 ])
 
-export function validateGcpProviderConfig (config, { requireProjectID = false } = {}) {
+export function validateGcpProviderConfig (config) {
   const credentialsConfig = config?.credentialsConfig
   if (!credentialsConfig || typeof credentialsConfig !== 'object' || Array.isArray(credentialsConfig)) {
     return ['GCP credentialsConfig must be an object']
@@ -75,7 +76,7 @@ export function validateGcpProviderConfig (config, { requireProjectID = false } 
   const errors = []
   const projectID = config.projectID
   const hasProjectID = typeof projectID === 'string' && projectID.trim() !== ''
-  if (requireProjectID && !hasProjectID) {
+  if (!hasProjectID) {
     errors.push('GCP Project ID is required')
   }
   if (credentialsConfig.type !== 'external_account') {
@@ -135,10 +136,13 @@ export const gcpWorkloadIdentity = {
     valueFrom: { key: ['spec', 'targetSystem', 'providerConfig', 'projectID'] },
   }],
   help: `
-    <p>Configure a workload identity pool and OIDC provider that trust Gardener's issuer. If you enter a Project ID, use the project that the identity will access.</p>
-    <p>For JWT Audience, use the value your OIDC provider accepts in the token. For Federation Provider Audience, copy <code>audience</code> from the downloaded credential configuration. Gardener supplies the token source.</p>
-    <p>Use the full subject from <code>status.sub</code> when granting access. For service-account impersonation, enter the impersonation URL and grant the federated principal the Workload Identity User role on the service account. If you grant access directly to the principal, check that it can also access the Shoot's machine images.</p>
-    <p><a href="https://github.com/gardener/gardener-extension-provider-gcp/blob/master/docs/usage/usage.md#gcp-workload-identity-federation">GCP Workload Identity Federation</a></p>
+    <ul class="pl-4">
+      <li>Configure a workload identity pool and OIDC provider that trust Gardener's issuer. Use the Project ID of the project that the identity will access.</li>
+      <li>Match the JWT audience to the value your OIDC provider accepts. For Federation Provider Audience, use <code>audience</code> from the downloaded credential configuration. Gardener supplies the token source.</li>
+      <li>Use the full subject from <code>status.sub</code> when granting access.</li>
+      <li>For service-account impersonation, specify the impersonation URL and grant the federated principal the Workload Identity User role on the service account. For direct access, ensure the principal can also access the Shoot's machine images.</li>
+    </ul>
+    <p class="mt-2"><a href="https://github.com/gardener/gardener-extension-provider-gcp/blob/master/docs/usage/usage.md#gcp-workload-identity-federation">GCP Workload Identity Federation</a></p>
   `,
 }
 
