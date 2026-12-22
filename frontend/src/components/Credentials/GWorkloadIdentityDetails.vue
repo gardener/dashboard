@@ -14,19 +14,21 @@ SPDX-License-Identifier: Apache-2.0
       <div class="text-label-medium text-medium-emphasis">
         {{ label }}
       </div>
-      <div class="d-flex align-center">
-        <code
-          v-if="value"
-          class="detail-value"
-        >{{ value }}</code>
-        <span v-else>Not available yet</span>
+      <g-auto-hide right>
+        <template #activator>
+          <code
+            v-if="value"
+            class="detail-value"
+          >{{ value }}</code>
+          <span v-else>Not available yet</span>
+        </template>
         <g-copy-btn
           v-if="copy && value"
           class="ml-1"
           :clipboard-text="value"
           :tooltip-text="`Copy ${label.toLowerCase()}`"
         />
-      </div>
+      </g-auto-hide>
     </div>
     <div
       v-if="providerConfigYaml"
@@ -67,6 +69,7 @@ SPDX-License-Identifier: Apache-2.0
 import { computed } from 'vue'
 import { dump } from 'js-yaml'
 
+import GAutoHide from '@/components/GAutoHide.vue'
 import GCopyBtn from '@/components/GCopyBtn.vue'
 
 import { matchesWorkloadIdentityConfiguration } from '@/composables/credential/helper'

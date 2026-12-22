@@ -12,6 +12,20 @@ import {
 import { sanitizeFrontendConfig } from '../lib/routes/config.js'
 
 describe('routes/config', () => {
+  it('converts and sanitizes credential type descriptions', async () => {
+    const frontendConfig = {
+      credentialTypeDescriptions: {
+        workloadIdentity: '**Federation** <script>alert("unsafe")</script>',
+        secret: '[Credential guide](https://example.org/credentials)',
+      },
+    }
+
+    const { credentialTypeDescriptions } = await sanitizeFrontendConfig(frontendConfig)
+    expect(credentialTypeDescriptions.workloadIdentity).toContain('<strong>Federation</strong>')
+    expect(credentialTypeDescriptions.workloadIdentity).not.toContain('<script')
+    expect(credentialTypeDescriptions.secret).toContain('href="https://example.org/credentials"')
+  })
+
   it('converts and sanitizes nested and legacy control plane HA help', async () => {
     const frontendConfig = {
       controlPlaneHighAvailabilityHelp: {

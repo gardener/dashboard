@@ -813,6 +813,26 @@ describe('gardener-dashboard', function () {
       })
     })
 
+    it('renders Markdown descriptions for the credential type chooser', async function () {
+      const credentialTypeDescriptions = {
+        workloadIdentity: '**Federation**\n\n[Guide](https://example.org/credentials)',
+        secret: 'Use an access key.',
+      }
+      const values = {
+        global: {
+          dashboard: {
+            frontendConfig: {
+              credentialTypeDescriptions,
+            },
+          },
+        },
+      }
+
+      const [configMap] = await renderTemplates(templates, values)
+      const config = yamlLoad(configMap.data['config.yaml'])
+      expect(config.frontend.credentialTypeDescriptions).toEqual(credentialTypeDescriptions)
+    })
+
     describe('resourceQuotaHelp', function () {
       it('should render the template with resourceQuotaHelp markdown', async function () {
         const values = {

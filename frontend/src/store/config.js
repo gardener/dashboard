@@ -216,6 +216,10 @@ export const useConfigStore = defineStore('config', () => {
     return state.value?.resourceQuotaHelp
   })
 
+  const credentialTypeDescriptions = computed(() => {
+    return state.value?.credentialTypeDescriptions ?? {}
+  })
+
   const themes = computed(() => {
     return state.value?.themes
   })
@@ -604,6 +608,7 @@ export const useConfigStore = defineStore('config', () => {
     features,
     grantTypes,
     knownConditions,
+    credentialTypeDescriptions,
     resourceQuotaHelp,
     resourceQuotaHelpText,
     controlPlaneHighAvailabilityHelp,

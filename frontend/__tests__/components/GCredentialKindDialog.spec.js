@@ -14,6 +14,10 @@ import { useConfigStore } from '@/store/config'
 
 import GCredentialKindDialog from '@/components/Credentials/GCredentialKindDialog.vue'
 
+import { useApi } from '@/composables/useApi'
+
+import { safeHtml } from '@/directives/safeHtml'
+
 enableAutoUnmount(afterEach)
 
 const { createVuetifyPlugin } = fixtures.helper
@@ -22,9 +26,11 @@ function mountChooser () {
   const pinia = createPinia()
   useConfigStore(pinia).setConfiguration(fixtures.config)
   return mount(GCredentialKindDialog, {
+    attachTo: document.body,
     props: { modelValue: true, vendorType: 'infra', providerType: 'aws' },
     global: {
       plugins: [pinia, createVuetifyPlugin()],
+      directives: { safeHtml },
       stubs: { VDialog: { template: '<div><slot /></div>' } },
     },
   })
@@ -35,6 +41,7 @@ describe('GCredentialKindDialog', () => {
     const wrapper = mountChooser()
     const options = wrapper.findAll('input[type="radio"]')
 
+    expect(wrapper.text()).toContain('Create AWS Credential')
     expect(options.map(option => option.element.value)).toEqual(['WorkloadIdentity', 'Secret'])
     expect(options[0].element.checked).toBe(true)
 
@@ -48,5 +55,33 @@ describe('GCredentialKindDialog', () => {
     await wrapper.findAll('button').find(button => button.text() === 'Continue').trigger('click')
 
     expect(wrapper.emitted('select-kind')).toEqual([['Secret']])
+  })
+
+  it('appends descriptions received from the config API to both default descriptions', async () => {
+    const wrapper = mountChooser()
+    vi.spyOn(useApi(), 'getConfiguration').mockResolvedValueOnce({
+      data: {
+        ...fixtures.config,
+        credentialTypeDescriptions: {
+          workloadIdentity: '<p>Read our <a href="https://example.org/credentials">credential guide</a>.</p>',
+          secret: '<p>Follow our credential rotation policy.</p>',
+        },
+      },
+    })
+    await useConfigStore().fetchConfig()
+    await wrapper.vm.$nextTick()
+    const link = wrapper.get('a')
+    expect(link.text()).toContain('credential guide')
+    expect(link.attributes('target')).toBe('_blank')
+    const [workloadIdentityDescription, secretDescription] = wrapper.findAll('.credential-description')
+    expect(workloadIdentityDescription.text()).toContain('Gardener authenticates to your cloud provider with short-lived tokens')
+    expect(workloadIdentityDescription.text()).toContain('Read our credential guide')
+    expect(secretDescription.text()).toContain('You manage the lifetime and rotation of the provider credentials.')
+    expect(secretDescription.text()).toContain('Follow our credential rotation policy.')
+
+    link.element.focus()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('a').element).toBe(link.element)
+    expect(document.activeElement).toBe(link.element)
   })
 })

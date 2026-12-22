@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 <template>
   <g-credential-form-dialog
     v-model="visible"
-    :title="`Create ${providerName} credential`"
+    :title="`Create ${providerName} Credential`"
     :max-width="560"
     body-class="py-1"
     icon="mdi-key"
@@ -24,7 +24,6 @@ SPDX-License-Identifier: Apache-2.0
         v-for="{ kind, description } in choices"
         :key="kind"
         :value="kind"
-        :description="description"
         color="primary"
         class="my-1"
       >
@@ -32,6 +31,12 @@ SPDX-License-Identifier: Apache-2.0
           <span class="text-title-medium">
             {{ credentialKindLabel(kind) }}
           </span>
+        </template>
+        <template #description>
+          <div
+            v-safe-html="description"
+            class="credential-description"
+          />
         </template>
       </v-radio>
     </v-radio-group>
@@ -50,6 +55,8 @@ import GCredentialFormDialog from '@/components/Credentials/GCredentialFormDialo
 
 import { credentialKindLabel } from '@/composables/credential/helper'
 
+import { transformHtml } from '@/utils'
+
 const props = defineProps({
   providerType: { type: String, required: true },
   vendorType: { type: String, required: true },
@@ -59,17 +66,40 @@ defineEmits(['select-kind'])
 
 const visible = defineModel({ type: Boolean, required: true })
 const selectedKind = ref('WorkloadIdentity')
-const { vendorDisplayName } = useConfigStore()
+const configStore = useConfigStore()
+const { vendorDisplayName } = configStore
 const providerName = computed(() => vendorDisplayName({ type: props.vendorType, name: props.providerType }))
 
-const choices = [
+const choices = computed(() => [
   {
     kind: 'WorkloadIdentity',
-    description: 'Configure trust with your provider so Gardener can authenticate with short-lived tokens through federation.',
+    description: transformHtml(`
+      <p>Gardener authenticates to your cloud provider with <strong>short-lived tokens</strong> through federation.
+      This reduces the need to store and rotate long-lived provider keys.</p>
+      <p>After creating the identity, configure provider trust and grant the required permissions using the subject and audiences shown in the Dashboard.</p>
+      ${configStore.credentialTypeDescriptions.workloadIdentity ?? ''}
+    `),
   },
   {
     kind: 'Secret',
-    description: 'Store an access key or another existing provider credential in a Kubernetes Secret. You manage credential rotation.',
+    description: transformHtml(`
+      <p>Use an existing provider credential, such as an access key or service account key.
+      Gardener stores it in a Kubernetes Secret.</p>
+      <p>You manage the lifetime and rotation of the provider credentials.</p>
+      ${configStore.credentialTypeDescriptions.secret ?? ''}
+    `),
   },
-]
+])
 </script>
+
+<style lang="scss" scoped>
+.credential-description {
+  :deep(> * + *) {
+    margin-top: 0.5em;
+  }
+  :deep(ul),
+  :deep(ol) {
+    padding-inline-start: 1.25em;
+  }
+}
+</style>

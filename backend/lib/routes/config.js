@@ -76,6 +76,7 @@ export async function sanitizeFrontendConfig (frontendConfig) {
       items = [],
     } = {},
     vendorHints = [],
+    credentialTypeDescriptions = {},
     resourceQuotaHelp = {},
     controlPlaneHighAvailabilityHelp: legacyControlPlaneHighAvailabilityHelp = {},
     shootDefaults: {
@@ -91,6 +92,8 @@ export async function sanitizeFrontendConfig (frontendConfig) {
 
   tasks.push(convertAndSanitize(sla, 'description'))
   tasks.push(convertAndSanitize(addonDefinition, 'description'))
+  tasks.push(convertAndSanitize(credentialTypeDescriptions, 'workloadIdentity'))
+  tasks.push(convertAndSanitize(credentialTypeDescriptions, 'secret'))
   tasks.push(convertAndSanitize(resourceQuotaHelp, 'text'))
   tasks.push(convertAndSanitize(legacyControlPlaneHighAvailabilityHelp, 'text'))
   tasks.push(convertAndSanitize(controlPlaneHighAvailabilityHelp, 'text'))

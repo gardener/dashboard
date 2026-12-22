@@ -14,6 +14,8 @@ import {
 } from 'vitest'
 import request from '@gardener-dashboard/request'
 
+import config from '../../lib/config/index.js'
+
 const { mockRequest } = request
 
 describe('config', function () {
@@ -32,6 +34,11 @@ describe('config', function () {
   })
 
   it('should return the frontend configuration', async function () {
+    config.frontend.credentialTypeDescriptions = {
+      workloadIdentity: '**Federation**',
+      secret: 'Use an access key.',
+    }
+
     mockRequest.mockResolvedValueOnce({ data: { 'cluster-identity': 'test-id' } })
 
     const user = fixtures.auth.createUser({ id: 'john.doe@example.org' })
@@ -45,6 +52,11 @@ describe('config', function () {
     expect(mockRequest).toHaveBeenCalledTimes(1)
     expect(mockRequest.mock.calls).toMatchSnapshot()
 
-    expect(res.body).toMatchSnapshot()
+    const { credentialTypeDescriptions, ...frontendConfig } = res.body
+    expect(credentialTypeDescriptions).toEqual({
+      workloadIdentity: '<p><strong>Federation</strong></p>',
+      secret: '<p>Use an access key.</p>',
+    })
+    expect(frontendConfig).toMatchSnapshot()
   })
 })

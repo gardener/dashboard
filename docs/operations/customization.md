@@ -78,6 +78,20 @@ branding:
 
 Providers omitted from the branding configuration retain their built-in visibility. Landscape operators must therefore explicitly hide every provider that should not be offered and update the configuration when support for additional providers is added.
 
+## Credential Type Descriptions
+
+You can add landscape-specific information to the descriptions for Workload Identity and Secret credentials in the credential type chooser using Markdown in the `frontendConfig.credentialTypeDescriptions` map.
+
+```yaml
+credentialTypeDescriptions:
+  workloadIdentity: |
+    Follow our landscape's [credential setup guide](https://example.org/credentials).
+  secret: |
+    Follow our landscape's [credential rotation policy](https://example.org/rotation).
+```
+
+The Dashboard displays each configured description below its built-in explanation.
+
 ## Colors
 Gardener Dashboard has been built with Vuetify. We use Vuetify's built-in [theming support](https://vuetifyjs.com/en/features/theme/) to centrally configure colors that are used throughout the web application.
 Colors can be configured for both light and dark themes. Configuration is done via the helm chart, see the respective theme section there. Colors can be specified as HTML color code (e.g. `#FF0000` for red) or by referencing a color (e.g `grey.darken3` or `shades.white`) from Vuetify's Material Design [Color Pack](https://vuetifyjs.com/en/styles/colors/#javascript-color-pack).

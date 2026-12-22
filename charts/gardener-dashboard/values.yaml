@@ -455,6 +455,11 @@ global:
       # resourceQuotaHelp:
       #   text: Help text
 
+      # # credentialTypeDescriptions - Additional Markdown descriptions in the credential type chooser
+      # credentialTypeDescriptions:
+      #   workloadIdentity: "Follow our landscape's [credential setup guide](https://example.org/credentials)."
+      #   secret: "Follow our landscape's [credential rotation policy](https://example.org/rotation)."
+
       # # knownConditions - overwrite or add shoot condition descriptions
       # knownConditions:
       #   ExampleConditionReady:
