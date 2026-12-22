@@ -8965,9 +8965,9 @@ __metadata:
   linkType: hard
 
 "url-template@npm:^3.1.1":
-  version: 3.1.1
-  resolution: "url-template@npm:3.1.1"
-  checksum: 10c0/0947f4978665ced04bb0fe456f8a60ca4e1db283ce36da15193ee52c4a5461633dc9b5116ef8cf34bae4a31285ac6e7079f309badf211fe8bd1428d6ac56d28a
+  version: 3.3.0
+  resolution: "url-template@npm:3.3.0"
+  checksum: 10c0/64d4fa9a7d62f32180996b62f2087cb427033f005a86f67da3cd167dc9aaaea28b776ce1def9c7a8fbf99879aae5724fa02b4a4852bdd03ff7c7975709d3bab8
   languageName: node
   linkType: hard
 
