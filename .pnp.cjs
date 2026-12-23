@@ -156,7 +156,7 @@ const RAW_RUNTIME_STATE =
           ["ajv", "npm:8.20.0"],\
           ["ajv-draft-04", "virtual:a7cba7ab8243d6df77c17317f6f14c336e1935d9f56a54d29c1f5ae5f68ca1ae55043bc56d99f29703f008cf6e636d7c6e9aed5c5f9875b4cf5a17731e6d6536#npm:1.0.0"],\
           ["call-me-maybe", "npm:1.0.2"],\
-          ["openapi-types", "npm:12.1.3"]\
+          ["openapi-types", "npm:13.1.1"]\
         ],\
         "packagePeers": [\
           "@types/openapi-types",\
@@ -1053,7 +1053,7 @@ const RAW_RUNTIME_STATE =
           ["morgan", "npm:1.12.1"],\
           ["neostandard", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:0.14.1"],\
           ["object-hash", "npm:3.0.0"],\
-          ["openapi-types", "npm:12.1.3"],\
+          ["openapi-types", "npm:13.1.1"],\
           ["openid-client", "npm:6.9.1"],\
           ["p-event", "npm:7.1.1"],\
           ["p-limit", "npm:7.3.3"],\
@@ -9631,10 +9631,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["openapi-types", [\
-      ["npm:12.1.3", {\
-        "packageLocation": "./.yarn/cache/openapi-types-npm-12.1.3-1b8ae4a632-4ad4eb91ea.zip/node_modules/openapi-types/",\
+      ["npm:13.1.1", {\
+        "packageLocation": "./.yarn/cache/openapi-types-npm-13.1.1-3310a2cd81-ebac09408d.zip/node_modules/openapi-types/",\
         "packageDependencies": [\
-          ["openapi-types", "npm:12.1.3"]\
+          ["openapi-types", "npm:13.1.1"]\
         ],\
         "linkType": "HARD"\
       }]\
