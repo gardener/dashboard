@@ -5903,13 +5903,13 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["dom-serializer", [\
-      ["npm:3.1.1", {\
-        "packageLocation": "./.yarn/cache/dom-serializer-npm-3.1.1-dcedbe2f45-dc700204f0.zip/node_modules/dom-serializer/",\
+      ["npm:3.2.0", {\
+        "packageLocation": "./.yarn/cache/dom-serializer-npm-3.2.0-b4f176a3dd-d89848a877.zip/node_modules/dom-serializer/",\
         "packageDependencies": [\
-          ["dom-serializer", "npm:3.1.1"],\
+          ["dom-serializer", "npm:3.2.0"],\
           ["domelementtype", "npm:3.0.0"],\
           ["domhandler", "npm:6.0.1"],\
-          ["entities", "npm:8.0.0"]\
+          ["entities", "npm:9.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -5944,13 +5944,13 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["domutils", [\
-      ["npm:4.0.2", {\
-        "packageLocation": "./.yarn/cache/domutils-npm-4.0.2-393a526e86-59827827ec.zip/node_modules/domutils/",\
+      ["npm:4.1.2", {\
+        "packageLocation": "./.yarn/cache/domutils-npm-4.1.2-b1323785d6-7b4cb177e5.zip/node_modules/domutils/",\
         "packageDependencies": [\
-          ["dom-serializer", "npm:3.1.1"],\
+          ["dom-serializer", "npm:3.2.0"],\
           ["domelementtype", "npm:3.0.0"],\
           ["domhandler", "npm:6.0.1"],\
-          ["domutils", "npm:4.0.2"]\
+          ["domutils", "npm:4.1.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -6141,6 +6141,13 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/entities-npm-8.0.0-eb46224514-938e631664.zip/node_modules/entities/",\
         "packageDependencies": [\
           ["entities", "npm:8.0.0"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:9.0.0", {\
+        "packageLocation": "./.yarn/cache/entities-npm-9.0.0-eede350be2-ef713ce625.zip/node_modules/entities/",\
+        "packageDependencies": [\
+          ["entities", "npm:9.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7676,7 +7683,7 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["domelementtype", "npm:3.0.0"],\
           ["domhandler", "npm:6.0.1"],\
-          ["domutils", "npm:4.0.2"],\
+          ["domutils", "npm:4.1.2"],\
           ["entities", "npm:8.0.0"],\
           ["htmlparser2", "npm:12.0.0"]\
         ],\
