@@ -199,13 +199,6 @@ const RAW_RUNTIME_STATE =
           ["@babel/helper-string-parser", "npm:7.29.13"]\
         ],\
         "linkType": "HARD"\
-      }],\
-      ["npm:8.0.6", {\
-        "packageLocation": "./.yarn/cache/@babel-helper-string-parser-npm-8.0.6-5d31d9739e-b59c0ff09e.zip/node_modules/@babel/helper-string-parser/",\
-        "packageDependencies": [\
-          ["@babel/helper-string-parser", "npm:8.0.6"]\
-        ],\
-        "linkType": "HARD"\
       }]\
     ]],\
     ["@babel/helper-validator-identifier", [\
@@ -213,13 +206,6 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/@babel-helper-validator-identifier-npm-7.29.7-9939aac13d-4795354e7a.zip/node_modules/@babel/helper-validator-identifier/",\
         "packageDependencies": [\
           ["@babel/helper-validator-identifier", "npm:7.29.7"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:8.0.6", {\
-        "packageLocation": "./.yarn/cache/@babel-helper-validator-identifier-npm-8.0.6-bb33462c44-9170fe52f3.zip/node_modules/@babel/helper-validator-identifier/",\
-        "packageDependencies": [\
-          ["@babel/helper-validator-identifier", "npm:8.0.6"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -232,14 +218,6 @@ const RAW_RUNTIME_STATE =
           ["@babel/types", "npm:7.29.11"]\
         ],\
         "linkType": "HARD"\
-      }],\
-      ["npm:8.0.7", {\
-        "packageLocation": "./.yarn/cache/@babel-parser-npm-8.0.7-db75e31824-cab83b6434.zip/node_modules/@babel/parser/",\
-        "packageDependencies": [\
-          ["@babel/parser", "npm:8.0.7"],\
-          ["@babel/types", "npm:8.0.6"]\
-        ],\
-        "linkType": "HARD"\
       }]\
     ]],\
     ["@babel/types", [\
@@ -249,15 +227,6 @@ const RAW_RUNTIME_STATE =
           ["@babel/helper-string-parser", "npm:7.29.13"],\
           ["@babel/helper-validator-identifier", "npm:7.29.7"],\
           ["@babel/types", "npm:7.29.11"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:8.0.6", {\
-        "packageLocation": "./.yarn/cache/@babel-types-npm-8.0.6-9eb32ed907-f97ac49f5e.zip/node_modules/@babel/types/",\
-        "packageDependencies": [\
-          ["@babel/helper-string-parser", "npm:8.0.6"],\
-          ["@babel/helper-validator-identifier", "npm:8.0.6"],\
-          ["@babel/types", "npm:8.0.6"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -1180,7 +1149,7 @@ const RAW_RUNTIME_STATE =
           ["vitest-fetch-mock", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:0.4.5"],\
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.48"],\
           ["vue-eslint-parser", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:10.4.2"],\
-          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.7.6"],\
+          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.7.7"],\
           ["vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.3.6"]\
         ],\
         "linkType": "SOFT"\
@@ -4296,33 +4265,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@vue-macros/common", [\
-      ["npm:3.1.4", {\
-        "packageLocation": "./.yarn/cache/@vue-macros-common-npm-3.1.4-3ed73da886-e3b1fe994d.zip/node_modules/@vue-macros/common/",\
-        "packageDependencies": [\
-          ["@vue-macros/common", "npm:3.1.4"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:f147185c16f21624575df5677e4a9b4d0da08cb10ffc9d6d40c01ad7b0083c06725c4c7457c45b6fdfb08136db3817558de9b54ddb41cf6da8fcef531595fde0#npm:3.1.4", {\
-        "packageLocation": "./.yarn/__virtual__/@vue-macros-common-virtual-76634640c8/0/cache/@vue-macros-common-npm-3.1.4-3ed73da886-e3b1fe994d.zip/node_modules/@vue-macros/common/",\
-        "packageDependencies": [\
-          ["@types/vue", null],\
-          ["@vue-macros/common", "virtual:f147185c16f21624575df5677e4a9b4d0da08cb10ffc9d6d40c01ad7b0083c06725c4c7457c45b6fdfb08136db3817558de9b54ddb41cf6da8fcef531595fde0#npm:3.1.4"],\
-          ["@vue/compiler-sfc", "npm:3.5.48"],\
-          ["ast-kit", "npm:2.2.0"],\
-          ["local-pkg", "npm:1.2.1"],\
-          ["magic-string-ast", "npm:1.0.3"],\
-          ["unplugin-utils", "npm:0.3.2"],\
-          ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.48"]\
-        ],\
-        "packagePeers": [\
-          "@types/vue",\
-          "vue"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["@vue/compiler-core", [\
       ["npm:3.5.48", {\
         "packageLocation": "./.yarn/cache/@vue-compiler-core-npm-3.5.48-c4e8ce7f5d-856bc751dd.zip/node_modules/@vue/compiler-core/",\
@@ -4687,7 +4629,7 @@ const RAW_RUNTIME_STATE =
           ["@vueuse/router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:15.1.0"],\
           ["@vueuse/shared", "virtual:bdb053147a594e968c0abd1495dc076bc02a0333365952bc813e83a084391a0f739bdafca0297ffaec8874f9cbc5ffadbbc58d25c645e02edef0bf4afafc0689#npm:15.1.0"],\
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.48"],\
-          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.7.6"]\
+          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.7.7"]\
         ],\
         "packagePeers": [\
           "@types/vue-router",\
@@ -4945,27 +4887,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["ast-kit", [\
-      ["npm:2.2.0", {\
-        "packageLocation": "./.yarn/cache/ast-kit-npm-2.2.0-8d8a4e9bb7-d885f3a4e9.zip/node_modules/ast-kit/",\
-        "packageDependencies": [\
-          ["@babel/parser", "npm:7.29.13"],\
-          ["ast-kit", "npm:2.2.0"],\
-          ["pathe", "npm:2.0.3"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/ast-kit-npm-3.0.0-542d7c8a9d-598b286961.zip/node_modules/ast-kit/",\
-        "packageDependencies": [\
-          ["@babel/parser", "npm:8.0.7"],\
-          ["ast-kit", "npm:3.0.0"],\
-          ["estree-walker", "npm:3.0.3"],\
-          ["pathe", "npm:2.0.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["ast-v8-to-istanbul", [\
       ["npm:1.0.8", {\
         "packageLocation": "./.yarn/cache/ast-v8-to-istanbul-npm-1.0.8-0964c3b434-85d76e87dc.zip/node_modules/ast-v8-to-istanbul/",\
@@ -4974,18 +4895,6 @@ const RAW_RUNTIME_STATE =
           ["ast-v8-to-istanbul", "npm:1.0.8"],\
           ["estree-walker", "npm:3.0.3"],\
           ["js-tokens", "npm:10.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["ast-walker-scope", [\
-      ["npm:0.10.0", {\
-        "packageLocation": "./.yarn/cache/ast-walker-scope-npm-0.10.0-7ff2288ec1-192c277317.zip/node_modules/ast-walker-scope/",\
-        "packageDependencies": [\
-          ["@babel/parser", "npm:8.0.7"],\
-          ["@babel/types", "npm:8.0.6"],\
-          ["ast-kit", "npm:3.0.0"],\
-          ["ast-walker-scope", "npm:0.10.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -5336,14 +5245,6 @@ const RAW_RUNTIME_STATE =
           ["readdirp", "npm:4.1.1"]\
         ],\
         "linkType": "HARD"\
-      }],\
-      ["npm:6.0.0", {\
-        "packageLocation": "./.yarn/cache/chokidar-npm-6.0.0-53be5debd5-75651391e8.zip/node_modules/chokidar/",\
-        "packageDependencies": [\
-          ["chokidar", "npm:6.0.0"],\
-          ["readdirp", "npm:5.1.1"]\
-        ],\
-        "linkType": "HARD"\
       }]\
     ]],\
     ["chownr", [\
@@ -5478,13 +5379,6 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["confbox", [\
-      ["npm:0.1.8", {\
-        "packageLocation": "./.yarn/cache/confbox-npm-0.1.8-8396039b68-fc2c68d97c.zip/node_modules/confbox/",\
-        "packageDependencies": [\
-          ["confbox", "npm:0.1.8"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
       ["npm:0.3.2", {\
         "packageLocation": "./.yarn/cache/confbox-npm-0.3.2-f970debfac-596716d50e.zip/node_modules/confbox/",\
         "packageDependencies": [\
@@ -6911,15 +6805,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["exsolve", [\
-      ["npm:1.2.0", {\
-        "packageLocation": "./.yarn/cache/exsolve-npm-1.2.0-a5263961c0-55da27c4a8.zip/node_modules/exsolve/",\
-        "packageDependencies": [\
-          ["exsolve", "npm:1.2.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["extend", [\
       ["npm:3.0.2", {\
         "packageLocation": "./.yarn/cache/extend-npm-3.0.2-e1ca07ac54-73bf6e2740.zip/node_modules/extend/",\
@@ -8293,28 +8178,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["local-pkg", [\
-      ["npm:1.2.1", {\
-        "packageLocation": "./.yarn/cache/local-pkg-npm-1.2.1-56d280e3a6-d21ccfc259.zip/node_modules/local-pkg/",\
-        "packageDependencies": [\
-          ["local-pkg", "npm:1.2.1"],\
-          ["mlly", "npm:1.8.2"],\
-          ["pkg-types", "npm:2.4.0"],\
-          ["quansync", "npm:0.2.11"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.0.0", {\
-        "packageLocation": "./.yarn/cache/local-pkg-npm-2.0.0-3141d37308-ee024805c5.zip/node_modules/local-pkg/",\
-        "packageDependencies": [\
-          ["local-pkg", "npm:2.0.0"],\
-          ["mlly", "npm:1.8.2"],\
-          ["pkg-types", "npm:2.4.0"],\
-          ["quansync", "npm:1.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["locate-path", [\
       ["npm:6.0.0", {\
         "packageLocation": "./.yarn/cache/locate-path-npm-6.0.0-06a1e4c528-d3972ab70d.zip/node_modules/locate-path/",\
@@ -8462,16 +8325,6 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@jridgewell/sourcemap-codec", "npm:1.6.0"],\
           ["magic-string", "npm:1.4.5"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["magic-string-ast", [\
-      ["npm:1.0.3", {\
-        "packageLocation": "./.yarn/cache/magic-string-ast-npm-1.0.3-f0f005c0fc-77c05960ef.zip/node_modules/magic-string-ast/",\
-        "packageDependencies": [\
-          ["magic-string", "npm:0.30.21"],\
-          ["magic-string-ast", "npm:1.0.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -9307,19 +9160,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["mlly", [\
-      ["npm:1.8.2", {\
-        "packageLocation": "./.yarn/cache/mlly-npm-1.8.2-b1760a820e-aa826683a6.zip/node_modules/mlly/",\
-        "packageDependencies": [\
-          ["acorn", "npm:8.16.0"],\
-          ["mlly", "npm:1.8.2"],\
-          ["pathe", "npm:2.0.3"],\
-          ["pkg-types", "npm:1.3.1"],\
-          ["ufo", "npm:1.6.4"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["morgan", [\
       ["npm:1.12.1", {\
         "packageLocation": "./.yarn/cache/morgan-npm-1.12.1-8eb8670eed-543ef12dea.zip/node_modules/morgan/",\
@@ -9931,28 +9771,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["pkg-types", [\
-      ["npm:1.3.1", {\
-        "packageLocation": "./.yarn/cache/pkg-types-npm-1.3.1-832c9cd162-19e6cb8b66.zip/node_modules/pkg-types/",\
-        "packageDependencies": [\
-          ["confbox", "npm:0.1.8"],\
-          ["mlly", "npm:1.8.2"],\
-          ["pathe", "npm:2.0.3"],\
-          ["pkg-types", "npm:1.3.1"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.4.0", {\
-        "packageLocation": "./.yarn/cache/pkg-types-npm-2.4.0-46f6cb2125-80782725a4.zip/node_modules/pkg-types/",\
-        "packageDependencies": [\
-          ["confbox", "npm:0.3.2"],\
-          ["exsolve", "npm:1.2.0"],\
-          ["pathe", "npm:2.0.3"],\
-          ["pkg-types", "npm:2.4.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["postcss", [\
       ["npm:8.5.32", {\
         "packageLocation": "./.yarn/cache/postcss-npm-8.5.32-ab11640221-5fa6cad84e.zip/node_modules/postcss/",\
@@ -10090,22 +9908,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["quansync", [\
-      ["npm:0.2.11", {\
-        "packageLocation": "./.yarn/cache/quansync-npm-0.2.11-f7bf964a44-cb9a1f8ebc.zip/node_modules/quansync/",\
-        "packageDependencies": [\
-          ["quansync", "npm:0.2.11"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:1.0.0", {\
-        "packageLocation": "./.yarn/cache/quansync-npm-1.0.0-0707dd9045-0765426343.zip/node_modules/quansync/",\
-        "packageDependencies": [\
-          ["quansync", "npm:1.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["queue-microtask", [\
       ["npm:1.2.3", {\
         "packageLocation": "./.yarn/cache/queue-microtask-npm-1.2.3-fcc98e4e2d-900a93d3cd.zip/node_modules/queue-microtask/",\
@@ -10142,13 +9944,6 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/readdirp-npm-4.1.1-c531313b8b-a1afc90d0e.zip/node_modules/readdirp/",\
         "packageDependencies": [\
           ["readdirp", "npm:4.1.1"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:5.1.1", {\
-        "packageLocation": "./.yarn/cache/readdirp-npm-5.1.1-b7e741d672-5e99755684.zip/node_modules/readdirp/",\
-        "packageDependencies": [\
-          ["readdirp", "npm:5.1.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -10518,15 +10313,6 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["saxes", "npm:6.0.0"],\
           ["xmlchars", "npm:2.2.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["scule", [\
-      ["npm:1.3.0", {\
-        "packageLocation": "./.yarn/cache/scule-npm-1.3.0-b0697cecf6-5d1736daa1.zip/node_modules/scule/",\
-        "packageDependencies": [\
-          ["scule", "npm:1.3.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11299,15 +11085,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["ufo", [\
-      ["npm:1.6.4", {\
-        "packageLocation": "./.yarn/cache/ufo-npm-1.6.4-553560ac30-3a2b29e7e3.zip/node_modules/ufo/",\
-        "packageDependencies": [\
-          ["ufo", "npm:1.6.4"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["undici", [\
       ["npm:8.14.1", {\
         "packageLocation": "./.yarn/cache/undici-npm-8.14.1-d22a70e0f6-ce604ad22d.zip/node_modules/undici/",\
@@ -11612,17 +11389,6 @@ const RAW_RUNTIME_STATE =
           "@types/nuxt__kit",\
           "@types/vite",\
           "vite"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["unplugin-utils", [\
-      ["npm:0.3.2", {\
-        "packageLocation": "./.yarn/cache/unplugin-utils-npm-0.3.2-acc091c0f8-f7ed40da59.zip/node_modules/unplugin-utils/",\
-        "packageDependencies": [\
-          ["pathe", "npm:2.0.3"],\
-          ["picomatch", "npm:4.0.7"],\
-          ["unplugin-utils", "npm:0.3.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -13020,15 +12786,15 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["vue-router", [\
-      ["npm:5.7.6", {\
-        "packageLocation": "./.yarn/cache/vue-router-npm-5.7.6-3775df76c2-3e8ca4e493.zip/node_modules/vue-router/",\
+      ["npm:5.7.7", {\
+        "packageLocation": "./.yarn/cache/vue-router-npm-5.7.7-651e56c0a1-75d53dfc72.zip/node_modules/vue-router/",\
         "packageDependencies": [\
-          ["vue-router", "npm:5.7.6"]\
+          ["vue-router", "npm:5.7.7"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.7.6", {\
-        "packageLocation": "./.yarn/__virtual__/vue-router-virtual-f147185c16/0/cache/vue-router-npm-5.7.6-3775df76c2-3e8ca4e493.zip/node_modules/vue-router/",\
+      ["virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.7.7", {\
+        "packageLocation": "./.yarn/__virtual__/vue-router-virtual-31c734a9d6/0/cache/vue-router-npm-5.7.7-651e56c0a1-75d53dfc72.zip/node_modules/vue-router/",\
         "packageDependencies": [\
           ["@pinia/colada", null],\
           ["@types/pinia", null],\
@@ -13036,26 +12802,18 @@ const RAW_RUNTIME_STATE =
           ["@types/vite", null],\
           ["@types/vue", null],\
           ["@types/vue__compiler-sfc", null],\
-          ["@vue-macros/common", "virtual:f147185c16f21624575df5677e4a9b4d0da08cb10ffc9d6d40c01ad7b0083c06725c4c7457c45b6fdfb08136db3817558de9b54ddb41cf6da8fcef531595fde0#npm:3.1.4"],\
           ["@vue/compiler-sfc", null],\
           ["@vue/devtools-api", "npm:8.2.1"],\
-          ["ast-walker-scope", "npm:0.10.0"],\
-          ["chokidar", "npm:6.0.0"],\
           ["confbox", "npm:0.3.2"],\
-          ["local-pkg", "npm:2.0.0"],\
-          ["magic-string", "npm:1.4.5"],\
-          ["mlly", "npm:1.8.2"],\
           ["nostics", "npm:1.4.0"],\
           ["pathe", "npm:2.0.3"],\
           ["picomatch", "npm:4.0.7"],\
           ["pinia", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.1.1"],\
-          ["scule", "npm:1.3.0"],\
           ["tinyglobby", "npm:0.2.17"],\
           ["unplugin", "virtual:0592cfa79f152ce51570493eaa449f9b2e08a131415e12d9311259966064788a4308d6ed752d9c28059058e2c863efafb34e498e7ef063c37e96d2f2ed0e9048#npm:3.7.0"],\
-          ["unplugin-utils", "npm:0.3.2"],\
           ["vite", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:7.3.8"],\
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.48"],\
-          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.7.6"]\
+          ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.7.7"]\
         ],\
         "packagePeers": [\
           "@pinia/colada",\
