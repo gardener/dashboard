@@ -39,7 +39,7 @@
     "@codemirror/state": "^6.5.0",
     "@codemirror/theme-one-dark": "^6.1.2",
     "@codemirror/view": "^6.35.3",
-    "@fontsource/roboto": "^5.0.12",
+    "@fontsource/roboto": "^6.0.0",
     "@kyvg/vue3-notification": "^3.2.1",
     "@lezer/common": "^1.2.1",
     "@mdi/font": "7.4.47",
