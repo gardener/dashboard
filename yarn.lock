@@ -698,10 +698,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource/roboto@npm:^5.0.12":
-  version: 5.3.1
-  resolution: "@fontsource/roboto@npm:5.3.1"
-  checksum: 10c0/f16d810cf234b42fe5de8663bb81bb4629b7714d6dd9fdb6ce1e363645b2a419eb52ae3a18e526248f979845a11e306610dc575a0e4e04b8bc6eabac91954d46
+"@fontsource/roboto@npm:^6.0.0":
+  version: 6.0.1
+  resolution: "@fontsource/roboto@npm:6.0.1"
+  checksum: 10c0/de87fe0fe73418f54970d83d66101873e5f9eef4e80eea547acac38731eeb474b1266e2a4f6fe64fa9d6ed3e69ffc47ab9e6769a102378b2ac7cd0b5219a5c68
   languageName: node
   linkType: hard
 
@@ -809,7 +809,7 @@ __metadata:
     "@codemirror/state": "npm:^6.5.0"
     "@codemirror/theme-one-dark": "npm:^6.1.2"
     "@codemirror/view": "npm:^6.35.3"
-    "@fontsource/roboto": "npm:^5.0.12"
+    "@fontsource/roboto": "npm:^6.0.0"
     "@kyvg/vue3-notification": "npm:^3.2.1"
     "@lezer/common": "npm:^1.2.1"
     "@mdi/font": "npm:7.4.47"
