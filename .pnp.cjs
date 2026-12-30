@@ -97,20 +97,19 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@apidevtools/json-schema-ref-parser", [\
-      ["npm:16.0.3", {\
-        "packageLocation": "./.yarn/cache/@apidevtools-json-schema-ref-parser-npm-16.0.3-cddf734d61-ce69272ba4.zip/node_modules/@apidevtools/json-schema-ref-parser/",\
+      ["npm:16.1.12", {\
+        "packageLocation": "./.yarn/cache/@apidevtools-json-schema-ref-parser-npm-16.1.12-41879bcf01-b183f8440a.zip/node_modules/@apidevtools/json-schema-ref-parser/",\
         "packageDependencies": [\
-          ["@apidevtools/json-schema-ref-parser", "npm:16.0.3"]\
+          ["@apidevtools/json-schema-ref-parser", "npm:16.1.12"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:a7cba7ab8243d6df77c17317f6f14c336e1935d9f56a54d29c1f5ae5f68ca1ae55043bc56d99f29703f008cf6e636d7c6e9aed5c5f9875b4cf5a17731e6d6536#npm:16.0.3", {\
-        "packageLocation": "./.yarn/__virtual__/@apidevtools-json-schema-ref-parser-virtual-07fcdfc357/0/cache/@apidevtools-json-schema-ref-parser-npm-16.0.3-cddf734d61-ce69272ba4.zip/node_modules/@apidevtools/json-schema-ref-parser/",\
+      ["virtual:bd576a35d572cf5313e8169386bac999b57a410eeda08aba5156bdfdbec16793ac93b56cc4a5d203fbcdb3b05adb19197e9b751810cf16583a039967d36f17f8#npm:16.1.12", {\
+        "packageLocation": "./.yarn/__virtual__/@apidevtools-json-schema-ref-parser-virtual-221d7eae7d/0/cache/@apidevtools-json-schema-ref-parser-npm-16.1.12-41879bcf01-b183f8440a.zip/node_modules/@apidevtools/json-schema-ref-parser/",\
         "packageDependencies": [\
-          ["@apidevtools/json-schema-ref-parser", "virtual:a7cba7ab8243d6df77c17317f6f14c336e1935d9f56a54d29c1f5ae5f68ca1ae55043bc56d99f29703f008cf6e636d7c6e9aed5c5f9875b4cf5a17731e6d6536#npm:16.0.3"],\
+          ["@apidevtools/json-schema-ref-parser", "virtual:bd576a35d572cf5313e8169386bac999b57a410eeda08aba5156bdfdbec16793ac93b56cc4a5d203fbcdb3b05adb19197e9b751810cf16583a039967d36f17f8#npm:16.1.12"],\
           ["@types/json-schema", "npm:7.0.15"],\
-          ["js-yaml", "npm:5.6.1"],\
-          ["undici", "npm:8.14.1"]\
+          ["js-yaml", "npm:5.6.2"]\
         ],\
         "packagePeers": [\
           "@types/json-schema"\
@@ -137,24 +136,24 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@apidevtools/swagger-parser", [\
-      ["npm:13.1.0", {\
-        "packageLocation": "./.yarn/cache/@apidevtools-swagger-parser-npm-13.1.0-228e37dec0-1c759c5f2d.zip/node_modules/@apidevtools/swagger-parser/",\
+      ["npm:13.1.1", {\
+        "packageLocation": "./.yarn/cache/@apidevtools-swagger-parser-npm-13.1.1-1b03b1901b-d708500e0b.zip/node_modules/@apidevtools/swagger-parser/",\
         "packageDependencies": [\
-          ["@apidevtools/swagger-parser", "npm:13.1.0"]\
+          ["@apidevtools/swagger-parser", "npm:13.1.1"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:91da830b29af2704bfc9679729fb85d00ca0b8eeb24a837747a5bc0b5aec0e922594580a901a48c34c06a65b9b376f23fa3cbb88dc9fd35cddc5076ab48a067f#npm:13.1.0", {\
-        "packageLocation": "./.yarn/__virtual__/@apidevtools-swagger-parser-virtual-a7cba7ab82/0/cache/@apidevtools-swagger-parser-npm-13.1.0-228e37dec0-1c759c5f2d.zip/node_modules/@apidevtools/swagger-parser/",\
+      ["virtual:91da830b29af2704bfc9679729fb85d00ca0b8eeb24a837747a5bc0b5aec0e922594580a901a48c34c06a65b9b376f23fa3cbb88dc9fd35cddc5076ab48a067f#npm:13.1.1", {\
+        "packageLocation": "./.yarn/__virtual__/@apidevtools-swagger-parser-virtual-bd576a35d5/0/cache/@apidevtools-swagger-parser-npm-13.1.1-1b03b1901b-d708500e0b.zip/node_modules/@apidevtools/swagger-parser/",\
         "packageDependencies": [\
-          ["@apidevtools/json-schema-ref-parser", "virtual:a7cba7ab8243d6df77c17317f6f14c336e1935d9f56a54d29c1f5ae5f68ca1ae55043bc56d99f29703f008cf6e636d7c6e9aed5c5f9875b4cf5a17731e6d6536#npm:16.0.3"],\
+          ["@apidevtools/json-schema-ref-parser", "virtual:bd576a35d572cf5313e8169386bac999b57a410eeda08aba5156bdfdbec16793ac93b56cc4a5d203fbcdb3b05adb19197e9b751810cf16583a039967d36f17f8#npm:16.1.12"],\
           ["@apidevtools/openapi-schemas", "npm:2.1.0"],\
           ["@apidevtools/swagger-methods", "npm:3.0.2"],\
-          ["@apidevtools/swagger-parser", "virtual:91da830b29af2704bfc9679729fb85d00ca0b8eeb24a837747a5bc0b5aec0e922594580a901a48c34c06a65b9b376f23fa3cbb88dc9fd35cddc5076ab48a067f#npm:13.1.0"],\
+          ["@apidevtools/swagger-parser", "virtual:91da830b29af2704bfc9679729fb85d00ca0b8eeb24a837747a5bc0b5aec0e922594580a901a48c34c06a65b9b376f23fa3cbb88dc9fd35cddc5076ab48a067f#npm:13.1.1"],\
           ["@types/json-schema", "npm:7.0.15"],\
           ["@types/openapi-types", null],\
           ["ajv", "npm:8.20.0"],\
-          ["ajv-draft-04", "virtual:a7cba7ab8243d6df77c17317f6f14c336e1935d9f56a54d29c1f5ae5f68ca1ae55043bc56d99f29703f008cf6e636d7c6e9aed5c5f9875b4cf5a17731e6d6536#npm:1.0.0"],\
+          ["ajv-draft-04", "virtual:bd576a35d572cf5313e8169386bac999b57a410eeda08aba5156bdfdbec16793ac93b56cc4a5d203fbcdb3b05adb19197e9b751810cf16583a039967d36f17f8#npm:1.0.0"],\
           ["call-me-maybe", "npm:1.0.2"],\
           ["openapi-types", "npm:13.1.1"]\
         ],\
@@ -1010,7 +1009,7 @@ const RAW_RUNTIME_STATE =
       ["workspace:backend", {\
         "packageLocation": "./backend/",\
         "packageDependencies": [\
-          ["@apidevtools/swagger-parser", "virtual:91da830b29af2704bfc9679729fb85d00ca0b8eeb24a837747a5bc0b5aec0e922594580a901a48c34c06a65b9b376f23fa3cbb88dc9fd35cddc5076ab48a067f#npm:13.1.0"],\
+          ["@apidevtools/swagger-parser", "virtual:91da830b29af2704bfc9679729fb85d00ca0b8eeb24a837747a5bc0b5aec0e922594580a901a48c34c06a65b9b376f23fa3cbb88dc9fd35cddc5076ab48a067f#npm:13.1.1"],\
           ["@gardener-dashboard/backend", "workspace:backend"],\
           ["@gardener-dashboard/kube-client", "virtual:91da830b29af2704bfc9679729fb85d00ca0b8eeb24a837747a5bc0b5aec0e922594580a901a48c34c06a65b9b376f23fa3cbb88dc9fd35cddc5076ab48a067f#workspace:packages/kube-client"],\
           ["@gardener-dashboard/kube-config", "workspace:packages/kube-config"],\
@@ -1046,7 +1045,7 @@ const RAW_RUNTIME_STATE =
           ["helmet", "npm:9.0.0"],\
           ["http-errors", "npm:2.0.1"],\
           ["jose", "npm:6.3.1"],\
-          ["js-yaml", "npm:5.6.1"],\
+          ["js-yaml", "npm:5.6.2"],\
           ["jsonwebtoken", "npm:9.0.3"],\
           ["lodash", "npm:4.18.1"],\
           ["lodash-es", "npm:4.18.1"],\
@@ -1093,7 +1092,7 @@ const RAW_RUNTIME_STATE =
           ["eslint", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:10.16.0"],\
           ["eslint-plugin-import-x", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:4.18.1"],\
           ["eslint-plugin-lodash", "virtual:faee47847dc7127a4fda44fca2035ae541a9af6260b1926ad890f5f677339c049ea62d6b398ffa233a226c0b5c370a517802e428d53b03a3356e9a04d51e8e42#npm:8.1.0"],\
-          ["js-yaml", "npm:5.6.1"],\
+          ["js-yaml", "npm:5.6.2"],\
           ["lodash-es", "npm:4.18.1"],\
           ["neostandard", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:0.14.1"],\
           ["vite", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:7.3.8"],\
@@ -1153,7 +1152,7 @@ const RAW_RUNTIME_STATE =
           ["eventemitter3", "npm:5.0.4"],\
           ["floating-vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.4.0"],\
           ["highlight.js", "npm:11.13.0"],\
-          ["js-yaml", "npm:5.6.1"],\
+          ["js-yaml", "npm:5.6.2"],\
           ["jsdom", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:30.1.3"],\
           ["jwt-decode", "npm:4.0.0"],\
           ["lodash", "npm:4.18.1"],\
@@ -1265,7 +1264,7 @@ const RAW_RUNTIME_STATE =
           ["eslint-plugin-lodash", "virtual:faee47847dc7127a4fda44fca2035ae541a9af6260b1926ad890f5f677339c049ea62d6b398ffa233a226c0b5c370a517802e428d53b03a3356e9a04d51e8e42#npm:8.1.0"],\
           ["eslint-plugin-security", "npm:4.2.1"],\
           ["gtoken", "npm:8.0.0"],\
-          ["js-yaml", "npm:5.6.1"],\
+          ["js-yaml", "npm:5.6.2"],\
           ["lodash-es", "npm:4.18.1"],\
           ["neostandard", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:0.14.1"],\
           ["vite", "virtual:f3f18773c1f2811e8d448670abfc3fed18cdffc11b444f7cbc3548ae5868e74f3c4ee449327c1fc9c24ce0732ee02505411a07539789bec8257188d17bbada1f#npm:7.3.8"],\
@@ -4873,12 +4872,12 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:a7cba7ab8243d6df77c17317f6f14c336e1935d9f56a54d29c1f5ae5f68ca1ae55043bc56d99f29703f008cf6e636d7c6e9aed5c5f9875b4cf5a17731e6d6536#npm:1.0.0", {\
-        "packageLocation": "./.yarn/__virtual__/ajv-draft-04-virtual-e27ced4024/0/cache/ajv-draft-04-npm-1.0.0-6fc962dbab-6044310bd3.zip/node_modules/ajv-draft-04/",\
+      ["virtual:bd576a35d572cf5313e8169386bac999b57a410eeda08aba5156bdfdbec16793ac93b56cc4a5d203fbcdb3b05adb19197e9b751810cf16583a039967d36f17f8#npm:1.0.0", {\
+        "packageLocation": "./.yarn/__virtual__/ajv-draft-04-virtual-492af9b20f/0/cache/ajv-draft-04-npm-1.0.0-6fc962dbab-6044310bd3.zip/node_modules/ajv-draft-04/",\
         "packageDependencies": [\
           ["@types/ajv", null],\
           ["ajv", "npm:8.20.0"],\
-          ["ajv-draft-04", "virtual:a7cba7ab8243d6df77c17317f6f14c336e1935d9f56a54d29c1f5ae5f68ca1ae55043bc56d99f29703f008cf6e636d7c6e9aed5c5f9875b4cf5a17731e6d6536#npm:1.0.0"]\
+          ["ajv-draft-04", "virtual:bd576a35d572cf5313e8169386bac999b57a410eeda08aba5156bdfdbec16793ac93b56cc4a5d203fbcdb3b05adb19197e9b751810cf16583a039967d36f17f8#npm:1.0.0"]\
         ],\
         "packagePeers": [\
           "@types/ajv",\
@@ -8080,11 +8079,11 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "HARD"\
       }],\
-      ["npm:5.6.1", {\
-        "packageLocation": "./.yarn/cache/js-yaml-npm-5.6.1-21b4f376e6-6b73683797.zip/node_modules/js-yaml/",\
+      ["npm:5.6.2", {\
+        "packageLocation": "./.yarn/cache/js-yaml-npm-5.6.2-96dee0c417-46cdc8ccc8.zip/node_modules/js-yaml/",\
         "packageDependencies": [\
           ["argparse", "npm:3.0.3"],\
-          ["js-yaml", "npm:5.6.1"]\
+          ["js-yaml", "npm:5.6.2"]\
         ],\
         "linkType": "HARD"\
       }]\
