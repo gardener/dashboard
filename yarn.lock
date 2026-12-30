@@ -5,15 +5,14 @@ __metadata:
   version: 10
   cacheKey: 10c0
 
-"@apidevtools/json-schema-ref-parser@npm:^16.0.3":
-  version: 16.0.3
-  resolution: "@apidevtools/json-schema-ref-parser@npm:16.0.3"
+"@apidevtools/json-schema-ref-parser@npm:^16.1.10":
+  version: 16.1.12
+  resolution: "@apidevtools/json-schema-ref-parser@npm:16.1.12"
   dependencies:
-    js-yaml: "npm:^5.4.2"
-    undici: "npm:^8.10.2"
+    js-yaml: "npm:^5.6.0"
   peerDependencies:
     "@types/json-schema": ^7.0.15
-  checksum: 10c0/ce69272ba4939ab98d6c9572cddc7d0854c29c8d90afa05bd6c3d43ab1b45e1d80f85fc7283ad792a894ef517fa3d99160e6e236d63b091627fdc841cc4a45f1
+  checksum: 10c0/b183f8440abf8158d50264dac4398c3083bd009882510e844e4c2089f8c887f81188d7101cfdca32eef93cb69980334add74ac1387f2287fb0a7c3f635e92bda
   languageName: node
   linkType: hard
 
@@ -32,10 +31,10 @@ __metadata:
   linkType: hard
 
 "@apidevtools/swagger-parser@npm:^13.0.0":
-  version: 13.1.0
-  resolution: "@apidevtools/swagger-parser@npm:13.1.0"
+  version: 13.1.1
+  resolution: "@apidevtools/swagger-parser@npm:13.1.1"
   dependencies:
-    "@apidevtools/json-schema-ref-parser": "npm:^16.0.3"
+    "@apidevtools/json-schema-ref-parser": "npm:^16.1.10"
     "@apidevtools/openapi-schemas": "npm:^2.1.0"
     "@apidevtools/swagger-methods": "npm:^3.0.2"
     "@types/json-schema": "npm:^7.0.15"
@@ -44,7 +43,7 @@ __metadata:
     call-me-maybe: "npm:^1.0.2"
   peerDependencies:
     openapi-types: ">=7"
-  checksum: 10c0/1c759c5f2d9946f462d6091dbe055853074c3d76d8a3c857366bf3ee391a357cb6f19ea732a81fe91b217da877115e2c757eb26a344c37f6410aefad081e8a07
+  checksum: 10c0/d708500e0b4ffff4a3d985e7fed072d8d4d6e1a5a07978f81403f1df2c9ed3f4b3e86f0831498b685b08571ab9b8208fea0bb705057b2518b284d06c43dc27d1
   languageName: node
   linkType: hard
 
@@ -5774,14 +5773,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"js-yaml@npm:^5.0.0, js-yaml@npm:^5.4.2":
-  version: 5.6.1
-  resolution: "js-yaml@npm:5.6.1"
+"js-yaml@npm:^5.0.0, js-yaml@npm:^5.6.0":
+  version: 5.6.2
+  resolution: "js-yaml@npm:5.6.2"
   dependencies:
     argparse: "npm:^3.0.3"
   bin:
     js-yaml: bin/js-yaml.mjs
-  checksum: 10c0/6b73683797aa43b6cc2aacbf6ab1fb1e3e59d9731ebf83d516921ccb2c5b05f19d4ccd296be8b2d3a70d517182cf68acb69a995bc1925cdf284442b16da36fc9
+  checksum: 10c0/46cdc8ccc80f8670d071e1a598a37a4a524db3a8b00ce9aacb3062ba8c6718aa3377171988ffd3f3cfd35e1e4840e6ae6c2ff2c306449d69bb82581636fce569
   languageName: node
   linkType: hard
 
@@ -8667,7 +8666,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici@npm:^8.0.0, undici@npm:^8.10.2, undici@npm:^8.12.1":
+"undici@npm:^8.0.0, undici@npm:^8.12.1":
   version: 8.14.1
   resolution: "undici@npm:8.14.1"
   checksum: 10c0/ce604ad22d8387b49a97d4e264f7ced1ec8468129baed6da7a9787ee5c90738726d6f14cfc70b983e23c4911df9c6b2f5b4a321ee85520598c0f755e01692d76
