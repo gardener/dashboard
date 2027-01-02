@@ -1181,7 +1181,7 @@ const RAW_RUNTIME_STATE =
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.48"],\
           ["vue-eslint-parser", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:10.4.2"],\
           ["vue-router", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:5.7.6"],\
-          ["vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.3.6"]\
+          ["vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.4.3"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -4564,7 +4564,7 @@ const RAW_RUNTIME_STATE =
           ["@vuetify/loader-shared", "virtual:5e5f66ea3b086509f9b794b31d9e61e03d3706080da6dd2221b8aa0dce457607c6f9f2a2247e0ecfbb41b2293804a41fa0dc6f8938cb842a47119baa10e20026#npm:2.1.2"],\
           ["upath", "npm:2.0.1"],\
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.48"],\
-          ["vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.3.6"]\
+          ["vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.4.3"]\
         ],\
         "packagePeers": [\
           "@types/vue",\
@@ -4576,15 +4576,15 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@vuetify/v0", [\
-      ["npm:1.3.0", {\
-        "packageLocation": "./.yarn/cache/@vuetify-v0-npm-1.3.0-76bfbc7520-06287f48cb.zip/node_modules/@vuetify/v0/",\
+      ["npm:1.5.1", {\
+        "packageLocation": "./.yarn/cache/@vuetify-v0-npm-1.5.1-2386b84cc1-ade7a05f94.zip/node_modules/@vuetify/v0/",\
         "packageDependencies": [\
-          ["@vuetify/v0", "npm:1.3.0"]\
+          ["@vuetify/v0", "npm:1.5.1"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:f752b96f30331c8dd49d8567d7d6f17f47c79434d20aa90d25300ac6e076548117c26d5dd5606ec86945bf9b8a4a1d13b3b0cd995d90c2b58d162ebf56643ab1#npm:1.3.0", {\
-        "packageLocation": "./.yarn/__virtual__/@vuetify-v0-virtual-2f2e97b356/0/cache/@vuetify-v0-npm-1.3.0-76bfbc7520-06287f48cb.zip/node_modules/@vuetify/v0/",\
+      ["virtual:ac4a07e3dc311e3a40a8604bef5fd2ca506d86488a106e59cb0ab67cbb970af6b980eadf9e5760b78fa07c2a0a7ceb468a28f483a32b760f6d5f199d2ed83a87#npm:1.5.1", {\
+        "packageLocation": "./.yarn/__virtual__/@vuetify-v0-virtual-9739655ba0/0/cache/@vuetify-v0-npm-1.5.1-2386b84cc1-ade7a05f94.zip/node_modules/@vuetify/v0/",\
         "packageDependencies": [\
           ["@adobe/leonardo-contrast-colors", null],\
           ["@ant-design/colors", null],\
@@ -4604,7 +4604,7 @@ const RAW_RUNTIME_STATE =
           ["@types/vue-i18n", null],\
           ["@types/vue__devtools-api", null],\
           ["@vue/devtools-api", null],\
-          ["@vuetify/v0", "virtual:f752b96f30331c8dd49d8567d7d6f17f47c79434d20aa90d25300ac6e076548117c26d5dd5606ec86945bf9b8a4a1d13b3b0cd995d90c2b58d162ebf56643ab1#npm:1.3.0"],\
+          ["@vuetify/v0", "virtual:ac4a07e3dc311e3a40a8604bef5fd2ca506d86488a106e59cb0ab67cbb970af6b980eadf9e5760b78fa07c2a0a7ceb468a28f483a32b760f6d5f199d2ed83a87#npm:1.5.1"],\
           ["launchdarkly-js-client-sdk", null],\
           ["posthog-js", null],\
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.48"],\
@@ -11915,7 +11915,7 @@ const RAW_RUNTIME_STATE =
           ["vite", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:7.3.8"],\
           ["vite-plugin-vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:2.1.3"],\
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.48"],\
-          ["vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.3.6"]\
+          ["vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.4.3"]\
         ],\
         "packagePeers": [\
           "@types/vite",\
@@ -13073,25 +13073,25 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["vuetify", [\
-      ["npm:4.3.6", {\
-        "packageLocation": "./.yarn/cache/vuetify-npm-4.3.6-ef0303bcc3-529c55c8a6.zip/node_modules/vuetify/",\
+      ["npm:4.4.3", {\
+        "packageLocation": "./.yarn/cache/vuetify-npm-4.4.3-cc484a0f7b-03a8717d0c.zip/node_modules/vuetify/",\
         "packageDependencies": [\
-          ["vuetify", "npm:4.3.6"]\
+          ["vuetify", "npm:4.4.3"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.3.6", {\
-        "packageLocation": "./.yarn/__virtual__/vuetify-virtual-f752b96f30/0/cache/vuetify-npm-4.3.6-ef0303bcc3-529c55c8a6.zip/node_modules/vuetify/",\
+      ["virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.4.3", {\
+        "packageLocation": "./.yarn/__virtual__/vuetify-virtual-ac4a07e3dc/0/cache/vuetify-npm-4.4.3-cc484a0f7b-03a8717d0c.zip/node_modules/vuetify/",\
         "packageDependencies": [\
           ["@types/typescript", null],\
           ["@types/vite-plugin-vuetify", null],\
           ["@types/vue", null],\
           ["@types/webpack-plugin-vuetify", null],\
-          ["@vuetify/v0", "virtual:f752b96f30331c8dd49d8567d7d6f17f47c79434d20aa90d25300ac6e076548117c26d5dd5606ec86945bf9b8a4a1d13b3b0cd995d90c2b58d162ebf56643ab1#npm:1.3.0"],\
+          ["@vuetify/v0", "virtual:ac4a07e3dc311e3a40a8604bef5fd2ca506d86488a106e59cb0ab67cbb970af6b980eadf9e5760b78fa07c2a0a7ceb468a28f483a32b760f6d5f199d2ed83a87#npm:1.5.1"],\
           ["typescript", null],\
           ["vite-plugin-vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:2.1.3"],\
           ["vue", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:3.5.48"],\
-          ["vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.3.6"],\
+          ["vuetify", "virtual:8d919ffb8fd728f827df3f6a566e8e923223ffcec68f7450d83bbbc2dc25d6b8c987e111cbab484b209f253bdf2f2e00663b01a986262c44511128466462a76f#npm:4.4.3"],\
           ["webpack-plugin-vuetify", null]\
         ],\
         "packagePeers": [\
